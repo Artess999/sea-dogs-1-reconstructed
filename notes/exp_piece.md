@@ -232,3 +232,9 @@ their real starts.
 
 - Changed source files: `exp_piece.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #40: Zero-initialized the trace output block so the `"lfff"` collision fire event receives deterministic `out[3]` instead of uninitialized stack data.
+- #276: Initial `"fire"` event now sends `m_value[0]`, `m_value[1]`, `m_value[2]` instead of repeating `m_value[0]` three times.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

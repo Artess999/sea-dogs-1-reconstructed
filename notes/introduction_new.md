@@ -476,7 +476,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `a_intro.cpp`, `b_idf.cpp`, `e_textbox.cpp`, `f_path.cpp`, `h_util.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `0_data.cpp`.
@@ -515,3 +514,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (INTRODUCTION_NEW). `INTRODUCTION_NEW` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #62: removed the read of the nonexistent `filename` column and explicitly clear `m_filename` after zeroing the record.
+- #255: bounded copy/append helpers for constructor fields, `ResolveIni`, `ResolveAt`, `GetString` and `$` expansion are applied to all three `LOCALIZED_PATH` copies; reference INI selection restored (`ResolveAt`/`GetString` use `m_dir`, `ResolveIni` uses `m_ini`); covered by `group6` `dt_path_resolve_at_uses_interface_ini_and_is_bounded`, `dt_path_long_constructor_and_resolve_ini_are_bounded`, `intro_path_long_strings_are_bounded`; `INTRODUCTION_NEW` built clean.
+- #313: all Load*/Check* loops bounded by `WORLD_*_CAPACITY`; records zeroed per entry; `FANTOMS::LoadGoods` bounded by `FANTOMS_GOODS_LIMIT`; officer loaders bounded before indexing.
+- #345: `GAME_CANNON::m_firerange` changed int->float (same size/layout); every `WORLD_DATA` loader parses `firerange` with `%f`, parses full three-component `map_cell`, zeroes records (so skill filenames/unknown island fields/params are initialized) and clears nation filenames.
+- #516: managed surface cache checks `UI_SURFACE_CAPACITY` before appending (releasing overflow surface for `CreateManagedSurface`, returning failure for `LoadCachedImage`); `LoadCachedImage` composes key with bounded `strncpy`/`strncat`.
+- same layout, text resource, message clamp, init/destructor, blit and font bound fixes as `INTRODUCTION` (#15/#32/#87/#88/#89/#252/#253/#254/#436/#437/#438).
+- #436: `GetFont` fills all 256 glyph metrics (0..255) through layout-safe spill accessors in `COMMON_H/font.h` (251..255 preserved for 0xFB..0xFF); `MeasureFont` reads via `GetGlyphWidth`; covered by `group9_intro_new` `group9_intro_font_glyphs_and_capacity_are_bounded` and `group9_intro_layout_uses_spill_glyph_width`; `INTRODUCTION_NEW` built clean.
+- #515: `INTRODUCTION_NEW::LoadRecord` clamps `copyCount` to `sizeof(lineText) - 1` before `strncpy` and NUL-terminates; covered by `group9_intro_test.cpp` `group9_intro_load_record_clamps_line_text` (count=4000); `INTRODUCTION_NEW` built clean.

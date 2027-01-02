@@ -32,6 +32,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float angleX
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -71,12 +75,20 @@ BOOL ANIMAL::Init(void *api)
         return 0;
 
     m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_renderService)
+    if (!m_secondaryService)
+    {
         return 0;
+    }
 
+    m_frameCount = 1;
     m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "albatros.cff");
     if (m_handle >= 0)
     {
+        long loadedFrameCount = m_renderService->GetFrameCount((dword)m_handle);
+        if (loadedFrameCount > 0)
+        {
+            m_frameCount = (dword)loadedFrameCount;
+        }
         m_radius = m_renderService->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
         memset(&unk_128, 0, sizeof(unk_128));
     }
@@ -104,10 +116,8 @@ BOOL ANIMAL::Init(void *api)
     m_pos.x = 0.0f;
     m_pos.z = 0.0f;
 
-    randomValue = (float)rand() * 0.0002f;
     m_homeX = 0.0f;
     m_homeZ = 0.0f;
-    m_turnRate = randomValue * (1.0f / 32767.0f);
     return 1;
 }
 

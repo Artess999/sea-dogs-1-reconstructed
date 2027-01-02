@@ -156,3 +156,10 @@ float-parameter cast view from the earlier naming pass.
 
 - Changed source files: `ANIMAL.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #277: Init checks `m_secondaryService` instead of repeating the render service check.
+- #278: Init initializes m_frameCount to 1 and overrides it with GetFrameCount when a valid geometry handle is loaded.
+- #279: removed the dead first/discarded second turn-rate computation; m_turnRate now keeps the intended signed [-0.001, 0.001] range.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

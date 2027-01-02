@@ -28,13 +28,20 @@ BOOL __fastcall GetCursorPoint(LPPOINT point)
 
 void ReleaseSurfaces()
 {
-    for (int i = 0; i < g_surfaceCount; ++i)
+    if (g_api2dGlobal)
     {
-        if ((int)g_surfaces[i] >= 0)
-            g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
+        for (int i = 0; i < g_surfaceCount; ++i)
+        {
+            if ((int)g_surfaces[i] >= 0)
+            {
+                g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
+            }
+        }
+        if ((int)g_surfaceDefault >= 0)
+        {
+            g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
+        }
     }
-    if ((int)g_surfaceDefault >= 0)
-        g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
     g_surfaceCount = 0;
 }
 
@@ -43,6 +50,11 @@ dword __fastcall CreateManagedSurface(RECT *rect)
     dword surfaceIndex = g_api2dGlobal->CreateSprite(rect);
     if ((int)surfaceIndex >= 0)
     {
+        if (g_surfaceCount >= UI_SURFACE_CAPACITY)
+        {
+            g_api2dGlobal->ReleaseSprite(surfaceIndex);
+            return (dword)-1;
+        }
         g_surfaces[g_surfaceCount++] = surfaceIndex;
     }
     return surfaceIndex;
@@ -106,6 +118,7 @@ int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx
         ClipRects(&srcRect, &dstRect, clipRect);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcImage, &dstRect, &srcRect, flags);
     }
+    return 0;
 }
 
 int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags)
@@ -121,4 +134,5 @@ int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dwor
         ClipRects(&srcRect, &dstRect, &surfaceBounds);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcSurface, &dstRect, &srcRect, flags);
     }
+    return 0;
 }

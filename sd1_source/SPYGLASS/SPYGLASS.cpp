@@ -4,9 +4,24 @@
 #include "SPYGLASS.h"
 #include "message_cursor.h"
 
+SPYGLASS::SPYGLASS()
+{
+    m_api = 0;
+    m_service = 0;
+    m_viewId = -1;
+    m_cameraId = -1;
+    m_oceanTexture = -1;
+    m_active = 0;
+    m_skipFrame = 0;
+    m_zoom = 0.0f;
+    m_minZoom = 0.0f;
+    m_maxZoom = 0.0f;
+}
+
 BOOL SPYGLASS::Init(void *api)
 {
     m_api = (VAPI *)api;
+    m_viewId = -1;
 
     if (!api)
         return 0;

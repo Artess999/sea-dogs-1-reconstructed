@@ -68,8 +68,15 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
 {
     if (m_count == m_capacity)
     {
-        m_capacity += ALPHABLENDER_DRAW_ITEM_CHUNK;
-        m_entries = (ALPHABLENDER_DRAW_ITEM *)realloc(m_entries, sizeof(*m_entries) * m_capacity);
+        dword newCapacity = m_capacity + ALPHABLENDER_DRAW_ITEM_CHUNK;
+        ALPHABLENDER_DRAW_ITEM *newEntries =
+            (ALPHABLENDER_DRAW_ITEM *)realloc(m_entries, sizeof(*newEntries) * newCapacity);
+        if (!newEntries)
+        {
+            return;
+        }
+        m_entries = newEntries;
+        m_capacity = newCapacity;
         memset(&m_entries[m_count], 0, sizeof(*m_entries) * ALPHABLENDER_DRAW_ITEM_CHUNK);
     }
 
@@ -157,22 +164,33 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *manager, int start, unsigne
 
     for (;;)
     {
+        if (!left)
+        {
+            if (right)
+            {
+                ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
+                ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[rightPos];
+                outCount += (int)right;
+                do
+                {
+                    *dst++ = *src++;
+                } while (--right);
+            }
+            break;
+        }
+        if (!right)
+        {
+            ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
+            ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[leftPos];
+            outCount += (int)left;
+            do
+            {
+                *dst++ = *src++;
+            } while (--left);
+            break;
+        }
         if (pLeft->m_key > pRight->m_key)
         {
-            if (!left)
-            {
-                if (right)
-                {
-                    ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
-                    ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[rightPos];
-                    outCount += (int)right;
-                    do
-                    {
-                        *dst++ = *src++;
-                    } while (--right);
-                }
-                break;
-            }
             manager->m_temp[outCount] = *pLeft;
             outCount++;
             leftPos++;
@@ -181,20 +199,6 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *manager, int start, unsigne
         }
         else
         {
-            if (!right)
-            {
-                if (left)
-                {
-                    ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
-                    ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[leftPos];
-                    outCount += (int)left;
-                    do
-                    {
-                        *dst++ = *src++;
-                    } while (--left);
-                }
-                break;
-            }
             manager->m_temp[outCount] = *pRight;
             outCount++;
             rightPos++;
@@ -219,8 +223,17 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 {
     if (m_tempCapacity < m_count)
     {
+        ALPHABLENDER_DRAW_ITEM *newTemp = (ALPHABLENDER_DRAW_ITEM *)realloc(m_temp, sizeof(*newTemp) * m_count);
+        if (!newTemp)
+        {
+            m_info.m_primitiveCount = 0;
+            m_info.m_vertexCount = 0;
+            m_info.m_indices = m_indices;
+            m_info.m_vertices = m_vertices;
+            return &m_info;
+        }
+        m_temp = newTemp;
         m_tempCapacity = m_count;
-        m_temp = (ALPHABLENDER_DRAW_ITEM *)realloc(m_temp, sizeof(*m_temp) * m_count);
     }
 
     if (m_count)
@@ -228,7 +241,28 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 
     if (m_indexCapacity < m_count)
     {
-        m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, sizeof(*m_indices) * m_count);
+        ALPHABLENDER_INDEX_ENTRY *newIndices =
+            (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, sizeof(*newIndices) * m_count);
+        if (!newIndices)
+        {
+            m_info.m_primitiveCount = 0;
+            m_info.m_vertexCount = 0;
+            m_info.m_indices = m_indices;
+            m_info.m_vertices = m_vertices;
+            return &m_info;
+        }
+        m_indices = newIndices;
+        ALPHABLENDER_RECORD_VERTEX *newVertices =
+            (ALPHABLENDER_RECORD_VERTEX *)realloc(m_vertices, sizeof(*newVertices) * 3 * m_count);
+        if (!newVertices)
+        {
+            m_info.m_primitiveCount = 0;
+            m_info.m_vertexCount = 0;
+            m_info.m_indices = m_indices;
+            m_info.m_vertices = m_vertices;
+            return &m_info;
+        }
+        m_vertices = newVertices;
         while (m_indexCapacity < m_count)
         {
             m_indices[m_indexCapacity].m_recordId = -1;
@@ -237,7 +271,6 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
             m_indices[m_indexCapacity].m_vertex2 = 3 * m_indexCapacity + 2;
             m_indexCapacity++;
         }
-        m_vertices = (ALPHABLENDER_RECORD_VERTEX *)realloc(m_vertices, sizeof(*m_vertices) * 3 * m_indexCapacity);
     }
 
     if (m_count > 0)

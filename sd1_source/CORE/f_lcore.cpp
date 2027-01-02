@@ -231,7 +231,7 @@ void LCORE::SetStatusMessage(char *text, int flags, int time)
 {
     char current[256];
     float progress = m_audio->GetMusicProgress((dword)current);
-    if (_strcmpi(current, text) || progress < 0.0f)
+    if (!text || _strcmpi(current, text) || progress < 0.0f)
     {
         if (flags & 1)
         {
@@ -240,6 +240,7 @@ void LCORE::SetStatusMessage(char *text, int flags, int time)
                 m_pendingMessage[0] = 0;
                 m_pendingMessageFlags = 0;
                 m_pendingMessageTimer = 0;
+                return;
             }
             strcpy(m_pendingMessage, text);
             int messageFlags = m_messageFlags;

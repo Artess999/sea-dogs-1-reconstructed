@@ -140,11 +140,23 @@ int PLAYER::AddSpecial(const char *name, int specialCount)
 
 WORLD_DATA::WORLD_DATA()
 {
+    memset(m_ships, 0, sizeof(m_ships));
+    memset(m_cannons, 0, sizeof(m_cannons));
+    memset(m_nations, 0, sizeof(m_nations));
+    memset(m_islands, 0, sizeof(m_islands));
+    memset(m_officers, 0, sizeof(m_officers));
+    memset(m_items, 0, sizeof(m_items));
+    memset(m_skills, 0, sizeof(m_skills));
+    memset(m_scratch, 0, sizeof(m_scratch));
     m_nationCount = 0;
     m_cannonCount = 0;
     unk_25B24 = 0;
     m_maxShipClass = 0;
     m_shipCount = 0;
+    m_islandCount = 0;
+    m_officerCount = 0;
+    m_itemCount = 0;
+    m_skillCount = 0;
     unk_2AB34 = 0;
 }
 

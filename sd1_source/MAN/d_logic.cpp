@@ -33,59 +33,66 @@ void MAN::Update(int delta)
     while (zombieId >= 0)
     {
         GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity((dword)zombieId);
-        float valueZ;
-        memcpy(&valueZ, &m_value[2], sizeof(float));
-        const double &zombieZ = zombie->m_pos.z;
-        const double &zombieX = zombie->m_pos.x;
-        float dx = m_value[0] - zombieX;
-        float dz = valueZ - zombieZ;
-        float dist = sqrt(dz * dz + dx * dx);
-        if (dist < 0.42f)
+        if (zombie)
         {
-            float offsetX = zombie->m_pos.x - m_value[0];
-            float offsetZ = zombie->m_pos.z - m_value[2];
-            double cosYaw = cos(m_value[4]);
-            double sinYaw = sin(m_value[4]);
-            projectedOffset = (float)(offsetX * sinYaw + offsetZ * cosYaw);
-            float lateralOffset = offsetX * cosYaw - offsetZ * sinYaw;
+            float valueZ;
+            memcpy(&valueZ, &m_value[2], sizeof(float));
+            const double &zombieZ = zombie->m_pos.z;
+            const double &zombieX = zombie->m_pos.x;
+            float dx = m_value[0] - zombieX;
+            float dz = valueZ - zombieZ;
+            float dist = sqrt(dz * dz + dx * dx);
+            if (dist < 0.42f)
+            {
+                float offsetX = zombie->m_pos.x - m_value[0];
+                float offsetZ = zombie->m_pos.z - m_value[2];
+                double cosYaw = cos(m_value[4]);
+                double sinYaw = sin(m_value[4]);
+                projectedOffset = (float)(offsetX * sinYaw + offsetZ * cosYaw);
+                float lateralOffset = offsetX * cosYaw - offsetZ * sinYaw;
 
-            if (projectedOffset < 0.0f && m_moveSpeed <= 0.0f)
-            {
-                m_moveSpeed = 0.0f;
-                m_walkBack = 0;
-                m_walkBackLatched = 0;
-            }
-            if (projectedOffset > 0.0f)
-            {
-                if (fabs(lateralOffset) < 0.25)
+                if (projectedOffset < 0.0f && m_moveSpeed <= 0.0f)
                 {
-                    if (m_moveSpeed > 0.0f)
-                    {
-                        m_blockedByZombie = 1;
-                        unk_22E58 = 1.0f;
-                        unk_22E54 = 1.0f;
-                        m_zombieInFront = 1;
-                        m_walkForward = 0;
-                        m_runEnabled = 0;
-                        m_moveSpeed = 0.0f;
-                    }
-                    srand((unsigned int)GetTickCount());
-                    if (!unk_22D84)
-                        unk_22D84 = rand() % 10 + 3;
-                    if (m_forwardKeyDown)
-                        m_api->Send_Message(MSG_ZOMBI_ALERT, (dword)zombieId, 0, 0);
+                    m_moveSpeed = 0.0f;
+                    m_walkBack = 0;
+                    m_walkBackLatched = 0;
                 }
-                else
+                if (projectedOffset > 0.0f)
                 {
-                    if (lateralOffset < 0.0f)
+                    if (fabs(lateralOffset) < 0.25)
                     {
-                        m_avoidTurnRight = 1;
-                        m_zombieInFront = 1;
+                        if (m_moveSpeed > 0.0f)
+                        {
+                            m_blockedByZombie = 1;
+                            unk_22E58 = 1.0f;
+                            unk_22E54 = 1.0f;
+                            m_zombieInFront = 1;
+                            m_walkForward = 0;
+                            m_runEnabled = 0;
+                            m_moveSpeed = 0.0f;
+                        }
+                        srand((unsigned int)GetTickCount());
+                        if (!unk_22D84)
+                        {
+                            unk_22D84 = rand() % 10 + 3;
+                        }
+                        if (m_forwardKeyDown)
+                        {
+                            m_api->Send_Message(MSG_ZOMBI_ALERT, (dword)zombieId, 0, 0);
+                        }
                     }
-                    if (lateralOffset > 0.0f)
+                    else
                     {
-                        m_avoidTurnLeft = 1;
-                        m_zombieInFront = 1;
+                        if (lateralOffset < 0.0f)
+                        {
+                            m_avoidTurnRight = 1;
+                            m_zombieInFront = 1;
+                        }
+                        if (lateralOffset > 0.0f)
+                        {
+                            m_avoidTurnLeft = 1;
+                            m_zombieInFront = 1;
+                        }
                     }
                 }
             }
@@ -94,6 +101,10 @@ void MAN::Update(int delta)
     }
 
     GAME_ENTITY *model = m_model;
+    if (!model)
+    {
+        return;
+    }
     double sinAngle = sin(model->m_dir.y);
     float originOffsetX = sinAngle * 0.091f;
     double cosAngle = cos(model->m_dir.y);
@@ -140,6 +151,10 @@ void MAN::Update(int delta)
 
 void MAN::CheckCollision()
 {
+    if (!m_model)
+    {
+        return;
+    }
     float centerPos[3];
     float frontLeftHit, frontRightHit, xComponent;
     float slideX;
@@ -315,6 +330,10 @@ long MAN::Execute(dword delta)
     }
     if (m_modelReady)
     {
+        if (!m_model)
+        {
+            return 1;
+        }
         m_walkForward = 0;
         if (m_forwardKeyDown)
             m_walkForward = 1;
@@ -749,19 +768,26 @@ void MAN::LoadActions(const char *filename)
                                                                                    "end_run",
                                                                                    "0"};
 
+    memset(m_actions, 0, sizeof(m_actions));
     if (m_idf.Open(filename))
     {
         int recordIndex = 0;
-        memset(m_actions, 0, sizeof(m_actions));
-        while (1)
+        while (recordIndex < m_idf.m_recordCount)
         {
-            if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
+            const char *nameField = m_idf.FindField(recordIndex, "name");
+            if (!nameField)
+            {
                 break;
+            }
+            if (strlen(nameField) == 1)
+            {
+                break;
+            }
             int actionIndex = 0;
             bool matched = false;
-            while (1)
+            while (actionIndex < MAN_ACTION_NAME_ROW_COUNT)
             {
-                if (strcmp(m_idf.FindField(recordIndex, "name"), actionNames[actionIndex]) == 0)
+                if (strcmp(nameField, actionNames[actionIndex]) == 0)
                 {
                     matched = true;
                     break;
@@ -775,9 +801,17 @@ void MAN::LoadActions(const char *filename)
                 ++recordIndex;
                 continue;
             }
-            sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
-            sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
-            sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
+            sscanf(nameField, "%23s", m_actions[actionIndex].name);
+            const char *startField = m_idf.FindField(recordIndex, "start_action");
+            if (startField)
+            {
+                sscanf(startField, "%d", &m_actions[actionIndex].start_action);
+            }
+            const char *endField = m_idf.FindField(recordIndex, "end_action");
+            if (endField)
+            {
+                sscanf(endField, "%d", &m_actions[actionIndex].end_action);
+            }
             const char *speedField = m_idf.FindField(recordIndex, "speed");
             if (speedField)
             {
@@ -792,21 +826,22 @@ void MAN::LoadActions(const char *filename)
 void MAN::LoadSnd(const char *name)
 {
     char fileName[80];
-    strcpy(fileName, "RESOURCE\\WORLDS\\locations\\snd\\");
-    strcat(fileName, name);
-    strcat(fileName, ".snd");
+    _snprintf(fileName, sizeof(fileName), "RESOURCE\\WORLDS\\locations\\snd\\%s.snd", name);
+    fileName[sizeof(fileName) - 1] = 0;
     FILE *soundFile = fopen(fileName, "r");
-    fscanf(soundFile, "%s", m_sndNames[0]);
-    fscanf(soundFile, "%s", m_sndNames[1]);
-    fscanf(soundFile, "%s", m_sndNames[2]);
-    fscanf(soundFile, "%s", m_sndNames[3]);
-    fscanf(soundFile, "%s", m_sndNames[4]);
-    fscanf(soundFile, "%s", m_sndNames[5]);
-    fscanf(soundFile, "%s", m_sndNames[6]);
-    fscanf(soundFile, "%s", m_sndNames[7]);
-    fscanf(soundFile, "%s", m_sndNames[8]);
-    fscanf(soundFile, "%s", m_sndNames[9]);
-    fscanf(soundFile, "%s", m_sndNames[10]);
-    fscanf(soundFile, "%s", m_sndNames[11]);
+    if (!soundFile)
+    {
+        return;
+    }
+    char tokenFormat[16];
+    _snprintf(tokenFormat, sizeof(tokenFormat), "%%%ds", MAN_SOUND_NAME_CAPACITY - 1);
+    tokenFormat[sizeof(tokenFormat) - 1] = 0;
+    for (int slotIndex = 0; slotIndex < MAN_SOUND_SLOT_COUNT; ++slotIndex)
+    {
+        if (fscanf(soundFile, tokenFormat, m_sndNames[slotIndex]) != 1)
+        {
+            m_sndNames[slotIndex][0] = 0;
+        }
+    }
     fclose(soundFile);
 }

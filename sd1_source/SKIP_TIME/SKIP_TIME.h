@@ -94,12 +94,18 @@ public:
 class SKIP_TIME : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    SKIP_TIME();
     virtual ~SKIP_TIME()
     {
-        if (m_spriteHandle >= 0)
+        if (m_spriteHandle >= 0 && m_world.nodeApi)
+        {
             m_world.nodeApi->ReleaseSprite((dword)m_spriteHandle);
+        }
         m_spriteHandle = -1;
-        m_world.api->GetSetTimeScale(1.0f, 0);
+        if (m_world.api)
+        {
+            m_world.api->GetSetTimeScale(1.0f, 0);
+        }
     }
 
     virtual BOOL Init(void *api);

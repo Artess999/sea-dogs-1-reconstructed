@@ -39,6 +39,7 @@ struct DEMOLOGIC_RECORD
 class DEMOLOGIC : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    DEMOLOGIC();
     virtual ~DEMOLOGIC();
 
     virtual BOOL Init(void *api);

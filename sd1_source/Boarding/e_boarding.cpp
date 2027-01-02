@@ -99,6 +99,10 @@ BOOL CBoarding::Init(void *_api)
 
 long CBoarding::ProcessMessage(LPBYTE data)
 {
+    if (!data)
+    {
+        return 0;
+    }
     try
     {
         MESSAGE_HEAD *head = (MESSAGE_HEAD *)data;
@@ -260,16 +264,7 @@ long CBoarding::Execute(dword DeltaTime)
                     m_lightTimer += (int)DeltaTime;
                     if (m_lightTimer > 50)
                     {
-                        if (m_lightObj->unk_18 == 1.0f)
-                        {
-                            m_lightObj->unk_18 = 1.0f;
-                            m_lightObj->unk_18 = 0.0f;
-                        }
-                        else
-                        {
-                            m_lightObj->unk_18 = 1.0f;
-                            m_lightObj->unk_18 = 0.0f;
-                        }
+                        m_lightObj->unk_18 = 0.0f;
                         float lightOffset = (float)rand() * m_lightScale * 0.000030518509f;
                         lightOffset = lightOffset - m_lightObj->intensity;
                         float maxOffset = (float)m_lightTimer * m_lightScale * 0.001f;
@@ -564,7 +559,12 @@ void CBoarding::EndBoarding()
                 if (m_fort)
                 {
                     PLAYER *player = m_owner;
-                    strcat(player->m_profile.m_location.m_name, "_");
+                    size_t nameLength = strlen(player->m_profile.m_location.m_name);
+                    if (nameLength + 1 < sizeof(player->m_profile.m_location.m_name))
+                    {
+                        player->m_profile.m_location.m_name[nameLength] = '_';
+                        player->m_profile.m_location.m_name[nameLength + 1] = 0;
+                    }
                     player->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
                                                      sizeof(player->m_profile.m_location),
@@ -593,7 +593,12 @@ void CBoarding::EndBoarding()
             {
                 if (realPlayer->m_profile.m_location.m_type == PLAYER_LOCATION_TYPE_FORT)
                 {
-                    strcat(realPlayer->m_profile.m_location.m_name, "_");
+                    size_t nameLength = strlen(realPlayer->m_profile.m_location.m_name);
+                    if (nameLength + 1 < sizeof(realPlayer->m_profile.m_location.m_name))
+                    {
+                        realPlayer->m_profile.m_location.m_name[nameLength] = '_';
+                        realPlayer->m_profile.m_location.m_name[nameLength + 1] = 0;
+                    }
                     realPlayer->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
                                                      sizeof(realPlayer->m_profile.m_location),

@@ -7,8 +7,18 @@ static long g_fireTexture = INVALID_TEXTURE;
 
 EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER *owner)
 {
-    m_sparkState = 0;
     m_owner = owner;
+    m_spawnTimer = 0.0f;
+    m_spawnAccumulator = 0.0f;
+    m_api = 0;
+    m_service = 0;
+    m_sparkState = 0;
+    for (int i = 0; i < (int)(EXPLOSION_X_PARTICLE_COUNT); ++i)
+    {
+        m_particles[i].lifetime = 0.0f;
+        m_particles[i].age = 0.0f;
+        m_particles[i].lifeFraction = 1.0f;
+    }
 }
 
 dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
@@ -65,7 +75,7 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
         long spawnCount = (long)accumulated;
         m_spawnAccumulator = accumulated - (float)spawnCount;
 
-        if (m_sparkState->y >= 0.0f && spawnCount > 0)
+        if (m_sparkState && m_sparkState->y >= 0.0f && spawnCount > 0)
         {
             float dirLength, dirScale;
             for (long n = 0; n < spawnCount; ++n)

@@ -7,6 +7,32 @@
 
 static ENGINE_FONT_DATA *g_widget = 0;
 
+WS_VMENU::WS_VMENU()
+{
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    memset(m_pad, 0, sizeof(m_pad));
+    m_api = 0;
+    m_service = 0;
+    memset(m_face, 0, sizeof(m_face));
+    m_font = 0;
+    m_fontDim = 0;
+    m_count = 0;
+    m_current = -1;
+    memset(m_data, 0, sizeof(m_data));
+    memset(m_pos, 0, sizeof(m_pos));
+    memset(&m_area, 0, sizeof(m_area));
+    memset(&m_clip, 0, sizeof(m_clip));
+    m_rowHeight = 0.0f;
+    m_bg = 0;
+    m_flags = 0;
+    m_texture = INVALID_TEXTURE;
+    m_lastWidth = 0.0f;
+    m_target = 0;
+    m_handle = 0;
+}
+
 BOOL WS_VMENU::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -22,6 +48,12 @@ BOOL WS_VMENU::Init(void *api)
     m_visible = 1;
     m_font = 0;
     m_count = 0;
+    m_current = -1;
+    m_flags = 0;
+    m_lastWidth = 0.0f;
+    memset(&m_area, 0, sizeof(m_area));
+    memset(&m_clip, 0, sizeof(m_clip));
+    memset(m_pos, 0, sizeof(m_pos));
 
     g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
@@ -253,8 +285,14 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(text))
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(text))
+            {
                 length = (long)sizeof(text) - 1;
+            }
 
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), length);
@@ -277,8 +315,14 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
 
             memset(&m_data[m_count], 0, sizeof(m_data[m_count]));
 
-            if (length >= WS_SELECTION_TEXT_CAPACITY)
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= WS_SELECTION_TEXT_CAPACITY)
+            {
                 length = WS_SELECTION_TEXT_CAPACITY - 1;
+            }
 
             memcpy(&m_data[m_count], cursor.PeekText(), length);
 

@@ -1,11 +1,12 @@
-#include <windows.h>
-#include "face.h"
-#include "cvector.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h>
 #include "NAVIGATOR.h"
+#include "cvector.h"
+#include "face.h"
+#include "texture_capacity.h"
 
 struct MAP_FILE_HEADER
 {
@@ -25,7 +26,8 @@ static const double NAV_PI = 3.141592653589793;
 
 enum
 {
-    NAVIGATOR_EVENT_BUFFER_BYTES = 2048
+    NAVIGATOR_EVENT_BUFFER_BYTES = 2048,
+    NAVIGATOR_COMBAT_LIST_CAPACITY = 128
 };
 
 static double NavNormalizeAngle(double angle)
@@ -421,10 +423,13 @@ void NAVIGATOR::SelectAmmo(char *name)
         m_api->Send_Message(MSG_CANNON_SET_AMMO, (dword)m_ui.m_selectedAmmoType, 0, "s", (dword)strlen(name) + 1, name);
         strcpy(m_ui.m_currentShip->m_ship.m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
         IDF idf;
-        idf.Open("resource\\worlds\\goods.idf");
-        int rec = idf.FindRecord("name", name);
-        g_fireRangeModifier = (float)strtod(idf.FindField(rec, "firerange_modificator"), 0);
-        idf.Close();
+        if (idf.Open("resource\\worlds\\goods.idf"))
+        {
+            int rec = idf.FindRecord("name", name);
+            const char *rangeModifier = rec >= 0 ? idf.FindField(rec, "firerange_modificator") : 0;
+            g_fireRangeModifier = rangeModifier ? (float)strtod(rangeModifier, 0) : 1.0f;
+            idf.Close();
+        }
     }
 }
 
@@ -439,22 +444,65 @@ int NAVIGATOR::InitMapTexture(char *)
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
+    m_map.m_mapTextureId = INVALID_TEXTURE;
     m_renderService->LoadTexture((dword) "t256x256.tf", (dword)&m_map.m_mapTextureId);
     if (m_map.m_mapTextureId < 0)
+    {
+        CloseHandle(file);
         return 0;
+    }
 
     int textureWidth;
     int textureHeight;
-    void *lpBuffer;
-    void *textureBuffer = (void *)m_renderService->GetTextureInfo((dword)m_map.m_mapTextureId, (dword)&textureWidth,
-                                                                  (dword)&textureHeight, (dword)&lpBuffer);
+    int textureMipCount;
+    void *textureBuffer = (void *)m_renderService->GetTextureInfo(
+        (dword)m_map.m_mapTextureId,
+        (dword)&textureWidth,
+        (dword)&textureHeight,
+        (dword)&textureMipCount);
     if (!textureBuffer)
+    {
+        CloseHandle(file);
+        m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
         return 0;
+    }
 
     DWORD bytesRead;
-    ReadFile(file, &m_map.m_mapFileData, sizeof(MAP_FILE_HEADER), &bytesRead, 0);
-    ReadFile(file, textureBuffer, m_map.m_mapFileData, &bytesRead, 0);
+    MAP_FILE_HEADER header;
+    if (!ReadFile(file, &header, sizeof(header), &bytesRead, 0) || bytesRead != sizeof(header) || header.size <= 0
+        || header.width <= 0 || header.height <= 0 || header.levels <= 0 || header.scale <= 0.0f
+        || (reinterpret_cast<const dword &>(header.scale) & 0x7F800000) == 0x7F800000)
+    {
+        CloseHandle(file);
+        m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
+        return 0;
+    }
+    if (textureWidth <= 0 || textureHeight <= 0 || textureMipCount <= 0)
+    {
+        CloseHandle(file);
+        m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
+        return 0;
+    }
+    dword pixelCapacity =
+        ComputeTextureMipChainCapacity((dword)textureWidth, (dword)textureHeight, (dword)textureMipCount);
+    if (pixelCapacity == 0 || (dword)header.size > pixelCapacity)
+    {
+        CloseHandle(file);
+        m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
+        return 0;
+    }
+    if (!ReadFile(file, textureBuffer, (DWORD)header.size, &bytesRead, 0) || bytesRead != (DWORD)header.size)
+    {
+        CloseHandle(file);
+        m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
+        return 0;
+    }
     CloseHandle(file);
+    m_map.m_mapFileData = header.size;
+    m_map.m_gridWidth = header.width;
+    m_map.m_gridHeight = header.height;
+    m_map.m_gridStride = header.levels;
+    m_map.m_worldToMapScale = header.scale;
     m_map.m_worldToMapScaleY =
         m_map.m_viewBase.right / (m_map.m_worldToMapScale * (float)((int)(NAVIGATOR_MAP_GRID_SIZE)));
     m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
@@ -550,31 +598,36 @@ int NAVIGATOR::BuildMapMask()
 
 void NAVIGATOR::UpdateTargets(int delta)
 {
-    int targetIndex = 0;
+    int targetIndex = -1;
     if (!_strcmpi(m_world.m_mapName, "ocean"))
         return;
 
-    if (!m_ui.m_filterEnemies)
+    for (int index = 0; index < m_map.m_targetCount; ++index)
     {
-        for (targetIndex = 0; targetIndex < m_map.m_targetCount; ++targetIndex)
+        if (m_map.m_targets[index].id == m_map.m_currentId)
         {
-            if (m_map.m_targets[targetIndex].id != m_map.m_currentId)
+            targetIndex = index;
+        }
+        if (!m_ui.m_filterEnemies && m_map.m_targets[index].id != m_map.m_currentId)
+        {
+            SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[index].id);
+            if (ship && !(ship->m_categoryFlags & 0x48))
             {
-                SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[targetIndex].id);
-                if (ship && !(ship->m_categoryFlags & 0x48))
+                m_map.m_targets[index].m_visibilityTimer += delta;
+                if (m_map.m_targets[index].m_visibilityTimer >= 4000)
                 {
-                    m_map.m_targets[targetIndex].m_visibilityTimer += delta;
-                    if (m_map.m_targets[targetIndex].m_visibilityTimer >= 4000)
-                        m_map.m_targets[targetIndex].m_visibilityTimer = 4000;
-                    m_map.m_targets[targetIndex].m_highlightTimer += delta;
-                    if (m_map.m_targets[targetIndex].m_highlightTimer >= 4000)
+                    m_map.m_targets[index].m_visibilityTimer = 4000;
+                }
+                m_map.m_targets[index].m_highlightTimer += delta;
+                if (m_map.m_targets[index].m_highlightTimer >= 4000)
+                {
+                    m_map.m_targets[index].m_highlightTimer = 4000;
+                    if (m_map.m_targets[index].m_highlightEnabled)
                     {
-                        m_map.m_targets[targetIndex].m_highlightTimer = 4000;
-                        if (m_map.m_targets[targetIndex].m_highlightEnabled)
-                            m_api->SetChainField((dword)m_map.m_targets[targetIndex].id, 2, 4096, 1);
-                        m_map.m_targets[targetIndex].m_highlightEnabled = 1;
-                        m_map.m_targets[targetIndex].m_highlightApplied = 1;
+                        m_api->SetChainField((dword)m_map.m_targets[index].id, 2, 4096, 1);
                     }
+                    m_map.m_targets[index].m_highlightEnabled = 1;
+                    m_map.m_targets[index].m_highlightApplied = 1;
                 }
             }
         }
@@ -584,9 +637,14 @@ void NAVIGATOR::UpdateTargets(int delta)
     if (!cur)
         return;
 
-    if (m_map.m_targets[targetIndex].m_highlightEnabled || m_ui.m_filterEnemies)
-        m_api->SetChainField((dword)m_map.m_targets[targetIndex].id, 2, -4097, 2);
-    m_map.m_targets[targetIndex].m_highlightEnabled = 0;
+    if (targetIndex >= 0)
+    {
+        if (m_map.m_targets[targetIndex].m_highlightEnabled || m_ui.m_filterEnemies)
+        {
+            m_api->SetChainField((dword)m_map.m_targets[targetIndex].id, 2, -4097, 2);
+        }
+        m_map.m_targets[targetIndex].m_highlightEnabled = 0;
+    }
     int i = 0;
     if (m_map.m_targetCount > 0)
     {
@@ -970,6 +1028,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *eventPacket, int, int)
                 return (int)ship->ProcessMessage((LPBYTE)&packet.m_message);
         }
     }
+    return 0;
 }
 
 static bool NavIsBadFloat(const float *value)
@@ -1091,9 +1150,6 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
         ringRadius = coordinateRadius;
     }
 }
-
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
 {
@@ -1221,22 +1277,28 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             double angleBase = (double)shipHeading + 3.141592653589793;
             float cosBase = (float)cos(angleBase);
             float sinBase = (float)sin(angleBase);
-            m_map.m_coordinator->SetFloat(1,
-                                          (float)(rand() % 40 - 20) * 0.050000001f * 3.141592653589793 + shipHeading);
+            if (m_map.m_coordinator)
+            {
+                m_map.m_coordinator->SetFloat(
+                    1,
+                    (float)(rand() % 40 - 20) * 0.050000001f * 3.141592653589793 + shipHeading);
+            }
 
             int pendingId = -1;
             int spawnOffsetCount = 0;
             int friendlyOffsetCount = friendlyCount;
-            int listA[128];
-            int listB[128];
+            int listA[NAVIGATOR_COMBAT_LIST_CAPACITY];
+            int listB[NAVIGATOR_COMBAT_LIST_CAPACITY];
 
             for (int ti = 0; ti < m_map.m_targetCount; ++ti)
             {
                 if (m_map.m_targets[ti].id == m_map.m_currentId)
                     continue;
                 SHIP *te = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
-                if (te->m_serviceId != shipClassId)
+                if (!te || te->m_serviceId != shipClassId)
+                {
                     continue;
+                }
                 PLAYER *ts = (PLAYER *)te->m_owner;
                 if (!ts)
                     continue;
@@ -1286,7 +1348,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         || g_townNationData[0] != (int)ts->m_profile.m_nation
                         || ts->m_ship.m_shipClass == SHIP_CLASS_BOAT || m_ui.m_fantomCount <= 0)
                     {
-                        if (pendingId >= 0)
+                        if (pendingId >= 0 && listCount < NAVIGATOR_COMBAT_LIST_CAPACITY)
                         {
                             listB[listCount] = pendingId;
                             listA[listCount] = m_map.m_targets[ti].id;
@@ -1384,9 +1446,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             m_map.m_selectedTargetId = -1;
         }
     }
+    return 1;
 }
-
-#pragma warning(pop)
 
 int NAVIGATOR::CheckTargets(int ignoreId, CVECTOR *pos)
 {

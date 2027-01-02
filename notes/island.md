@@ -235,7 +235,6 @@ Reccmp --nolib: ISLAND: acc 100.00->99.96 (d=-0.04) rows=46->46 fc=40->40 change
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001750 match ISLAND::ProcessMessage(unsigned char *):1.0000->ISLAND::ProcessMessage(unsigned char *):0.9822
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40**; rows vs `baseline-batchG`: no score regression.
@@ -276,3 +275,11 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40*
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #9: `ISLAND::LoadContext` tests `!(m_rig.m_rigFlags & PLAYER_RIG_FLAG_DAMAGE_INITIALIZED)` so bit 0 controls the reset; covered by `test/behavior/test_island_context.cpp`. `ISLAND` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #100: Validate parent indices against m_modelCount, resolve terminated roots, and break no-progress cycles; guard linking parent index range.
+- #101: Check header/record ReadFile results, reset m_modelCount on failed header, and close handles/free partial allocations on all early failure paths.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- #414: Clean up handle/allocations on IDF Open/LoadIndex failures, bound filename copy, validate header/records, reject negative records, update m_currentRecord on cache hits.
+- `MSG_ENGINE_SET_DATA` clamps model ID copy length and `LoadModels` builds `m_modelsDir` with `_snprintf` (#87).

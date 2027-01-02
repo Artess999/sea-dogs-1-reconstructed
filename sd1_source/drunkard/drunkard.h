@@ -78,6 +78,7 @@ public:
 class DRUNKARD : public DRUNKARD_MIDDLE
 {
 public:
+    DRUNKARD();
     virtual ~DRUNKARD()
     {
     }

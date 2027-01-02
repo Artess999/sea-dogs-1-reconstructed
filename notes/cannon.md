@@ -474,7 +474,6 @@ Reccmp --nolib: CANNON: acc 98.91->98.68 (d=-0.23) rows=75->75 fc=70->70 changed
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10003050 match CANNON::ProcessMessage(unsigned char *):1.0000->CANNON::ProcessMessage(unsigned char *):0.8421
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**; rows vs `baseline-batchG`: no score regression.
@@ -490,7 +489,6 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
 
 - Changed source files: `a_idf.cpp`, `c_cannon.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -521,7 +519,22 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new (baseline 6 open function rows unchanged).
 
-
 ## Develop cleanup (2027-01-02)
 
 - `BearingRaw` moved to shared `CANNON/CANNON_math.h` (`CannonBearingRaw`), dead `ammoIndex` store removed, and `#pragma optimize` removed; `CANNON` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #161: `AcceptStateChanges` handles null `m_ship` before `m_teamFlags`/ship dereferences and takes the delete-entity path.
+- #162: Added the missing `break` after `MSG_ENGINE_EVENT`, preventing fallthrough into `MSG_CANNON_SYNC_STATE` and extra payload reads.
+- #163: `targetShipData` is already null-checked at both team/flag and manual-aim nationality accesses; added regression test covering manual-aim target with null owner.
+- #164: Checked `IDF::Open`, `FindRecord`, and `FindField` results before parsing `firerange_modificator`; missing field uses default 1.0.
+- #165: `GetFirstCannonIdxFromBort` now returns -1 when no gun matches; all callers (`GetMaximumDistance`, `isCanFire`, `Execute` manual aim) guard the index before indexing `m_guns`.
+- #166: `CalculateAngle` and `CalculateAngleForCannon` return the default angle (-1) when `GetShipEntity()` is null.
+- #167: `AddLight` now uses a separate inner loop index, stores the actual timer in `best` instead of `m_flagship`, and selects the real least-timer slot.
+- #168: `Fire` checks `GetEntity(traceOut[0])` before dereferencing `m_owner` after a trace hit.
+- #169: `LoadWeaponTypes` zeroes the table, checks `Open`, caps record count at `CANNON_WEAPON_TYPE_COUNT`, and guards missing fields before `strtod`/`atof`/`strtol`.
+- #170: CANNON `IDF` closes/frees on all `Open`/`LoadIndex` failures, normalizes invalid handles, bounds filename copy, checks negative indices, updates `m_currentRecord` on cache hits, and checks handles in `Close`/destructor.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- #443: Added `CANNON` constructor initializing `m_ship`, service/dispatch pointers, light handles, and related fields, making destructor `UnloadCannons()` safe after failed `Init`.
+- `WORLD_DATA` loaders zero records, bound arrays, parse fractional `firerange`, full `map_cell`, clear nation filename (covered by `group9_cannon_load_nations_clears_filename`); goods params are zeroed before parsing (#62/#65/#313/#345).

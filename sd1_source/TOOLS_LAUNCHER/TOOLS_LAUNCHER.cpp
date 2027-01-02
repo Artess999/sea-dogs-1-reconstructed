@@ -50,16 +50,18 @@ long TOOLS_LAUNCHER::Execute(dword delta)
             m_handles[1] = Load("dialog_editor");
             return 0;
         case 2:
-            m_handles[4] = Load("quest_editor");
+            m_handles[2] = Load("quest_editor");
+            return 0;
+        case 3:
             return 0;
         case 4:
-            m_handles[0] = Load("tools_shipeditor");
+            m_handles[4] = Load("tools_shipeditor");
             return 0;
         case 5:
-            m_handles[2] = Load("action_editor");
+            m_handles[5] = Load("action_editor");
             return 0;
         case 6:
-            m_handles[3] = Load("tools_tactic");
+            m_handles[6] = Load("tools_tactic");
             return 0;
         case 0xFF:
             BuildMenu();
@@ -229,7 +231,6 @@ void *TOOLS_LAUNCHER::Load(char *name)
     view->AddCamera(&viewBox);
 
     void *handle = (void *)view->CreateEntityDefault(name, 0x200, 0);
-    m_handles[0] = handle;
     view->SetControlledEntity((dword)handle);
     view->SetFrameFlags(4);
 

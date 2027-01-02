@@ -41,6 +41,10 @@ BOOL NAVIGATOR::Init(void *api)
     if (!m_dispatch)
         return 0;
     g_keyTable = (KEY_TABLE *)m_dispatch->Send_Message(MSG_CORE_GET_CONTROLS, 5, 0, 0);
+    if (!g_keyTable)
+    {
+        return 0;
+    }
     m_world.LoadAll();
 
     m_flags = 1;
@@ -530,8 +534,10 @@ long NAVIGATOR::Execute(dword delta)
 {
     int i, k;
 
-    if (!m_ui.m_currentShip)
+    if (!m_ui.m_currentShip && m_dispatch)
+    {
         m_ui.m_currentShip = (PLAYER *)m_dispatch->Send_Message(MSG_CORE_GET_PLAYER, 5, 0, 0);
+    }
     if (m_ui.m_currentShip)
     {
         dword viewMode = m_ui.m_currentShip->m_shipSkills.m_viewState;
@@ -594,7 +600,7 @@ long NAVIGATOR::Execute(dword delta)
                                         int found = 0;
                                         for (k = 0; k < (int)(PLAYER_CHILD_CAPACITY); ++k)
                                         {
-                                            if (ts->m_pointers.m_flagship == m_ui.m_currentShip->m_children[i])
+                                            if (ts->m_pointers.m_flagship == m_ui.m_currentShip->m_children[k])
                                             {
                                                 found = 1;
                                                 break;
@@ -1192,7 +1198,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                                                         (dword)m_map.m_compassFanTexture);
             DrawMap();
             UpdateCompass();
-            RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
+            if (m_map.m_currentIndex >= 0 && m_map.m_currentIndex < m_map.m_targetCount)
+            {
+                RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
+            }
             m_renderService->SetRenderState(RENDER_STATE_TEXTUREMIN, RENDER_FILTER_LINEARMIPLINEAR);
             m_renderService->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_LINEARMIPLINEAR);
             m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
@@ -1243,6 +1252,20 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
+        if (m_ui.m_hideInterface)
+        {
+            quadRect.left = 5.0f;
+            quadRect.right = 5.0f;
+            quadRect.top = 5.0f;
+            quadRect.bottom = 5.0f;
+            quadUV.uLeft = 0.0f;
+            quadUV.uRight = 1.0f;
+            quadUV.vTop = 0.0f;
+            quadUV.vBottom = 1.0f;
+            BuildQuadColor(quadRect, quadUV, m_map.m_verts);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_compassGearTextureA);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_compassGearTextureA);
+        }
     }
     return 0;
 }
@@ -1255,6 +1278,10 @@ long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     switch (iMsg)
     {
         case WM_KEYDOWN:
+            if (!g_keyTable)
+            {
+                break;
+            }
             switch (g_keyTable->Find(0, wParam))
             {
                 case 21:
@@ -1266,9 +1293,12 @@ long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     if (m_map.m_mapMode == 8)
                         m_map.m_mapMode = 0;
                     PLAYER *ship = m_ui.m_currentShip;
-                    dword viewMode = ship->m_shipSkills.m_viewState;
-                    viewMode &= 0xFFFFFF00u;
-                    ship->m_shipSkills.m_viewState = (dword)m_map.m_mapMode + viewMode;
+                    if (ship)
+                    {
+                        dword viewMode = ship->m_shipSkills.m_viewState;
+                        viewMode &= 0xFFFFFF00u;
+                        ship->m_shipSkills.m_viewState = (dword)m_map.m_mapMode + viewMode;
+                    }
                     break;
                 }
                 case 17:
@@ -1297,6 +1327,10 @@ long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             }
             break;
         case WM_KEYUP:
+            if (!g_keyTable)
+            {
+                break;
+            }
             switch (g_keyTable->Find(0, wParam))
             {
                 case 16:

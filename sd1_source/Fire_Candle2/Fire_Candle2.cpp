@@ -51,6 +51,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -65,13 +69,40 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FIRE_CANDLE2;
 }
 
+FIRE_CANDLE2::FIRE_CANDLE2()
+{
+    m_api = 0;
+    m_renderer = 0;
+    m_ready = 0;
+    m_spawnedCount = 0;
+    m_textureHandles[0] = INVALID_TEXTURE;
+    m_textureHandles[1] = INVALID_TEXTURE;
+    for (long handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
+    {
+        m_nodeHandles[handleIndex] = -1;
+    }
+}
+
 BOOL FIRE_CANDLE2::Init(void *api)
 {
     m_ready = 0;
     m_spawnedCount = 0;
+    for (long handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
+    {
+        m_nodeHandles[handleIndex] = -1;
+    }
 
     m_api = (VAPI *)api;
+    if (!m_api)
+    {
+        return 0;
+    }
+
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderer)
+    {
+        return 0;
+    }
 
     m_flags = 0x13;
     m_textureHandles[0] = m_renderer->LoadTextureResource((dword) "fire3.tf");
@@ -81,14 +112,17 @@ BOOL FIRE_CANDLE2::Init(void *api)
         return 0;
 
     memset(m_state, 0, sizeof(m_state));
-    for (long handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
-        m_nodeHandles[handleIndex] = -1;
     return 1;
 }
 
 FIRE_CANDLE2::~FIRE_CANDLE2()
 {
     long handleIndex;
+
+    if (!m_renderer)
+    {
+        return;
+    }
 
     for (handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
     {
@@ -105,6 +139,10 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
     if (!pData)
         return -1;
+    if (!m_renderer)
+    {
+        return 0;
+    }
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
@@ -131,6 +169,10 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
             group =
                 (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData, frameSetId, frameIndex);
+            if (!group)
+            {
+                continue;
+            }
 
             if (strncmp(group->m_name, "LS", 2) == 0)
             {
@@ -159,10 +201,13 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                         nodeScale.y = 0.36f;
                         nodeScale.z = 0.6f;
 
-                        nodeObject->m_exponent = 2.0f;
-                        nodeObject->m_scale = 0.3f;
-                        nodeObject->pos = group->m_center;
-                        nodeObject->scale = nodeScale;
+                        if (nodeObject)
+                        {
+                            nodeObject->m_exponent = 2.0f;
+                            nodeObject->m_scale = 0.3f;
+                            nodeObject->pos = group->m_center;
+                            nodeObject->scale = nodeScale;
+                        }
                     }
 
                     ++m_spawnedCount;

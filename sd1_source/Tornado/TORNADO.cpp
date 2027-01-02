@@ -14,10 +14,20 @@ __declspec(dllexport) Entity *CreateEntity()
 
 TORNADO::TORNADO()
 {
+    m_api = 0;
+    m_renderer = 0;
+    m_soundService = 0;
+    m_coordinator = 0;
+    m_smoke = 0;
 }
 
 TORNADO::~TORNADO()
 {
+    if (m_smoke)
+    {
+        delete m_smoke;
+    }
+    m_smoke = 0;
 }
 
 BOOL TORNADO::Init(void *api)
@@ -46,7 +56,15 @@ BOOL TORNADO::Init(void *api)
     if (g_smokeTex == INVALID_TEXTURE)
         g_smokeTex = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
+    if (m_smoke)
+    {
+        delete m_smoke;
+    }
     m_smoke = new TORNADO_SMOKE(g_tornadoTex);
+    if (!m_smoke)
+    {
+        return 0;
+    }
     ResetWind();
 
     m_accumMs = 0;
@@ -73,6 +91,15 @@ void TORNADO::ResetWind()
 
 long TORNADO::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+    if (!m_coordinator || !m_smoke)
+    {
+        return 0;
+    }
+
     if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         CVECTOR pos;
@@ -87,6 +114,11 @@ long TORNADO::ProcessMessage(LPBYTE pData)
 
 long TORNADO::Execute(dword delta)
 {
+    if (!m_smoke || !m_coordinator)
+    {
+        return 0;
+    }
+
     float dt = (float)delta * 0.001f;
 
     m_windTimer -= dt;
@@ -142,6 +174,10 @@ long TORNADO::Execute(dword delta)
 
 long TORNADO::Realize(dword, long)
 {
+    if (!m_renderer || !m_smoke)
+    {
+        return 0;
+    }
 
     m_renderer->ApplyTransform((dword)&m_matrix);
     m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);

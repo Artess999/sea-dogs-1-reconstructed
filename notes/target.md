@@ -331,7 +331,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-04: `TARGET::Realize` (`0x10004530`, `0x10004c55..0x10004c68`) clears 0x200 dwords = 0x800 bytes = first 4 of 5 `m_textBuffers`; replaced literal with `sizeof(m_textBuffers[0]) * TARGET_CLEARED_TEXT_BUFFER_COUNT` (same 0x800 clear; fifth buffer is always written before use in the fort branch).
 
-
 ## P5 named constants
 
 - Touched files: `a_base.cpp`.
@@ -367,3 +366,12 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 56/56 implemented, Accuracy/Progress 99.50% (pre-existing 3 open rows unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; the three pre-existing open rows are unchanged.
+
+## Original bug fixes (2027-01-02)
+
+- #41: verified target list setup never reads an unwritten slot; regression test captures QueryCollision filter for state bit 0 clear and set.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- #358: FindShip -1 now uses empty ship type and zero cannon total instead of indexing m_ships[-1].
+- #359: Init fails safely when ENGINE_CONFIG is null; goods loop advances record index when filename is missing instead of looping forever; constructor/destructor initialize/guard cleanup fields.
+- #423: Realize checks GetEntity(hitId) before reading m_owner; UpdateGeometry returns early when GetCamera(0) is null.
+- destructor already guards failed-init fields; regression test added (#424). `IDF` cleanup and `WORLD_DATA` loader bounds/fractional parsing covered by `group3_target_world_loaders_preserve_values_and_capacity` (firerange 12.5f, params/unk_54 zeroing, nation filename clear, map_cell 10/20/30, capacity bounds all seven loaders) (#62/#65/#313/#345/#420).

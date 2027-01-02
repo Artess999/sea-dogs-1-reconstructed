@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 
+#define GAME_VECTOR_COMPONENT_COUNT 3
 struct GAME_MATRIX
 {
     union
@@ -29,8 +30,8 @@ struct GAME_VECTOR
             float x, y, z;
         };
 
-        float v[3];
-        dword bits[3];
+        float v[GAME_VECTOR_COMPONENT_COUNT];
+        dword bits[GAME_VECTOR_COMPONENT_COUNT];
     };
 };
 

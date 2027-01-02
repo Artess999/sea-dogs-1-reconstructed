@@ -3,7 +3,16 @@
 
 VIDEO_HUD::VIDEO_HUD()
 {
+    m_font = 0;
     m_time = 0;
+    unk_0C = 0;
+    unk_10 = 0;
+    unk_14 = 0;
+    unk_18 = 0;
+    unk_1C = 0;
+    unk_20 = 0;
+    unk_24 = 0;
+    unk_28 = 0;
     m_framesText[0] = 0;
     m_sizeText[0] = 0;
 }

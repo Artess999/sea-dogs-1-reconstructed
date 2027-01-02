@@ -470,7 +470,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `a_intro.cpp`, `b_idf.cpp`, `e_textbox.cpp`, `f_path.cpp`, `h_util.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `0_data.cpp`, `data_externs.h`.
@@ -514,3 +513,16 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #389: `LOCALIZED_PATH::ResolveAt` returns early when `source` is NULL; covered by `test/behavior/test_intro_path.cpp`. `INTRODUCTION` rebuilt clean.
+- #61: `LoadCachedImage` stores `g_cacheNames` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); shared clamp behavior covered by `test/behavior/test_image_cache_path.cpp`. `INTRODUCTION` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #4: the missing-image record path no longer reads an uninitialized handle; `BlitImage` receives -1 and its `image >= 0` guard skips the blit; `group8_intro_load_record_bounds_line_copy_and_missing_image` uses `IntroCountingApi2D` and asserts zero `LoadSprite`/`GetSpriteRect`/`DrawSpriteBlend` calls on that path.
+- #62: removed the read of the nonexistent `filename` column and explicitly clear `m_filename` after zeroing the record.
+- #313: all Load*/Check* loops bounded by `WORLD_*_CAPACITY`; records zeroed per entry; `FANTOMS::LoadGoods` bounded by `FANTOMS_GOODS_LIMIT`; officer loaders bounded before indexing.
+- #345: `GAME_CANNON::m_firerange` changed int->float (same size/layout); every `WORLD_DATA` loader parses `firerange` with `%f`, parses full three-component `map_cell`, zeroes records (so skill filenames/unknown island fields/params are initialized) and clears nation filenames.
+- #436: `GetFont` fills all 256 glyph metrics (0..255) through layout-safe spill accessors in `COMMON_H/font.h` (251..255 stored in the next entry's `wrap[]` slots / `FONT_TAIL`), preserving CP1251 0xFB..0xFF widths without layout/ABI change; `MeasureFont`/`CEdit::Layout` read via `GetGlyphWidth`; covered by `group9_intro_font_glyphs_and_capacity_are_bounded` and `group9_intro_layout_uses_spill_glyph_width`.
+- #438: `GetFont` caps index/count at `FONT_CAPACITY`, uses bounded face-name copies/width-limited `sscanf`; `MeasureText`/`MeasureFont` reject negative/out-of-range font IDs and set outputs to 0.
+- #515: `INTRODUCTION::LoadRecord` clamps the line copy count to `sizeof(lineText) - 1` before `strncpy` and NUL-terminates; the sibling `INTRODUCTION_NEW::LoadRecord` received the same clamp (#515); covered by `group8_intro_load_record_bounds_line_copy_and_missing_image` (old) and `group9_intro_load_record_clamps_line_text` (new).
+- `CEdit::Layout` removes the off-by-one glyph width, `IntroDrawText` returns 0 on failure and bounds `vsnprintf`, `LoadTextResource` allocates worst-case tab expansion and checks I/O, `Init`/`LoadConfig`/`ProcessMessage`/destructor guard services and clamp names, `Blit*` return 0 on rejected handles, and the surface/name cache is bounded (#15/#32/#87/#88/#89/#252/#253/#254/#437/#516).
+- #255: `LOCALIZED_PATH` constructor, `ResolveIni`, `ResolveAt`, `GetString` and `$` expansion are bounded to fixed buffers with NUL termination in the `INTRODUCTION/f_path.cpp` copy; reference INI selection restored (`ResolveAt`/`GetString` use `m_dir`, `ResolveIni` uses `m_ini`); covered by `test/behavior/test_intro_path.cpp` (`intro_old_path_long_strings_are_bounded`) and `group6` `intro_path_long_strings_are_bounded`; `INTRODUCTION` built clean.

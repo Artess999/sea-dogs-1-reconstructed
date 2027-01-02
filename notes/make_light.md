@@ -228,3 +228,10 @@ real starts; the six `LIBRARY` markers map the CRT bodies the diff calls.
   - reccmp --nolib: 15/15 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #331: Constructor initializes services and all entries to -1 before any Init failure; destructor guards service/api pointers.
+- #332: ProcessMessage skips null GetTrack results before dereferencing GeometryGroup.
+- #333: ProcessMessage checks GetLight(RENDER_NODE*) before writing node fields.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

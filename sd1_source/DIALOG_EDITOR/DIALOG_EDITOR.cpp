@@ -1,6 +1,7 @@
-#include <windows.h>
-#include <string.h>
 #include "DIALOG_EDITOR.h"
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
@@ -135,12 +136,14 @@ long DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 char path[MAX_PATH];
 
-                wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_PACKET *)pData)->text);
+                _snprintf(m_file, sizeof(m_file), "%s.d", ((MESSAGE_STRING_PACKET *)pData)->text);
+                m_file[sizeof(m_file) - 1] = 0;
 
                 if (!m_api->GetEntity(m_terminal))
                     m_terminal = m_api->CreateEntityDefault("dialog_terminal", 0x80, 0);
 
-                wsprintfA(path, "resource\\ini\\dialogs\\%s", m_file);
+                _snprintf(path, sizeof(path), "resource\\ini\\dialogs\\%s", m_file);
+                path[sizeof(path) - 1] = 0;
 
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_DIALOG_TERMINAL_LOAD_FILE, m_terminal, m_id, "s",
                                               strlen(path) + 1, path);
@@ -191,7 +194,8 @@ int DIALOG_EDITOR::BuildMenu()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
-    wsprintfA(g_status, " [ %s ] ", m_file);
+    _snprintf(g_status, sizeof(g_status), " [ %s ] ", m_file);
+    g_status[sizeof(g_status) - 1] = 0;
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_status) + 1, g_status);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_exit) + 1, g_exit);

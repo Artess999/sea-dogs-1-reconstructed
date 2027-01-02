@@ -52,19 +52,24 @@ FONT::FONT(VAPI *api, API2D *)
     spriteRect.right = 5;
     spriteRect.bottom = 5;
     m_api = api;
-    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    m_api2d = 0;
+    m_path = 0;
+    m_hasAvg = 0;
+    m_tail.m_fontCount = 0;
+    m_scale = 1.0f;
+    if (m_api)
+    {
+        m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    }
     if (m_api && m_api2d)
     {
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_emptyLang);
-        m_tail.m_fontCount = 0;
-        m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&spriteRect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, 1);
         unk_18 = 0x74;
         unk_1C = 0x45;
         unk_20 = 0x16;
-        m_hasAvg = 0;
     }
     else
     {
@@ -77,8 +82,11 @@ FONT::~FONT()
     int i;
     for (i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
-    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
-    m_api2d->ReleaseSprite(m_surface);
+    if (m_api2d)
+    {
+        m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+        m_api2d->ReleaseSprite(m_surface);
+    }
     delete (LOCALIZED_PATH *)m_path;
     m_tail.m_fontCount = 0;
 }
@@ -92,14 +100,20 @@ int FONT::GetFont(char *faceName, int size)
 
     int russianCharset = 0;
     int cWeight = 400;
-    char pszFaceName[256];
-    strcpy(pszFaceName, faceName);
+    char pszFaceName[FONT_FACE_NAME_CAPACITY];
+    strncpy(pszFaceName, faceName, FONT_FACE_NAME_CAPACITY - 1);
+    pszFaceName[FONT_FACE_NAME_CAPACITY - 1] = 0;
 
     ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
-    if (info)
+    if (info && m_path)
     {
-        sscanf(((LOCALIZED_PATH *)m_path)->GetString(info->language, faceName), "%f,%d,%d,%s", &sizeMultiplier,
-               &cWeight, &russianCharset, pszFaceName);
+        sscanf(
+            ((LOCALIZED_PATH *)m_path)->GetString(info->language, faceName),
+            "%f,%d,%d,%255s",
+            &sizeMultiplier,
+            &cWeight,
+            &russianCharset,
+            pszFaceName);
     }
 
     int pixelHeight = (int)(size * scale * sizeMultiplier);
@@ -112,11 +126,16 @@ int FONT::GetFont(char *faceName, int size)
                 return fontIndex;
         }
     }
+    if (m_tail.m_fontCount >= FONT_CAPACITY)
+    {
+        return INVALID_FONT;
+    }
 
     m_fonts[fontIndex].font =
         CreateFontA(2 * pixelHeight, 0, 0, 0, cWeight, 0, 0, 0, russianCharset != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     m_fonts[fontIndex].height = pixelHeight;
-    strcpy(m_fonts[fontIndex].faceName, faceName);
+    strncpy(m_fonts[fontIndex].faceName, faceName, FONT_FACE_NAME_CAPACITY - 1);
+    m_fonts[fontIndex].faceName[FONT_FACE_NAME_CAPACITY - 1] = 0;
     m_fonts[fontIndex].bold = 0;
     if (!_strcmpi(_strlwr(m_fonts[fontIndex].faceName), "seadogs"))
         m_fonts[fontIndex].bold = 1;
@@ -126,19 +145,20 @@ int FONT::GetFont(char *faceName, int size)
     char glyphText[2];
     glyphText[1] = 0;
     SIZE textSize;
-    FONT_GLYPH *glyph = m_fonts[fontIndex].glyphs;
     do
     {
         glyphText[0] = (char)charCode;
         GetTextExtentPoint32A(m_hdc, glyphText, 1, &textSize);
-        glyph->cx = textSize.cx;
-        if (glyph->cx <= 0)
-            glyph->cx = 5;
-        ++glyph;
+        unsigned int glyphWidth = textSize.cx;
+        if (glyphWidth == 0)
+        {
+            glyphWidth = 5;
+        }
+        SetGlyphWidth(fontIndex, charCode, glyphWidth);
         ++charCode;
-    } while (charCode < 256);
-    m_fonts[fontIndex].glyphs[10].cx = 0;
-    m_fonts[fontIndex].glyphs[13].cx = 0;
+    } while (charCode < FONT_CHAR_COUNT);
+    SetGlyphWidth(fontIndex, 10, 0);
+    SetGlyphWidth(fontIndex, 13, 0);
     SelectObject(m_hdc, oldFont);
     ++m_tail.m_fontCount;
     return fontIndex;
@@ -157,28 +177,29 @@ int FONT::GetFontId(const char *faceName, int size)
 int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
-    int totalWidth = 0;
-    if (m_fonts[fontId].bold)
-        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
-    for (unsigned int i = 0; i < strlen(chars); ++i)
-    {
-        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)chars[i]].cx);
-    }
-    if (outWidth)
-        *outWidth = totalWidth >> 1;
-    if (outHeight)
-        *outHeight = m_fonts[fontId].height;
-    return outHeight;
+    return MeasureFont(fontId, chars, outWidth, outHeight);
 }
 
 int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
+    if (fontId < 0 || fontId >= m_tail.m_fontCount || fontId >= FONT_CAPACITY || !str)
+    {
+        if (outWidth)
+        {
+            *outWidth = 0;
+        }
+        if (outHeight)
+        {
+            *outHeight = 0;
+        }
+        return 0;
+    }
     int totalWidth = 0;
     if (m_fonts[fontId].bold)
-        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        totalWidth = 2 * (int)GetGlyphWidth(fontId, 65);
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
-        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
+        totalWidth += (int)GetGlyphWidth(fontId, (unsigned char)str[i]);
     }
     if (outWidth)
         *outWidth = totalWidth >> 1;

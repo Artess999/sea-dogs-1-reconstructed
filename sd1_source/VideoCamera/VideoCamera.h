@@ -75,6 +75,7 @@ public:
 class VideoCamera : public GAME_ENTITY
 {
 public:
+    VideoCamera();
     virtual ~VideoCamera();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

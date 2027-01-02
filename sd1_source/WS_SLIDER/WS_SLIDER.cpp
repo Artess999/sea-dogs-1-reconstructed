@@ -59,6 +59,10 @@ BOOL WS_SLIDER::Init(void *api)
     m_min = 0;
     m_max = 0;
     m_drag = -1;
+    m_knobX = 0;
+    m_dragOffset = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_fillRect, 0, sizeof(m_fillRect));
 
     m_child = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_flags = 0;
@@ -158,6 +162,11 @@ void WS_SLIDER::Draw()
 
 long WS_SLIDER::Execute(dword delta)
 {
+    if (!m_ready)
+    {
+        return 0;
+    }
+
     POINT point;
     GetCursorPos(&point);
 
@@ -212,11 +221,19 @@ dword WS_SLIDER::SetValue(long value)
         m_value = m_max;
 
     long clampedValue = m_value;
+    long range = m_max - m_min;
 
-    float knobX = (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min)
-                      * (float)(clampedValue - m_min)
-                  + m_rect.left;
-    m_knobX = (long)knobX;
+    if (range != 0)
+    {
+        float knobX =
+            (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)range * (float)(clampedValue - m_min)
+            + m_rect.left;
+        m_knobX = (long)knobX;
+    }
+    else
+    {
+        m_knobX = (long)m_rect.left;
+    }
 
     void *owner = m_notifyOwner;
 
@@ -244,7 +261,11 @@ void WS_SLIDER::TrackPoint(POINT *point)
     float distanceFromLeft = cursorX - leftBound;
     long range = m_max - m_min;
     float track = m_rect.right - m_rect.left - (float)m_handleW;
-    float halfStep = track / (float)range * 0.5f;
+    float halfStep = 0.0f;
+    if (range != 0 && track != 0.0f)
+    {
+        halfStep = track / (float)range * 0.5f;
+    }
 
     long valueStep = range ? range / 10 : 1;
 
@@ -258,7 +279,14 @@ void WS_SLIDER::TrackPoint(POINT *point)
             break;
 
         case 1:
-            SetValue((long)(floor((range * distanceFromLeft - halfStep) / track + 0.5f) + m_min));
+            if (range != 0 && track != 0.0f)
+            {
+                SetValue((long)(floor((range * distanceFromLeft - halfStep) / track + 0.5f) + m_min));
+            }
+            else
+            {
+                SetValue(m_min);
+            }
             break;
 
         case 2:
@@ -332,6 +360,7 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
 
             SetText();
             m_rect.Floor();
+            m_knobX = (long)m_rect.left;
             m_ready = 1;
             return 0;
 

@@ -1,9 +1,49 @@
-#include <windows.h>
+#include "CHARACTER_EDITOR.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "CHARACTER_EDITOR.h"
+#include <windows.h>
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
+
+static void CopyTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        source = "";
+    }
+    strncpy(destination, source, capacity - 1);
+    destination[capacity - 1] = 0;
+}
+
+static void CopyFixedText(char *destination, int destinationCapacity, const char *source, int sourceCapacity)
+{
+    if (destinationCapacity <= 0)
+    {
+        return;
+    }
+    if (!source || sourceCapacity <= 0)
+    {
+        destination[0] = 0;
+        return;
+    }
+    int copyLength = sourceCapacity;
+    if (copyLength > destinationCapacity - 1)
+    {
+        copyLength = destinationCapacity - 1;
+    }
+    int length = 0;
+    while (length < copyLength && source[length] != 0)
+    {
+        ++length;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -29,6 +69,7 @@ BOOL CHARACTER_EDITOR::Init(void *api)
 
     m_addressHandle = -1;
     m_charList = -1;
+    m_rightList = -1;
     m_hmenu = -1;
     m_model = -1;
     m_bg = -1;
@@ -126,7 +167,7 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_charList)
             {
                 cursor.SkipWords(1);
-                strcpy(m_name, cursor.PeekText());
+                CopyTextBounded(m_name, sizeof(m_name), cursor.PeekText());
                 BuildMenu();
                 LoadCharacter(m_name);
                 return 0;
@@ -197,11 +238,15 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_rightList)
             {
                 cursor.SkipWords(1);
-                strcpy(m_values[m_page], cursor.PeekText());
-                if (m_page == 5)
+                if (m_page >= 0 && m_page < CHARACTER_EDITOR_FIELD_COUNT)
                 {
-                    wsprintfA(g_textBuffer, "CHARACTERS\\%s", m_values[m_page]);
-                    strcpy(m_values[5], g_textBuffer);
+                    CopyTextBounded(m_values[m_page], CHARACTER_EDITOR_FIELD_TEXT_CAPACITY, cursor.PeekText());
+                    if (m_page == 5)
+                    {
+                        _snprintf(g_textBuffer, sizeof(g_textBuffer), "CHARACTERS\\%s", m_values[m_page]);
+                        g_textBuffer[sizeof(g_textBuffer) - 1] = 0;
+                        CopyTextBounded(m_values[5], CHARACTER_EDITOR_FIELD_TEXT_CAPACITY, g_textBuffer);
+                    }
                 }
                 BuildFields(0);
             }
@@ -488,9 +533,15 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
 
     char FileName[256];
     int nameLength = strlen(m_values[1]);
-    wsprintfA(FileName, "RESOURCE\\DIALOGS\\%s_*.d", m_values[1]);
+    _snprintf(FileName, sizeof(FileName), "RESOURCE\\DIALOGS\\%s_*.d", m_values[1]);
+    FileName[sizeof(FileName) - 1] = 0;
     char suffix[MAX_PATH];
-    char *itemText = suffix + nameLength + 1;
+    int itemOffset = nameLength + 1;
+    if (itemOffset >= (int)sizeof(suffix))
+    {
+        itemOffset = (int)sizeof(suffix) - 1;
+    }
+    char *itemText = suffix + itemOffset;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA(FileName, &findData);
@@ -498,7 +549,8 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
     if (hFind == INVALID_HANDLE_VALUE)
         return 0;
 
-    wsprintfA(suffix, "%slg", findData.cFileName);
+    _snprintf(suffix, sizeof(suffix), "%slg", findData.cFileName);
+    suffix[sizeof(suffix) - 1] = 0;
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(itemText) + 1,
                                   itemText);
 
@@ -506,7 +558,8 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
     {
         do
         {
-            wsprintfA(suffix, "%slg", findData.cFileName);
+            _snprintf(suffix, sizeof(suffix), "%slg", findData.cFileName);
+            suffix[sizeof(suffix) - 1] = 0;
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(itemText) + 1,
                                           itemText);
         } while (FindNextFileA(hFindFile, &findData));
@@ -592,16 +645,16 @@ dword CHARACTER_EDITOR::SaveCharacter()
             const char *text =
                 (const char *)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_GET_TEXT, m_valueHandles[i], m_id, 0);
             if (text)
-                strcpy(m_values[i], text);
+                CopyTextBounded(m_values[i], CHARACTER_EDITOR_FIELD_TEXT_CAPACITY, text);
         }
     }
 
-    strcpy(g_characterData.m_profile.m_title, m_values[0]);
-    strcpy(g_characterData.m_profile.m_name, m_values[1]);
-    strcpy(g_characterData.m_profile.m_model, m_values[5]);
-    strcpy(g_characterData.m_profile.m_shipName, m_values[7]);
-    strcpy(g_characterData.m_profile.m_speech, m_values[8]);
-    strcpy(g_characterData.m_profile.m_dialogFile, m_values[6]);
+    CopyTextBounded(g_characterData.m_profile.m_title, PLAYER_PROFILE_TITLE_CAPACITY, m_values[0]);
+    CopyTextBounded(g_characterData.m_profile.m_name, PLAYER_PROFILE_NAME_CAPACITY, m_values[1]);
+    CopyTextBounded(g_characterData.m_profile.m_model, PLAYER_PROFILE_MODEL_CAPACITY, m_values[5]);
+    CopyTextBounded(g_characterData.m_profile.m_shipName, PLAYER_PROFILE_SHIP_NAME_CAPACITY, m_values[7]);
+    CopyTextBounded(g_characterData.m_profile.m_speech, PLAYER_PROFILE_SPEECH_CAPACITY, m_values[8]);
+    CopyTextBounded(g_characterData.m_profile.m_dialogFile, PLAYER_PROFILE_DIALOG_FILE_CAPACITY, m_values[6]);
 
     if (idf.Open("resource\\worlds\\nations.idf"))
     {
@@ -668,7 +721,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
         free(serializedData);
     }
 
-    strcpy(m_name, g_characterData.m_profile.m_title);
+    CopyTextBounded(m_name, sizeof(m_name), g_characterData.m_profile.m_title);
     return 1;
 }
 
@@ -684,14 +737,31 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
         return 0;
 
     DWORD fileSize = GetFileSize(hFile, NULL);
+    if (fileSize == INVALID_FILE_SIZE || fileSize < sizeof(PLAYER_RECORD))
+    {
+        CloseHandle(hFile);
+        return 0;
+    }
     void *serializedData = malloc(fileSize);
     if (!serializedData)
+    {
+        CloseHandle(hFile);
         return 0;
+    }
 
     DWORD bytesRead;
-    ReadFile(hFile, serializedData, fileSize, &bytesRead, NULL);
+    BOOL readResult = ReadFile(hFile, serializedData, fileSize, &bytesRead, NULL);
     CloseHandle(hFile);
-    g_characterData.Deserialize(serializedData);
+    if (!readResult || bytesRead != fileSize)
+    {
+        free(serializedData);
+        return 0;
+    }
+    if (g_characterData.Deserialize(serializedData) != 0)
+    {
+        free(serializedData);
+        return 0;
+    }
     free(serializedData);
 
     DestroyControls();
@@ -702,12 +772,36 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     memcpy(g_characterData.m_profile.m_name, name, nameLength);
     g_characterData.m_profile.m_name[PLAYER_PROFILE_NAME_CAPACITY - 1] = 0;
 
-    strcpy(m_values[0], g_characterData.m_profile.m_title);
-    strcpy(m_values[1], g_characterData.m_profile.m_name);
-    strcpy(m_values[5], g_characterData.m_profile.m_model);
-    strcpy(m_values[7], g_characterData.m_profile.m_shipName);
-    strcpy(m_values[8], g_characterData.m_profile.m_speech);
-    strcpy(m_values[6], g_characterData.m_profile.m_dialogFile);
+    CopyFixedText(
+        m_values[0],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_title,
+        PLAYER_PROFILE_TITLE_CAPACITY);
+    CopyFixedText(
+        m_values[1],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_name,
+        PLAYER_PROFILE_NAME_CAPACITY);
+    CopyFixedText(
+        m_values[5],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_model,
+        PLAYER_PROFILE_MODEL_CAPACITY);
+    CopyFixedText(
+        m_values[7],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_shipName,
+        PLAYER_PROFILE_SHIP_NAME_CAPACITY);
+    CopyFixedText(
+        m_values[8],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_speech,
+        PLAYER_PROFILE_SPEECH_CAPACITY);
+    CopyFixedText(
+        m_values[6],
+        CHARACTER_EDITOR_FIELD_TEXT_CAPACITY,
+        g_characterData.m_profile.m_dialogFile,
+        PLAYER_PROFILE_DIALOG_FILE_CAPACITY);
 
     if (idf.Open("resource\\worlds\\nations.idf"))
     {
@@ -748,7 +842,16 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
         strcpy(m_values[10], "Real Palyer");
     }
 
-    strcpy(m_values[11], g_ranks[g_characterData.m_slotBlock.m_slot + 1]);
+    int rankIndex = g_characterData.m_slotBlock.m_slot + 1;
+    if (rankIndex >= 0 && rankIndex < CHARACTER_EDITOR_RANK_COUNT)
+    {
+        CopyTextBounded(m_values[11], CHARACTER_EDITOR_FIELD_TEXT_CAPACITY, g_ranks[rankIndex]);
+    }
+    else
+    {
+        m_values[11][0] = 0;
+        g_characterData.m_slotBlock.m_slot = -1;
+    }
 
     BuildFields(0);
     return 1;

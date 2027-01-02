@@ -8,6 +8,7 @@
 class RansackEntity : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    RansackEntity();
     virtual ~RansackEntity();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

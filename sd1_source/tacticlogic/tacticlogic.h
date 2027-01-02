@@ -60,6 +60,9 @@ class TACTICLOGIC : public Entity, public ENTITY_BASE_FIELDS
 public:
     TACTICLOGIC()
     {
+        m_overlayService = 0;
+        m_worldStateHandle = 0;
+        m_playerContext = 0;
         m_showResult = 0;
         unk_CE01C = -1;
     }

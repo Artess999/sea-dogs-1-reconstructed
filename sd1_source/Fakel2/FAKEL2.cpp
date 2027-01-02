@@ -42,6 +42,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -54,6 +58,25 @@ long GAME_ENTITY::Realize(dword, long)
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new FAKEL2;
+}
+
+FAKEL2::FAKEL2()
+{
+    m_texture = -1;
+    m_frame = 0;
+    m_spawnHandle = -1;
+    m_fireHandle = -1;
+    m_time = 0;
+    m_alive = 0;
+    unk_170 = 0.0f;
+    unk_174 = 0.0f;
+    m_node = 0;
+    m_target = 0;
+    m_matrix = 0;
+    m_scale = 0;
+    m_api = 0;
+    m_renderService = 0;
+    m_effectService = 0;
 }
 
 BOOL FAKEL2::Init(void *api)
@@ -140,6 +163,9 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
     if (!pData)
         return -1;
 
+    pos.x = m_pos.x;
+    pos.y = m_pos.y;
+    pos.z = m_pos.z;
     head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == MSG_ENGINE_SET_DATA)
@@ -150,7 +176,7 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
         unk_170 = 0.25f;
         unk_174 = 0.25f;
         m_target = (GAME_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
-        frameCount = m_renderService->GetFrameCount(m_target->m_handle);
+        frameCount = m_target ? m_renderService->GetFrameCount(m_target->m_handle) : 0;
 
         bool found = false;
         for (i = 0; i < frameCount; ++i)
@@ -158,7 +184,7 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
             group = (GeometryGroup *)m_renderService->GetTrack((dword)&m_scale, (dword)&triangleData,
                                                                m_target->m_handle, i);
 
-            if (strcmp(group->m_name, "fkl") == 0)
+            if (group && strcmp(group->m_name, "fkl") == 0)
             {
                 found = true;
                 break;
@@ -175,18 +201,27 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
             pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
 
+            if (m_spawnHandle >= 0)
+            {
+                m_renderService->RemoveLight(m_spawnHandle);
+                m_spawnHandle = -1;
+            }
+            m_node = 0;
             m_spawnHandle = m_renderService->AddLight();
             if (m_spawnHandle >= 0)
             {
                 m_node = (RENDER_NODE *)m_renderService->GetLight(m_spawnHandle);
-                m_node->kind = 2;
-                m_node->pos = pos;
-                m_node->m_exponent = 2.0f;
-                m_node->m_scale = 0.0f;
-                colour.x = 1.0f;
-                colour.y = 0.46f;
-                colour.z = 0.3f;
-                m_node->color = colour;
+                if (m_node)
+                {
+                    m_node->kind = 2;
+                    m_node->pos = pos;
+                    m_node->m_exponent = 2.0f;
+                    m_node->m_scale = 0.0f;
+                    colour.x = 1.0f;
+                    colour.y = 0.46f;
+                    colour.z = 0.3f;
+                    m_node->color = colour;
+                }
             }
         }
     }

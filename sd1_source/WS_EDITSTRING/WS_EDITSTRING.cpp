@@ -22,9 +22,54 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return control;
 }
 
+WS_EDITSTRING::WS_EDITSTRING()
+{
+    m_id = 0;
+    unk_08 = 0;
+    m_visible = 0;
+    m_handle = 0;
+    m_configId = 0;
+    m_active = 0;
+    unk_1C = 0;
+    m_refId = 0;
+    unk_24 = 0;
+    m_type = 0;
+    m_linkId = 0;
+    m_categoryFlags = 0;
+    m_owner = 0;
+    unk_7C = 0;
+    m_api = 0;
+    m_service = 0;
+    memset(m_text, 0, sizeof(m_text));
+    m_scroll = 0;
+    m_cursor = 0;
+    m_font = 0;
+    m_inputMode = 0;
+    m_limit = WS_EDITSTRING_TEXT_CAPACITY;
+    m_caretOn = 0;
+    m_editActive = 0;
+    m_allSelected = 0;
+    m_inside = 0;
+    m_flags = 0;
+    memset(&m_clip, 0, sizeof(m_clip));
+    m_scale = 0.0f;
+    m_enabled = 1;
+    unk_10CC = 0;
+    m_ready = 0;
+    m_size[0] = 0;
+    m_size[1] = 0;
+    unk_10DC = -1;
+    memset(&m_rect, 0, sizeof(m_rect));
+    unk_10F0 = 1;
+    m_target = -1;
+    m_bg = -1;
+    m_notifyHandle = 0;
+}
+
 BOOL WS_EDITSTRING::Init(void *api)
 {
     m_api = (VAPI *)api;
+    m_bg = -1;
 
     if (!api)
         return 0;
@@ -54,6 +99,9 @@ BOOL WS_EDITSTRING::Init(void *api)
     m_inside = 0;
     m_editActive = 0;
     m_inputMode = 0;
+    m_caretOn = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_clip, 0, sizeof(m_clip));
 
     memset(m_text, 0, sizeof(m_text));
 
@@ -135,8 +183,17 @@ long WS_EDITSTRING::Realize(dword, long)
     {
         char visibleText[WS_EDITSTRING_VISIBLE_TEXT_CAPACITY];
 
-        strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
-        visibleText[m_cursor - m_scroll] = 0;
+        long visibleLength = m_cursor - m_scroll;
+        if (visibleLength < 0)
+        {
+            visibleLength = 0;
+        }
+        if (visibleLength >= WS_EDITSTRING_VISIBLE_TEXT_CAPACITY)
+        {
+            visibleLength = WS_EDITSTRING_VISIBLE_TEXT_CAPACITY - 1;
+        }
+        strncpy(visibleText, m_text + m_scroll, (size_t)visibleLength);
+        visibleText[visibleLength] = 0;
 
         long textWidth = (long)m_api->MeasureText(m_font, visibleText);
         drawRect.left = (float)textWidth + drawRect.left;
@@ -197,8 +254,10 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         case MSG_ENGINE_SET_PARAMETER:
             m_limit = (long)cursor.PeekWord();
 
-            if (m_limit < 0)
+            if (m_limit < 0 || m_limit > WS_EDITSTRING_TEXT_CAPACITY)
+            {
                 m_limit = WS_EDITSTRING_TEXT_CAPACITY;
+            }
 
             return 0;
 
@@ -228,8 +287,14 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(eventText))
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(eventText))
+            {
                 length = (long)sizeof(eventText) - 1;
+            }
 
             memset(eventText, 0, sizeof(eventText));
             memcpy(eventText, cursor.PeekText(), length);
@@ -257,7 +322,16 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            strncpy(m_text, cursor.PeekText(), length);
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(m_text))
+            {
+                length = (long)sizeof(m_text) - 1;
+            }
+
+            strncpy(m_text, cursor.PeekText(), (size_t)length);
             m_text[length] = 0;
 
             m_cursor = 0;
@@ -308,8 +382,17 @@ void WS_EDITSTRING::AdjustScroll()
             return;
         }
 
-        strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
-        visibleText[m_cursor - m_scroll] = 0;
+        long visibleLength = m_cursor - m_scroll;
+        if (visibleLength < 0)
+        {
+            visibleLength = 0;
+        }
+        if (visibleLength >= WS_EDITSTRING_VISIBLE_TEXT_CAPACITY)
+        {
+            visibleLength = WS_EDITSTRING_VISIBLE_TEXT_CAPACITY - 1;
+        }
+        strncpy(visibleText, m_text + m_scroll, (size_t)visibleLength);
+        visibleText[visibleLength] = 0;
 
         long textWidth = (long)m_api->MeasureText(m_font, visibleText);
         if ((float)textWidth < maxWidth)
@@ -351,9 +434,16 @@ void WS_EDITSTRING::InsertChar(dword ch)
     }
 
     long length = (long)strlen(m_text);
+    long limit = m_limit;
+    if (limit > WS_EDITSTRING_TEXT_CAPACITY)
+    {
+        limit = WS_EDITSTRING_TEXT_CAPACITY;
+    }
 
-    if (length >= m_limit - 1)
+    if (length >= limit - 1)
+    {
         return;
+    }
 
     if (m_cursor != length)
     {

@@ -45,6 +45,10 @@ dword ENGINE_API_OBJECT::ProcessMessage(LPBYTE pData)
 
 dword ENGINE_API_OBJECT::SetValue(dword cameraParamIndex, float cameraParamValue)
 {
+    if (cameraParamIndex >= ENGINE_CAMERA_PARAM_COUNT)
+    {
+        return 0;
+    }
     m_cameraParams[cameraParamIndex] = cameraParamValue;
     return 1;
 }

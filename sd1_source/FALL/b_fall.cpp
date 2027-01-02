@@ -24,6 +24,17 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new FALL;
 }
 
+FALL::FALL()
+{
+    m_state = 0;
+    m_mass = 1.0f;
+    m_velocity = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_angularVelocity = CVECTOR(0.0f, 0.0f, 0.0f);
+    unk_vec3 = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_api = 0;
+    m_service = 0;
+}
+
 BOOL FALL::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -72,13 +83,34 @@ long FALL::ProcessMessage(LPBYTE pData)
 
 long FALL::Execute(dword delta)
 {
+    if (!m_api || !m_service)
+    {
+        return 0;
+    }
+
     float dt = (float)delta * 0.001f;
 
     FALL_SCAN_OUT scanOut;
+    scanOut.count = 0;
+    scanOut.unk_04 = 0;
+    scanOut.unk_08 = 0;
+    scanOut.unk_0C = 0;
     dword *idList = (dword *)m_api->BuildChainList(m_id, &scanOut);
     dword ids[FALL_CHAIN_ID_CAPACITY];
-    memcpy(ids, idList, scanOut.count * sizeof(dword));
-    dword targetId = ids[1];
+    dword chainLength = 0;
+    if (idList)
+    {
+        chainLength = scanOut.count;
+        if (chainLength > FALL_CHAIN_ID_CAPACITY)
+        {
+            chainLength = FALL_CHAIN_ID_CAPACITY;
+        }
+        if (chainLength)
+        {
+            memcpy(ids, idList, chainLength * sizeof(dword));
+        }
+    }
+    dword targetId = (chainLength > 1) ? ids[1] : (dword)-1;
 
     CVECTOR angularStep = dt * m_angularVelocity;
 
@@ -233,6 +265,10 @@ long FALL::Execute(dword delta)
                 void *triangleData;
                 GeometryGroup *group =
                     (GeometryGroup *)m_service->GetTrack((dword)&points, (dword)&triangleData, obj->m_handle, gi);
+                if (!group || !points)
+                {
+                    continue;
+                }
 
                 for (int pi = 0; pi < group->m_vertexCount; ++pi)
                 {
@@ -313,12 +349,15 @@ long FALL::Execute(dword delta)
     if (pos.y < -3.0f)
     {
         dword alphaId = m_api->FindEntityByName("alphablender", 0);
-        for (int i = 1; i < (int)scanOut.count; ++i)
+        for (int i = 1; i < (int)chainLength; ++i)
         {
             dword id = ids[i];
             GAME_ENTITY *otherObj = (GAME_ENTITY *)m_api->GetEntity(id);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, alphaId, 0, "l",
-                                          otherObj->m_handle);
+            if (otherObj)
+            {
+                (VAPI_SEND_MESSAGE_OF(
+                    m_api))(m_api, MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, alphaId, 0, "l", otherObj->m_handle);
+            }
             m_api->DeleteEntity(id);
         }
         (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);

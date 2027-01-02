@@ -10,6 +10,20 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new TACTICLOGIC;
 }
 
+static void CopyTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        source = "";
+    }
+    strncpy(destination, source, capacity - 1);
+    destination[capacity - 1] = 0;
+}
+
 TACTICLOGIC::~TACTICLOGIC()
 {
     int i;
@@ -42,6 +56,9 @@ BOOL TACTICLOGIC::Init(void *api)
     m_flags = 1;
     m_uiApi->SetFrameFlags(2);
     g_toolsApi = 0;
+    m_overlayService = 0;
+    m_worldStateHandle = 0;
+    m_playerContext = 0;
     m_font = g_api->LoadFont("sle\\font12_red.tf", "sle\\_font_workv2.tff");
     LoadNames();
 
@@ -66,6 +83,11 @@ int TACTICLOGIC::ShowResult(int index)
     int enemyDamage, enemyClassSum, playerDamage, enemyLosses;
     dword hours, minutes;
     int seconds;
+
+    if (index < 0 || index >= TACTICLOGIC_MESSAGE_COUNT)
+    {
+        index = TACTICLOGIC_MESSAGE_COUNT - 1;
+    }
 
     memcpy(messages[0], "You've wasted all enemy forces. You have won the battle!",
            sizeof("You've wasted all enemy forces. You have won the battle!"));
@@ -351,8 +373,10 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 
     wsprintfA(g_buffer, "Loading...");
     (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, MSG_ENGINE_SHOW_TEXT, 2, 0, "s", strlen(g_buffer), g_buffer);
-    if (m_overlayService && (worldInfo->antialiasModeBytes[0] & 1))
+    if (m_overlayService && worldInfo && (worldInfo->antialiasModeBytes[0] & 1))
+    {
         m_overlayService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
+    }
 
     long sectorId = (long)g_api->CreateEntityDefault("sea_sector", 0, 0);
     m_seaSectorId = sectorId;
@@ -411,6 +435,14 @@ int TACTICLOGIC::LoadNames()
         return 0;
 
     count = m_idf.m_recordCount;
+    if (count < 0)
+    {
+        count = 0;
+    }
+    if (count > PLAYER_GOODS_CAPACITY)
+    {
+        count = PLAYER_GOODS_CAPACITY;
+    }
     m_goodsCount = count;
     if (count > 0)
     {
@@ -418,7 +450,7 @@ int TACTICLOGIC::LoadNames()
         {
             name = m_idf.FindField(i, "name");
             if (name)
-                strcpy(g_goods[i], name);
+                CopyTextBounded(g_goods[i], PLAYER_GOODS_NAME_CAPACITY, name);
             ++i;
         } while (i < count);
     }
@@ -428,6 +460,14 @@ int TACTICLOGIC::LoadNames()
         return 0;
 
     count = m_idf.m_recordCount;
+    if (count < 0)
+    {
+        count = 0;
+    }
+    if (count > PLAYER_GOODS_CAPACITY)
+    {
+        count = PLAYER_GOODS_CAPACITY;
+    }
     m_itemsCount = count;
     j = 0;
     if (count > 0)
@@ -436,7 +476,7 @@ int TACTICLOGIC::LoadNames()
         {
             name = m_idf.FindField(j, "name");
             if (name)
-                strcpy(g_items[j], name);
+                CopyTextBounded(g_items[j], PLAYER_GOODS_NAME_CAPACITY, name);
             ++j;
         } while (j < count);
     }
@@ -453,8 +493,18 @@ int TACTICLOGIC::LoadShips()
     int playerLoaded;
     PLAYER **shipSlot;
 
+    for (i = 0; i < TACTIC_SHIP_COUNT; ++i)
+    {
+        if (g_allShips[i])
+        {
+            delete g_allShips[i];
+            g_allShips[i] = 0;
+        }
+    }
     memset(g_allShips, 0, sizeof(g_allShips[0]) * TACTIC_SHIP_COUNT_PER_SIDE);
     memset(g_allShips + TACTIC_SHIP_COUNT_PER_SIDE, 0, sizeof(g_allShips[0]) * TACTIC_SHIP_COUNT_PER_SIDE);
+    m_playerCount = 0;
+    m_enemyCount = 0;
 
     playerLoaded = 0;
     i = 0;
@@ -466,9 +516,9 @@ int TACTICLOGIC::LoadShips()
         {
             FILE *file;
             *shipSlot = new PLAYER;
-            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             if (!*shipSlot)
                 return 0;
+            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             (*shipSlot)->m_state = 3;
             sprintf(Buffer, "RESOURCE\\SHIPS\\%s", *shipName);
             file = fopen(Buffer, "r+b");
@@ -484,11 +534,15 @@ int TACTICLOGIC::LoadShips()
             if ((int)shipSlot > (int)g_allShips)
             {
                 (*shipSlot)->m_profile.m_isPlayer = PLAYER_KIND_NPC;
-                g_allShips[0]->AddLink(*shipSlot);
+                if (g_allShips[0])
+                {
+                    g_allShips[0]->AddLink(*shipSlot);
+                }
             }
             else
             {
                 (*shipSlot)->m_profile.m_isPlayer = PLAYER_KIND_HUMAN;
+                (*shipSlot)->m_children[0] = *shipSlot;
             }
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_SPAWN_PLAYER_ENTITY, (dword)m_seaSectorId, m_id, "llf",
                                           *shipSlot, cannonballs, 0.3f);
@@ -499,8 +553,10 @@ int TACTICLOGIC::LoadShips()
         ++shipName;
         ++i;
     } while (i < TACTIC_SHIP_COUNT_PER_SIDE);
-    if (playerLoaded > 0)
+    if (playerLoaded > 0 && g_allShips[0])
+    {
         g_allShips[0]->m_children[0] = g_allShips[0];
+    }
 
     i = 0;
     shipSlot = g_allShips + TACTIC_SHIP_COUNT_PER_SIDE;
@@ -511,9 +567,9 @@ int TACTICLOGIC::LoadShips()
         {
             FILE *file;
             *shipSlot = new PLAYER;
-            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             if (!*shipSlot)
                 return 0;
+            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             sprintf(Buffer, "RESOURCE\\SHIPS\\%s", *shipName);
             file = fopen(Buffer, "r+b");
             if (!file)

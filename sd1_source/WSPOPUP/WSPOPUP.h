@@ -65,8 +65,10 @@ public:
     virtual ~WSPOPUP()
     {
         unk_4184 = -1;
-        if (m_font >= 0)
+        if (m_font >= 0 && m_api)
+        {
             m_api->ReleaseFontPage(m_font);
+        }
         if (m_fontObj)
             delete m_fontObj;
     }

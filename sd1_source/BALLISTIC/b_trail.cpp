@@ -1,10 +1,20 @@
-#include <windows.h>
 #include <math.h>
+#include <string.h>
+#include <windows.h>
 #include "BALLISTIC.h"
 
 BALLISTIC_TRAIL::BALLISTIC_TRAIL()
 {
     m_accum = 0;
+    m_total = 0;
+    m_prevX = 0.0f;
+    m_prevY = 0.0f;
+    m_prevZ = 0.0f;
+    m_dx = 0.0f;
+    m_dy = 0.0f;
+    m_dz = 0.0f;
+    memset(m_points, 0, sizeof(m_points));
+    m_frameParity = 0;
 }
 
 BALLISTIC_TRAIL::~BALLISTIC_TRAIL()

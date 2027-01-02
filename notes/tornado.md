@@ -304,3 +304,9 @@ module range `0x10001000..0x10001ff5`; the first unexplained span is
   - reccmp --nolib: 27/27 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #144: constructor clears pointers, destructor deletes m_smoke, repeated Init deletes the previous smoke before allocating a new one.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

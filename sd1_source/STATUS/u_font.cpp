@@ -83,7 +83,7 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
     if (handle < 0)
         return -1234;
     g_surfaces[g_surfaceCount] = (dword)handle;
-    strcpy(g_cacheNames[g_surfaceCount], key);
+    CopySurfacePath(g_cacheNames[g_surfaceCount], key);
     g_surfaceCount++;
     return handle;
 }

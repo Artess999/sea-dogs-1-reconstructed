@@ -21,6 +21,7 @@ static int g_handleCount;
 int __fastcall InitNodes(API2D *nodeApi)
 {
     g_nodeApi = nodeApi;
+    g_handleCount = 0;
     for (int handleIndex = 0; handleIndex < (int)(ABORDAGE_HANDLE_CAPACITY); ++handleIndex)
         g_handles[handleIndex] = -1234;
     return -1234;
@@ -44,21 +45,38 @@ BOOL __fastcall GetCursorPoint(LPPOINT cursorPoint)
 
 void ReleaseNodes()
 {
-    for (int handleIndex = 0; handleIndex < g_handleCount; ++handleIndex)
+    if (g_nodeApi)
     {
-        if (g_handles[handleIndex] >= 0)
-            g_nodeApi->ReleaseSprite((dword)g_handles[handleIndex]);
+        for (int handleIndex = 0; handleIndex < g_handleCount; ++handleIndex)
+        {
+            if (g_handles[handleIndex] >= 0)
+            {
+                g_nodeApi->ReleaseSprite((dword)g_handles[handleIndex]);
+            }
+        }
+        if (g_extraNodeHandle >= 0)
+        {
+            g_nodeApi->ReleaseSprite((dword)g_extraNodeHandle);
+        }
     }
-    if (g_extraNodeHandle >= 0)
-        g_nodeApi->ReleaseSprite((dword)g_extraNodeHandle);
     g_handleCount = 0;
 }
 
 long __fastcall AllocateNode(void *rect)
 {
+    if (!g_nodeApi)
+    {
+        return -1;
+    }
+
     long handle = g_nodeApi->CreateSprite((RECT *)rect);
     if (handle >= 0)
     {
+        if (g_handleCount >= (int)(ABORDAGE_HANDLE_CAPACITY))
+        {
+            g_nodeApi->ReleaseSprite((dword)handle);
+            return -1;
+        }
         g_handles[g_handleCount] = handle;
         ++g_handleCount;
     }

@@ -13,8 +13,13 @@ class PLAYER;
 class WS_SPIN : public Entity
 {
 public:
+    WS_SPIN();
     virtual ~WS_SPIN()
     {
+        if (!m_api)
+        {
+            return;
+        }
         if ((long)m_unusedChild > 0)
             (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_unusedChild, 0);
         if ((long)m_btnLeft > 0)

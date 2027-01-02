@@ -186,3 +186,8 @@ None. All 21 function rows and all three vtables are raw exact at 100.00%.
 
 - Touched files: `Marker.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Original bug fixes (2027-01-02)
+
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #387: constructor initializes m_baseY and vertex x/y/z (and api/service/target/offset/speed); Spawn resets draw fields; UpdatePosition clears position fields when the target entity is missing.

@@ -149,3 +149,8 @@ None. All 10 module rows match at raw 100.00%.
   - reccmp --nolib: 10/10 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #243: constructor initializes all pointers; Realize guards api, service, GetLayerData, alpha ramp and camera view before dereferencing.

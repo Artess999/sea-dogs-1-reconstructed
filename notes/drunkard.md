@@ -302,7 +302,6 @@ Reccmp --nolib: drunkard: acc 99.84->99.56 (d=-0.29) rows=33->33 fc=28->28 chang
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x100012f0 match DRUNKARD::ProcessMessage(unsigned char *):1.0000->DRUNKARD::ProcessMessage(unsigned char *):0.9196
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**; rows vs `baseline-batchG`: no score regression.
@@ -318,7 +317,6 @@ Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**;
 
 - Changed source files: `b_drunkard.cpp`, `d_file.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -348,3 +346,13 @@ Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**;
   - reccmp --nolib: 28/28 implemented, Accuracy/Progress 99.84% (baseline `DRUNKARD::LoadAnimSet` residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF (pre-existing LF in untouched `c_load.cpp` left unchanged).
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #8: Changed the preserved typo string "error load druncard prior" to "error load drunkard prior".
+- #87: DRUNKARD `MSG_CHARACTER_CONFIGURE` clamps `m_modelName` to destination capacity minus one with NUL termination and builds `m_modelPath` with bounded `_snprintf`; tracked with #505 (test: `test/behavior/group4_test_drunkard.cpp` `drunkard_configure_missing_entity_and_group_cap`).
+- #93: Guard ZOMBI START_TALK/REFRESH m_model dereferences and DRUNKARD m_target use after failed entity lookup.
+- #105: Bound btl1/btl2/mug1/mug2 group writes to DRUNKARD_ANIMATION_GROUP_CAPACITY.
+- #504: Fix DRUNKARD_IDF failure cleanup, invalid handle Close, bounded filename, negative record rejection, and cache-hit m_currentRecord update.
+- #505: Initialize DRUNKARD/`m_anims`, bound `LoadAnimSet` record loop by `DRUNKARD_MAX_ANIMS` and action loop by `DRUNKARD_ANIM_NAME_ROW_COUNT`, validate IDF fields, sum `m_totalWeight` over all `m_anims[0..DRUNKARD_MAX_ANIMS-1]`, guard zero-weight/%`m_id` division in `Execute`, and bound model path/payload copies; covered by `drunkard_constructor_and_init_initialize_state`, `drunkard_execute_handles_zero_weights_and_zero_id`, `drunkard_load_anim_set_handles_missing_and_malformed_files`, `drunkard_load_anim_set_bounds_record_count_and_sums_anim_weights`.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

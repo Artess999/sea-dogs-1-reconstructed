@@ -35,7 +35,10 @@ int IDF::Open(const char *fileName)
 {
     m_hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        m_hFile = 0;
         return 0;
+    }
     if (!m_hFile)
         goto failure;
     SetFilePointer(m_hFile, 0, 0, 0);
@@ -43,28 +46,53 @@ int IDF::Open(const char *fileName)
     if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &read, 0))
         goto failure;
     if (!LoadIndex())
-        return 0;
+        goto failure;
     strcpy(m_filename, fileName);
     m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
 failure:
+    if (m_hFile)
+    {
+        CloseHandle(m_hFile);
+        m_hFile = 0;
+    }
+    if (m_offsets)
+    {
+        free(m_offsets);
+        m_offsets = 0;
+    }
+    if (m_keys)
+    {
+        free(m_keys);
+        m_keys = 0;
+    }
     return 0;
 }
 
 int IDF::LoadIndex()
 {
     if (m_offsets)
+    {
         free(m_offsets);
+        m_offsets = 0;
+    }
     if (m_keys)
+    {
         free(m_keys);
+        m_keys = 0;
+    }
     m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
     m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
+    {
+        free(m_offsets);
+        m_offsets = 0;
         return 0;
+    }
 
     SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, 0);
     int offset = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);

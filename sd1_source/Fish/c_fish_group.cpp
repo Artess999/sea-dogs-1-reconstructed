@@ -29,8 +29,8 @@ void FISH_GROUP::Init(float x, float z)
     float dist = (float)rand() * 0.00045777764f + 5.0f;
     float angle = (float)rand() * 0.00019174779f;
     m_y = 0.0f;
-    m_x = (float)cos(angle) * dist;
-    m_z = (float)sin(angle) * dist;
+    m_x = (float)cos(angle) * dist + x;
+    m_z = (float)sin(angle) * dist + z;
 
     for (int i = 0; i < m_count; ++i)
     {

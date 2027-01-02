@@ -177,3 +177,9 @@ points at it.
   - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #406: `FIRE2::Init` now returns 0 when the candle geometry `LoadResourceByName` fails instead of continuing and reporting success with `m_handle == -1`.
+- #407: `FIRE2::ProcessMessage` now checks the `GetTrack` result for NULL before dereferencing `group->m_name` and continues to the next track.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

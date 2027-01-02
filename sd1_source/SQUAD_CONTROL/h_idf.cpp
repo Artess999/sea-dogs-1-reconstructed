@@ -20,22 +20,31 @@ BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        m_hFile = 0;
         return 0;
+    }
     if (!ReadHeader())
-        return 0;
+        goto fail;
     if (!LoadIndex())
-        return 0;
-    strcpy(m_filename, filename);
+        goto fail;
+    strncpy(m_filename, filename, sizeof(m_filename) - 1);
+    m_filename[sizeof(m_filename) - 1] = 0;
     m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+fail:
+    Close();
+    return 0;
 }
 
 void IDF::Close()
 {
-    if (m_hFile)
+    if (m_hFile && m_hFile != INVALID_HANDLE_VALUE)
+    {
         CloseHandle(m_hFile);
+    }
     if (m_offsets)
         free(m_offsets);
     if (m_keys)
@@ -50,15 +59,25 @@ void IDF::Close()
 BOOL IDF::LoadIndex()
 {
     if (m_offsets)
+    {
         free(m_offsets);
+        m_offsets = 0;
+    }
     if (m_keys)
+    {
         free(m_keys);
+        m_keys = 0;
+    }
     m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
     m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
+    {
+        free(m_offsets);
+        m_offsets = 0;
         return 0;
+    }
     SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, FILE_BEGIN);
     LONG offset = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);
     for (int i = 0; i < m_recordCount; ++i)
@@ -76,8 +95,10 @@ BOOL IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
-    if (recordIndex >= m_recordCount)
+    if (recordIndex < 0 || recordIndex >= m_recordCount)
+    {
         return 0;
+    }
     if (!m_offsets)
         return 0;
     DWORD bytesRead;
@@ -90,6 +111,7 @@ BOOL IDF::LoadRecord(int recordIndex)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
+                m_currentRecord = recordIndex;
                 return 1;
             }
         }
@@ -121,7 +143,10 @@ int IDF::FindRecord(const char *name, const char *fieldValue)
     m_lastFindRecord = 0;
     for (dword rec = 0; rec < (dword)m_recordCount; ++rec)
     {
-        LoadRecord(rec);
+        if (!LoadRecord(rec))
+        {
+            continue;
+        }
         for (dword i = 0; i < m_fieldCount; ++i)
         {
             if (_stricmp(name, m_fields[i].name) == 0 && _stricmp(m_fields[i].value, fieldValue) == 0)
@@ -140,7 +165,10 @@ const char *IDF::FindField(int record, const char *fieldName)
         return 0;
     if (record < 0)
         return 0;
-    LoadRecord(record);
+    if (!LoadRecord(record))
+    {
+        return 0;
+    }
     for (int i = 0; i < m_fieldCount; ++i)
     {
         if (_stricmp(fieldName, m_fields[i].name) == 0)

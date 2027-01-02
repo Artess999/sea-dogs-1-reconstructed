@@ -78,11 +78,13 @@ BOOL CINEMA::Init(void *api)
     for (int idIndex = 0; idIndex < (int)(CINEMA_FRAME_COUNT); ++idIndex)
         m_ids[idIndex] = -1;
 
-    int entityCount = (int)m_api->GetCameraCount();
-    if (entityCount > 0)
+    while (m_api->GetCameraCount() > 0)
     {
-        for (int entityIndex = 0; entityIndex < entityCount; ++entityIndex)
-            m_api->RemoveCamera(entityIndex);
+        long cameraSlot = m_api->GetCameraSlotByIndex(0);
+        if (cameraSlot < 0 || !m_api->RemoveCamera((dword)cameraSlot))
+        {
+            break;
+        }
     }
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -111,6 +113,10 @@ long CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
 
 long CINEMA::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     if (head.type == MSG_ENGINE_SET_DATA)
     {
@@ -118,7 +124,9 @@ long CINEMA::ProcessMessage(LPBYTE pData)
         if (count > 0 && count < CINEMA_MESSAGE_PATH_CAPACITY)
         {
             char buffer[CINEMA_MESSAGE_PATH_CAPACITY];
-            memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, count);
+            memset(buffer, 0, sizeof(buffer));
+            memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, (size_t)count);
+            buffer[count] = 0;
             Load(buffer);
             m_renderService->SetGamma(0.1f);
         }
@@ -228,7 +236,8 @@ long CINEMA::Execute(dword delta)
     if (!m_paused)
     {
         m_elapsedTime += delta;
-        CINEMA_FRAME *frame = m_frames[m_currentFrame];
+        CINEMA_FRAME *frame =
+            (m_currentFrame >= 0 && m_currentFrame < CINEMA_FRAME_COUNT) ? m_frames[m_currentFrame] : 0;
         int frameResult = 0;
         if (frame)
             frameResult = frame->Execute(delta);
@@ -237,7 +246,8 @@ long CINEMA::Execute(dword delta)
         {
             if (frameResult > 0)
                 Dispatch(frameResult, 0);
-            if (m_currentFrame != previousFrame && m_frames[m_currentFrame])
+            if (m_currentFrame != previousFrame && m_currentFrame >= 0 && m_currentFrame < CINEMA_FRAME_COUNT
+                && m_frames[m_currentFrame])
             {
                 m_frames[m_currentFrame]->Execute(delta);
             }
@@ -248,7 +258,9 @@ long CINEMA::Execute(dword delta)
                 return 1;
             }
         }
-        if ((m_frames[m_currentFrame] && m_frames[m_currentFrame]->m_done) || (m_effectState && g_transitionTimer < 0))
+        CINEMA_FRAME *currentFrame =
+            (m_currentFrame >= 0 && m_currentFrame < CINEMA_FRAME_COUNT) ? m_frames[m_currentFrame] : 0;
+        if ((currentFrame && currentFrame->m_done) || (m_effectState && g_transitionTimer < 0))
         {
             StartEffect(1);
         }
@@ -305,8 +317,11 @@ void CINEMA::StartEffect(int mode)
 
 finish:
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
-    m_api->RemoveCamera((dword)m_frames[m_currentFrame]->m_view);
-    m_frames[m_currentFrame]->m_view = -1;
+    if (m_currentFrame >= 0 && m_currentFrame < CINEMA_FRAME_COUNT && m_frames[m_currentFrame])
+    {
+        m_api->RemoveCamera((dword)m_frames[m_currentFrame]->m_view);
+        m_frames[m_currentFrame]->m_view = -1;
+    }
     view->Send_Message(MSG_CORE_SET_ESCAPE_BLOCKED, 5, 0, "l", 0);
     view->Send_Command(MSG_CORE_END_CINEMA, 5, 0, (char *)&g_emptyFormatEndCinema);
     m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
@@ -466,6 +481,10 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
 
         case CINEMA_EVENT_SET_FRAME_1:
         {
+            if (!m_frames[1])
+            {
+                break;
+            }
             m_currentFrame = 1;
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
@@ -485,13 +504,17 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
         case CINEMA_EVENT_NEXT_FRAME:
         {
             int targetFrame = m_currentFrame + 1;
-            if (!m_frames[targetFrame])
+            if (targetFrame < 0 || targetFrame >= CINEMA_FRAME_COUNT || !m_frames[targetFrame])
+            {
                 break;
+            }
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             if (m_currentFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
-            else
+            else if (m_currentFrame > 0 && m_currentFrame < CINEMA_FRAME_COUNT)
+            {
                 view->SetCoreState((dword)m_ids[m_currentFrame], 1, 1, 0);
+            }
             view->SetCoreState((dword)m_ids[targetFrame], 0, 0, 0);
             g_previousFrameIndex = m_currentFrame;
             m_currentFrame = targetFrame;
@@ -501,12 +524,17 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
         case CINEMA_EVENT_PREV_FRAME:
         {
             int targetFrame = m_currentFrame - 1;
-            if (targetFrame < 0)
+            if (targetFrame < 0 || targetFrame >= CINEMA_FRAME_COUNT)
+            {
                 break;
+            }
             if (!m_frames[targetFrame])
                 break;
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
-            view->SetCoreState((dword)m_ids[m_currentFrame], 1, 1, 0);
+            if (m_currentFrame >= 0 && m_currentFrame < CINEMA_FRAME_COUNT)
+            {
+                view->SetCoreState((dword)m_ids[m_currentFrame], 1, 1, 0);
+            }
             if (targetFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
             else
@@ -518,13 +546,17 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
         case CINEMA_EVENT_ADVANCE_FRAME:
         {
             int targetFrame = m_currentFrame + 2;
-            if (!m_frames[targetFrame])
+            if (targetFrame < 0 || targetFrame >= CINEMA_FRAME_COUNT || !m_frames[targetFrame])
+            {
                 break;
+            }
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             if (m_currentFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
-            else
+            else if (m_currentFrame > 0 && m_currentFrame < CINEMA_FRAME_COUNT)
+            {
                 view->SetCoreState((dword)m_ids[m_currentFrame], 1, 1, 0);
+            }
             view->SetCoreState((dword)m_ids[targetFrame], 0, 0, 0);
             m_currentFrame = targetFrame;
             break;
@@ -545,7 +577,7 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
             view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
             m_frameCount = 1;
             m_state = CINEMA_STATE_READY;
-            m_currentFrame = 1;
+            m_currentFrame = 0;
             break;
         }
 
@@ -715,6 +747,7 @@ BOOL CINEMA_FRAME::Init(void *api)
 
     m_view = -1;
     m_modelId = -1;
+    m_modelIdA = -1;
     m_nextTime = -1;
     unk_D4 = -1;
     m_modelTexB = -1;
@@ -754,36 +787,111 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     if (!file)
         return;
 
+    file.seekg(0, ios::end);
+    long fileSize = (long)file.tellg();
+    if (fileSize < (long)sizeof(CINEMA_HEADER))
+    {
+        file.close();
+        return;
+    }
+    file.seekg(0, ios::beg);
     CINEMA_HEADER header;
     file.read((char *)&header, sizeof(header));
+    if (!file)
+    {
+        file.close();
+        return;
+    }
 
     if (header.m_dataOffset == 0x10)
     {
+        if (header.trackCount < 0 || header.dataEnd < header.m_dataOffset || (long)header.dataEnd > fileSize)
+        {
+            file.close();
+            return;
+        }
+        long trackBytes = (long)header.trackCount * (long)sizeof(CINEMA_TRACK_FRAME);
+        if (trackBytes < 0 || (long)header.dataEnd + trackBytes > fileSize)
+        {
+            file.close();
+            return;
+        }
         m_trackCount = header.trackCount;
-        m_tracks = new CINEMA_TRACK_FRAME[m_trackCount];
-        memset(m_tracks, 0, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
-        if (!m_tracks)
-            m_trackCount = 0;
+        if (m_trackCount > 0)
+        {
+            m_tracks = new CINEMA_TRACK_FRAME[m_trackCount];
+            if (!m_tracks)
+            {
+                m_trackCount = 0;
+            }
+            else
+            {
+                memset(m_tracks, 0, (size_t)m_trackCount * sizeof(CINEMA_TRACK_FRAME));
+            }
+        }
     }
     else
     {
         header.dataEnd = 0;
         header.trackCount = 0;
-        file.seekg(header.m_dataOffset);
+        if ((long)header.m_dataOffset < 0 || (long)header.m_dataOffset > fileSize)
+        {
+            file.close();
+            return;
+        }
+        file.seekg((long)header.m_dataOffset);
     }
 
-    long dataStart = file.tellg();
-    dword dataSize = header.dataEnd - dataStart;
-    byte *recordData = (byte *)operator new(dataSize);
-    memset(recordData, 0, dataSize);
-    file.read((char *)recordData, dataSize);
-    ParseRecords((CINEMA_RECORD *)recordData, header.eventCount);
-    operator delete(recordData);
+    long dataStart = (long)file.tellg();
+    long signedDataSize = (header.m_dataOffset == 0x10) ? (long)header.dataEnd - dataStart : fileSize - dataStart;
+    if (dataStart < 0 || signedDataSize < 0 || signedDataSize > fileSize)
+    {
+        file.close();
+        return;
+    }
+    dword dataSize = (dword)signedDataSize;
+    if (header.eventCount < 0)
+    {
+        header.eventCount = 0;
+    }
+    int maxEvents = (int)(dataSize / sizeof(CINEMA_RECORD));
+    if (header.eventCount > maxEvents)
+    {
+        header.eventCount = maxEvents;
+    }
 
-    if (m_trackCount > 0)
+    byte *recordData = 0;
+    if (dataSize > 0)
+    {
+        recordData = (byte *)operator new(dataSize);
+        if (!recordData)
+        {
+            file.close();
+            return;
+        }
+        memset(recordData, 0, dataSize);
+        file.read((char *)recordData, dataSize);
+        if ((dword)file.gcount() != dataSize)
+        {
+            operator delete(recordData);
+            file.close();
+            return;
+        }
+    }
+    ParseRecords((CINEMA_RECORD *)recordData, header.eventCount, dataSize);
+    if (recordData)
+    {
+        operator delete(recordData);
+    }
+
+    if (m_trackCount > 0 && m_tracks)
     {
         file.seekg(header.dataEnd);
         file.read((char *)m_tracks, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
+        if (!file)
+        {
+            memset(m_tracks, 0, (size_t)m_trackCount * sizeof(CINEMA_TRACK_FRAME));
+        }
     }
 
     GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
@@ -799,13 +907,64 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     file.close();
 }
 
-void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
+void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount, dword dataSize)
 {
     CINEMA_RECORD *record;
     CINEMA_RECORD *startRecord = recordCursor;
     CINEMA_RECORD *destRecord;
     byte *payload;
     int totalSize = 0;
+
+    if (!recordCursor || dataSize == 0)
+    {
+        m_eventCount = 0;
+        m_records = 0;
+        m_recordIndex = 0;
+        m_cursor = 0;
+        m_nextTime = -1;
+        m_startTime = 0;
+        return;
+    }
+    if (eventCount < 0)
+    {
+        eventCount = 0;
+    }
+    int maxEvents = (int)(dataSize / sizeof(CINEMA_RECORD));
+    if (eventCount > maxEvents)
+    {
+        eventCount = maxEvents;
+    }
+
+    byte *dataStart = (byte *)recordCursor;
+    byte *dataEnd = dataStart + dataSize;
+    byte *scan = dataStart;
+    int validEventCount = 0;
+    for (int validationIndex = 0; validationIndex < eventCount; ++validationIndex)
+    {
+        if ((dword)(dataEnd - scan) < sizeof(CINEMA_RECORD))
+        {
+            break;
+        }
+        CINEMA_RECORD *candidate = (CINEMA_RECORD *)scan;
+        byte *payloadStart = scan + sizeof(CINEMA_RECORD);
+        if (candidate->size > (dword)(dataEnd - payloadStart))
+        {
+            break;
+        }
+        scan = payloadStart + candidate->size;
+        ++validEventCount;
+    }
+    eventCount = validEventCount;
+    if (eventCount == 0)
+    {
+        m_eventCount = 0;
+        m_records = 0;
+        m_recordIndex = 0;
+        m_cursor = 0;
+        m_nextTime = -1;
+        m_startTime = 0;
+        return;
+    }
 
     m_eventCount = eventCount;
 
@@ -831,11 +990,18 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
         if (record->type == CINEMA_EVENT_ACTIVATE_MODEL || record->type == CINEMA_EVENT_PLAY_SOUND)
             totalSize += 4;
         else
-            totalSize += record->size;
+            totalSize += (int)record->size;
     }
 
-    m_records = (CINEMA_RECORD *)operator new(totalSize);
-    memset(m_records, 0, totalSize);
+    if (totalSize > 0)
+    {
+        m_records = (CINEMA_RECORD *)operator new(totalSize);
+        memset(m_records, 0, (size_t)totalSize);
+    }
+    else
+    {
+        m_records = 0;
+    }
 
     destRecord = m_records;
     recordCursor = startRecord;
@@ -852,7 +1018,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
             payload = recordCursor->Bytes();
             recordCursor = recordCursor->Advance(record->size);
         }
-        if (record->time != 0)
+        if (record->time != 0 && destRecord)
         {
             if (record->type == CINEMA_EVENT_ACTIVATE_MODEL || record->type == CINEMA_EVENT_PLAY_SOUND)
             {
@@ -877,9 +1043,17 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
 
     m_recordIndex = 0;
     m_cursor = m_records;
-    int firstTime = (m_eventCount > 0 && m_records) ? m_records->time : 0;
-    m_nextTime = firstTime;
-    m_startTime = firstTime;
+    if (m_eventCount > 0 && m_records)
+    {
+        int firstTime = m_records->time;
+        m_nextTime = firstTime;
+        m_startTime = firstTime;
+    }
+    else
+    {
+        m_nextTime = -1;
+        m_startTime = 0;
+    }
 }
 
 dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
@@ -968,9 +1142,11 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         {
             if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
                 m_api->CreateEntityDefault("coordinator", 0, 0);
-            long cinemaSunId = ((long)m_api->FindEntityByName("cinemasun", 0) < 0);
-            if (cinemaSunId)
+            long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
+            if (cinemaSunId < 0)
+            {
                 cinemaSunId = (long)m_api->CreateEntityDefault("cinemasun", 5, 0);
+            }
             if ((long)m_api->FindEntityByName("sea", 0) < 0)
                 m_api->CreateEntityDefault("sea", 30, 0);
             if ((long)m_api->FindEntityByName("sky", 0) < 0)
@@ -1243,8 +1419,10 @@ void CINEMA_FRAME::LoadModel(void *payload)
     _splitpath(record.path, 0, 0, Filename, Ext);
 
     int nameLength = (int)strlen(Filename);
-    if (Filename[nameLength - 1] == 'a' && Filename[nameLength - 2] == '_')
+    if (nameLength >= 2 && Filename[nameLength - 1] == 'a' && Filename[nameLength - 2] == '_')
+    {
         isVariantA = 1;
+    }
 
     long modelId = (long)m_api->CreateEntityDefault("model", 3, 0);
     if (modelId < 0)
@@ -1310,6 +1488,10 @@ void CINEMA_FRAME::LoadModel(void *payload)
             return;
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(MSG_ALPHABLENDER_CREATE_ITEM, (dword)alphaId, 0, "l", 0);
+        if (!alpha)
+        {
+            return;
+        }
         alpha->Load(model->m_handle);
         alpha->SetMatrix(&model->m_matrix);
     }
@@ -1320,6 +1502,10 @@ void CINEMA_FRAME::LoadModel(void *payload)
             return;
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(MSG_ALPHABLENDER_CREATE_ITEM, (dword)alphaId, 0, "l", 0);
+        if (!alpha)
+        {
+            return;
+        }
         alpha->Load(model->m_handle);
         alpha->SetMatrix(&model->m_matrix);
     }
@@ -1469,7 +1655,10 @@ long CINEMA_FRAME::Execute(dword delta)
     if (m_flicker)
     {
         GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelIdA);
-        model->unk_E4 = 100.0f;
+        if (model)
+        {
+            model->unk_E4 = 100.0f;
+        }
     }
     return eventResult;
 }

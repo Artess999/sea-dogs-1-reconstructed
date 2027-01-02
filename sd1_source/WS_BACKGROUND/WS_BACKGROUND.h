@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_BACKGROUND_HAS_CTOR
 #include "ws_background_types.h"
+#undef WS_BACKGROUND_HAS_CTOR
 
 #endif

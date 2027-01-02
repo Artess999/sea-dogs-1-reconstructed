@@ -14,9 +14,12 @@
 
 #define FAKELS_GROUP_HANDLE_CAPACITY 64
 
+#define FAKELS_GROUP_NO_FRAME 0xFFFF
+
 class FAKELS_GROUP : public GAME_ENTITY
 {
 public:
+    FAKELS_GROUP();
     virtual ~FAKELS_GROUP();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

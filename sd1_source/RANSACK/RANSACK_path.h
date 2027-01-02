@@ -20,9 +20,9 @@ public:
     void ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
     const char *ResolveApp(const char *app, char *source);
-    void ReadKey(const char *app, const char *key, char *out);
+    void ReadKey(const char *app, const char *key, char *out, int outCapacity);
     char *GetKey(const char *app, const char *key);
-    void GetKeyInto(const char *app, const char *key, char *source);
+    void GetKeyInto(const char *app, const char *key, char *source, int sourceCapacity);
     void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
 
     __forceinline void GetRectKey(const char *app, const char *key, RECT *out, const float &scaleX, const float &scaleY)

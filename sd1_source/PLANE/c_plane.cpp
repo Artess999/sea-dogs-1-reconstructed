@@ -68,21 +68,37 @@ BOOL PLANE::Init(void *api)
 
     m_active = 0;
     m_mode = 0;
+    memset(&m_command, 0, sizeof(m_command));
+    m_command.m_state = PLANE_COMMAND_STATE_NONE;
+
+    memset(m_cannons, 0, sizeof(m_cannons));
+    memset(m_ammo, 0, sizeof(m_ammo));
+    char cannonNames[PLANE_CANNON_COUNT][PLANE_CANNON_DISPLAY_NAME_CAPACITY] = {
+        "Demi-culverins",
+        "Culverins",
+        "Demi-cannons"};
+    for (i = 0; i < (int)(PLANE_CANNON_COUNT); ++i)
+    {
+        m_cannons[i].m_id = -1;
+        strcpy(m_cannons[i].m_name, cannonNames[i]);
+    }
+    char ammoNames[PLANE_AMMO_COUNT][PLANE_AMMO_DISPLAY_NAME_CAPACITY] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
+    for (int k = 0; k < (int)(PLANE_AMMO_COUNT); ++k)
+    {
+        m_ammo[k].m_id = -1;
+        strcpy(m_ammo[k].m_name, ammoNames[k]);
+    }
 
     IDF goodsFile;
     IDF cannonsFile;
     if (cannonsFile.Open("resource\\worlds\\Cannons.idf") && goodsFile.Open("resource\\worlds\\goods.idf"))
     {
-        char cannonNames[PLANE_CANNON_COUNT][PLANE_CANNON_DISPLAY_NAME_CAPACITY] = {"Demi-culverins", "Culverins",
-                                                                                    "Demi-cannons"};
         for (i = 0; i < (int)(PLANE_CANNON_COUNT); ++i)
         {
-            m_cannons[i].m_id = -1;
-            strcpy(m_cannons[i].m_name, cannonNames[i]);
             int groupIndex = cannonsFile.HashLookup(cannonNames[i]);
             if (groupIndex >= 0)
             {
-                char *fieldValue = cannonsFile.GetValue(groupIndex, "reload_time");
+                char *fieldValue = cannonsFile.GetValue(groupIndex, "reloadtime");
                 if (fieldValue)
                     sscanf(fieldValue, "%d", &m_cannons[i].m_reloadTime);
                 fieldValue = cannonsFile.GetValue(groupIndex, "firerange");
@@ -95,12 +111,8 @@ BOOL PLANE::Init(void *api)
             }
         }
 
-        char ammoNames[PLANE_AMMO_COUNT][PLANE_AMMO_DISPLAY_NAME_CAPACITY] = {"Cannonballs", "Grapes", "Knippels",
-                                                                              "Bombs"};
         for (int k = 0; k < (int)(PLANE_AMMO_COUNT); ++k)
         {
-            m_ammo[k].m_id = -1;
-            strcpy(m_ammo[k].m_name, ammoNames[k]);
             int groupIndex = goodsFile.HashLookup(ammoNames[k]);
             if (groupIndex >= 0)
             {
@@ -357,8 +369,10 @@ fail:
 
 void PLANE::ChooseShipOrder(int index)
 {
-    if (index < 0 || index > m_count)
+    if (index < 0 || index >= m_count)
+    {
         return;
+    }
     m_records[index].m_order = -1;
     m_records[index].m_orderArg = -1;
     if (IsHostile(m_currentId, m_records[index].m_id))
@@ -613,7 +627,7 @@ int PLANE::UpdateShipEffects()
         if (!entity)
             continue;
         if (entity->m_state.m_flags & 2)
-            SetShipOrder(record.m_id, SHIP_ORDER_REGROUP, (dword *)&entity->m_state.m_navTarget.x);
+            SetShipOrder(record.m_id, SHIP_ORDER_REGROUP, (dword *)&m_currentId);
         if (entity->m_state.m_flags & 8)
             SetShipOrder(record.m_id, SHIP_ORDER_FOLLOW, &entity->m_state.m_enemyId);
         dword flags = entity->m_state.m_flags;
@@ -1106,9 +1120,11 @@ int PLANE::IsHostile(int idA, int idB)
     if (!neutral && shipB->m_profile.m_nation == sideA)
         return 0;
     if (((byte)shipB->m_state & 2)
-        && (neutral || sideA != m_currentShip->m_profile.m_nation || !m_sideFlags
+        && (neutral || !m_currentShip || sideA != m_currentShip->m_profile.m_nation || !m_sideFlags
             || m_sideFlags[shipB->m_profile.m_nation] == MARQUE_HOSTILE))
+    {
         return 1;
+    }
     return 0;
 }
 

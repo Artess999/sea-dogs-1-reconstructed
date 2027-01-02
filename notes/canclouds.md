@@ -207,3 +207,8 @@ Reccmp --nolib: Accuracy **98.79%**, Progress **98.79%**, Implemented **10/10**;
 ## Develop cleanup (2027-01-02)
 
 - Reverse particle loops use `CANCLOUDS_PARTICLE_COUNT - 1`; `CANCLOUDS` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #241: Added constructor initializing `m_node` to null and reset lookup result before coordinator search, keeping `ProcessMessage` null-safe.
+- #242: Constructor initializes `m_windX`/`m_windZ` to zero so particle integration is deterministic without coordinator wind updates.

@@ -623,6 +623,7 @@ struct NAV_QUAD_BASE
 class NAVIGATOR : public GAME_ENTITY
 {
 public:
+    NAVIGATOR();
     virtual ~NAVIGATOR();
 
     virtual BOOL Init(void *api);

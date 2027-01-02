@@ -6,8 +6,10 @@
 
 dword EXPLOSION_X_SPARK::Init(VAPI *api, long ownerId, long texture, CVECTOR *origin, dword effectHandle)
 {
+    m_active = 0;
     m_effectHandle = effectHandle;
     m_api = api;
+    m_service = 0;
     if (!api)
         return 0;
 

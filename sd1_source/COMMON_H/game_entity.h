@@ -7,6 +7,7 @@
 #include "cvector.h"
 #include "entity.h"
 
+#define GAME_ENTITY_VALUE_COUNT 6
 class PLAYER;
 
 class GAME_ENTITY : public Entity
@@ -60,8 +61,8 @@ public:
 
     union
     {
-        float m_value[6];
-        dword m_bits[6];
+        float m_value[GAME_ENTITY_VALUE_COUNT];
+        dword m_bits[GAME_ENTITY_VALUE_COUNT];
 
         struct
         {

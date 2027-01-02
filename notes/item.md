@@ -192,7 +192,6 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x10001270 match ITEM::ProcessMessage:1.0000->ITEM::ProcessMessage:0.9588
 ITEM ProcessMessage uses typed cursor Peek+Skip (`ReadWord` replaced) and `PeekPointer`; remaining diff is load/store scheduling tie-break.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16**; rows vs `baseline-batchG`: no score regression.
@@ -202,3 +201,9 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16*
 
 - Changed source files: `BASE.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #150: Added ITEM_SPRITE_NAME_COUNT bound and null-entry guard before indexing names[] and calling LoadResourceByName.
+- #151: Added ITEM constructor initializing index/amount/elapsed/fallHandle/api/service and guarded the destructor delete-entity call on non-null API and valid handle.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

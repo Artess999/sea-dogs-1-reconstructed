@@ -64,6 +64,10 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     {
         float normalizedAngle = -1.0f;
         GAME_ENTITY *ship = GetShipEntity();
+        if (!ship)
+        {
+            return normalizedAngle;
+        }
         switch (bort)
         {
             case 3:
@@ -97,6 +101,10 @@ float CANNON::CalculateAngle(int bort, float angle)
     {
         float normalizedAngle = -1.0f;
         GAME_ENTITY *ship = GetShipEntity();
+        if (!ship)
+        {
+            return normalizedAngle;
+        }
         switch (bort)
         {
             case 3:
@@ -156,7 +164,7 @@ int CANNON::GetFirstCannonIdxFromBort(long bort)
                 return resultIndex;
             ++resultIndex;
         }
-        return m_cannonCount - 1;
+        return -1;
     }
     catch (int exceptionCode)
     {
@@ -178,15 +186,17 @@ int CANNON::AcceptStateChanges()
     {
         m_ship = m_owner;
         CalculateAllSkills();
+        if (!m_ship)
+        {
+            return m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
+        }
         m_teamFlags = m_ship->m_pointers.m_pMarqueStates;
-        if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
+        if (m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             m_api->Send_Message(MSG_NAVIGATOR_SET_CANNON, m_navigatorId, 0, "l", m_id);
             m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f", GetMaximumDistance());
         }
         CalculateAllSkills();
-        if (!m_ship)
-            return m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
         for (portIndex = 1; portIndex < 4; ++portIndex)
             m_ship->m_borts[portIndex].m_count = m_borts[portIndex].m_gunCount;
         m_ready = 1;
@@ -209,13 +219,25 @@ void CANNON::LoadWeaponTypes()
 {
     try
     {
+        memset(m_weaponTypes, 0, sizeof(m_weaponTypes));
         IDF idf;
-        idf.Open("resource\\worlds\\cannons.idf");
-        for (int i = 0; i < idf.m_recordCount; ++i)
+        if (!idf.Open("resource\\worlds\\cannons.idf"))
         {
-            m_weaponTypes[i].reloadTime = (float)strtod(idf.FindField(i, "reloadtime"), 0) * 1000.0f;
-            m_weaponTypes[i].fireRange = (float)atof(idf.FindField(i, "firerange"));
-            m_weaponTypes[i].damage = (float)strtol(idf.FindField(i, "damage"), 0, 0);
+            return;
+        }
+        int recordCount = idf.m_recordCount;
+        if (recordCount > (int)(CANNON_WEAPON_TYPE_COUNT))
+        {
+            recordCount = (int)(CANNON_WEAPON_TYPE_COUNT);
+        }
+        for (int i = 0; i < recordCount; ++i)
+        {
+            const char *reloadField = idf.FindField(i, "reloadtime");
+            const char *rangeField = idf.FindField(i, "firerange");
+            const char *damageField = idf.FindField(i, "damage");
+            m_weaponTypes[i].reloadTime = reloadField ? (float)strtod(reloadField, 0) * 1000.0f : 0.0f;
+            m_weaponTypes[i].fireRange = rangeField ? (float)atof(rangeField) : 0.0f;
+            m_weaponTypes[i].damage = damageField ? (float)strtol(damageField, 0, 0) : 0.0f;
         }
         idf.Close();
     }
@@ -606,7 +628,12 @@ double CANNON::GetMaximumDistance()
         float maxRange = m_fireRangeMod * m_borts[1].m_fireRange;
         float cosAngle = (float)cos(-firingAngle);
         float sinAngle = (float)sin(-firingAngle);
-        CVECTOR muzzlePoint = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
+        int gunIndex = GetFirstCannonIdxFromBort(1);
+        if (gunIndex < 0)
+        {
+            return 0.0;
+        }
+        CVECTOR muzzlePoint = m_guns[gunIndex].m_localPosition;
         float gravityConst = -4.9f;
         float startHeight = muzzlePoint.x * m_matrix.m[1] + muzzlePoint.y * m_matrix.m[5]
                             + muzzlePoint.z * m_matrix.m[9] + m_matrix.m[13];
@@ -638,7 +665,12 @@ float CANNON::GetMaximumDistance(long bort)
         float maxRange = m_borts[bort].m_fireRange * m_fireRangeMod;
         float cosAngle = (float)cos(-firingAngle);
         float sinAngle = (float)sin(-firingAngle);
-        CVECTOR muzzlePoint = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+        int gunIndex = GetFirstCannonIdxFromBort(bort);
+        if (gunIndex < 0)
+        {
+            return 0.0f;
+        }
+        CVECTOR muzzlePoint = m_guns[gunIndex].m_localPosition;
         float gravityConst = -4.9f;
         float startHeight = muzzlePoint.x * m_matrix.m[1] + muzzlePoint.y * m_matrix.m[5]
                             + muzzlePoint.z * m_matrix.m[9] + m_matrix.m[13];
@@ -694,7 +726,12 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
                                     + (anchorPoint.z - targetPoint.z) * (anchorPoint.z - targetPoint.z));
         if (rangeDistance == 0.0f)
             return 0;
-        gunPos = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+        int gunIndex = GetFirstCannonIdxFromBort(bort);
+        if (gunIndex < 0)
+        {
+            return 0;
+        }
+        gunPos = m_guns[gunIndex].m_localPosition;
         gunLevel = gunPos.x * m_matrix.m[1] + gunPos.y * m_matrix.m[5] + gunPos.z * m_matrix.m[9] + m_matrix.m[13];
         targetHeight = targetPoint.y;
         slope = (targetHeight - gunLevel) / rangeDistance;
@@ -834,33 +871,41 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
         int index = -1;
         while (j < (int)(CANNON_LIGHT_COUNT))
         {
-            if (LightTimer(m_lights[j]) < 0)
+            int timer = LightTimer(m_lights[j]);
+            if (timer < 0)
             {
-                index = j;
-                for (j = 0; j < (int)(CANNON_LIGHT_COUNT); j++)
+                bool nearby = false;
+                for (int k = 0; k < (int)(CANNON_LIGHT_COUNT); ++k)
                 {
-                    if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
+                    float threshold = (m_lights[k].m_angle != angle) ? 0.1f : 0.3f;
+                    if (LightDist(m_lights[k], x, y, z) < threshold)
+                    {
+                        nearby = true;
                         break;
+                    }
                 }
-                if (j < (int)(CANNON_LIGHT_COUNT))
-                    index = -1;
+                index = nearby ? -1 : j;
                 break;
             }
-            else if (LightTimer(m_lights[j]) < best)
+            else if (timer < best)
             {
-                int saved = j;
-                for (j = 0; j < (int)(CANNON_LIGHT_COUNT); j++)
+                bool nearby = false;
+                for (int k = 0; k < (int)(CANNON_LIGHT_COUNT); ++k)
                 {
-                    if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
+                    float threshold = (m_lights[k].m_angle != angle) ? 0.1f : 0.3f;
+                    if (LightDist(m_lights[k], x, y, z) < threshold)
+                    {
+                        nearby = true;
                         break;
+                    }
                 }
-                if (j == CANNON_LIGHT_COUNT)
+                if (!nearby)
                 {
-                    best = (int)m_flagship;
-                    index = saved;
+                    best = timer;
+                    index = j;
                 }
             }
-            j++;
+            ++j;
         }
         if (index >= 0)
         {

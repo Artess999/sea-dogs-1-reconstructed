@@ -96,6 +96,10 @@ NSEA::NSEA()
 
 NSEA::~NSEA()
 {
+    delete[] m_mesh.m_vertices;
+    delete[] m_mesh.m_triangles;
+    m_mesh.m_vertices = 0;
+    m_mesh.m_triangles = 0;
     delete[] m_heightMap[0];
     delete[] m_heightMap;
     NSEA_LOD *lod = &m_lods[3] + 1;
@@ -152,7 +156,15 @@ __declspec(dllexport) Entity *CreateEntity()
 
 long NSEA::Realize(dword, long)
 {
+    if (!m_api || !m_service)
+    {
+        return 0;
+    }
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+    if (!view)
+    {
+        return 0;
+    }
     float height = (float)view->m_height;
     float width = (float)view->m_width;
     UpdateTransform(view->m_vecA.x, view->m_vecA.y, view->m_vecA.z, view->m_vecB.x, view->m_vecB.y, view->m_vecB.z,
@@ -285,7 +297,16 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_inv[6] = cellAxisX.y * cellAxisZ.z - cellAxisX.z * cellAxisZ.y;
     m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
 
-    float invDet = 1.0f / (originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8]);
+    float determinant = originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8];
+    if (determinant == 0.0f || determinant != determinant)
+    {
+        for (int i = 0; i < (int)(NSEA_MATRIX_ELEMENT_COUNT); ++i)
+        {
+            m_inv[i] = 0.0f;
+        }
+        return;
+    }
+    float invDet = 1.0f / determinant;
     for (int i = 0; i < (int)(NSEA_MATRIX_ELEMENT_COUNT); ++i)
     {
         m_inv[i] *= invDet;
@@ -899,6 +920,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int originX, int originZ, int c
                                 float leftNormalX = leftCell->m_normal.m_re;
                                 float leftNormalXStep = (grid[nextBase + leftColumn].m_normal.m_re - leftNormalX) * inv;
                                 float leftNormalZ = leftCell->m_normal.m_im;
+                                float leftNormalZStep = (grid[nextBase + leftColumn].m_normal.m_im - leftNormalZ) * inv;
                                 ++col;
                                 int rightColumn = col & (dim - 1);
                                 NSEA_GRID_CELL *rightCell = &grid[rowBase + rightColumn];
@@ -929,7 +951,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int originX, int originZ, int c
                                         rightHeight += rightHeightStep;
                                         leftNormalX += leftNormalXStep;
                                         rightNormalX += rightNormalXStep;
-                                        leftNormalZ += leftNormalXStep;
+                                        leftNormalZ += leftNormalZStep;
                                         rightNormalZ += rightNormalZStep;
                                         vertex += (cells + 1) - factor;
                                     }

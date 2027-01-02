@@ -31,10 +31,10 @@ void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, i
 
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY)
 {
-    int coordY;
+    int coordY = 0;
     int centerX = rect->right / 2;
     int centerY = rect->bottom / 2;
-    int coordX;
+    int coordX = 0;
     int resultX;
     int resultY;
     char buffer[256];
@@ -304,7 +304,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     const char *xMarker = 0;
     const char *yMarker = 0;
     int alreadyScaled = 1;
-    int dyValue, dxValue, textWidth, markerX, textHeight, markerY;
+    int dyValue = 0, dxValue = 0, textWidth = 0, markerX = 0, textHeight = 0, markerY = 0;
     char token[256];
     const char *formatString;
     const char *mark;
@@ -393,8 +393,14 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         sscanf(mark, "%d,%d,%d", &g_uiFont->m_avgR, &g_uiFont->m_avgG, &g_uiFont->m_avgB);
         g_uiFont->m_hasAvg = 1;
     }
-    sscanf(xMarker, "%d", &markerX);
-    sscanf(yMarker, "%d", &markerY);
+    if (xMarker)
+    {
+        sscanf(xMarker, "%d", &markerX);
+    }
+    if (yMarker)
+    {
+        sscanf(yMarker, "%d", &markerY);
+    }
     desc->m_x = (int)((alreadyScaled ? g_scaleXBase : g_oneFloat) * (baseX + markerX));
     desc->m_y = (int)((alreadyScaled ? g_scaleYBase : g_oneFloat) * (baseY + markerY));
     int flags = desc->m_flags;

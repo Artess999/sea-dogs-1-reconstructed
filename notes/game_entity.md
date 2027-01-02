@@ -155,3 +155,7 @@ declarations in `COMMON_H/coordinator.h`, `COMMON_H/alphablender_item.h` and
   `COMMON_H/ship_entity.h`).
 - Remaining `*_BASE` class identifiers are unrelated: `UI_WINDOW_BASE`
   (COMMON_H UI window base), `ENGINE_BASE` and `LOG_BASE` (ENGINE internals).
+
+## Original bug fixes (2027-01-02)
+
+- `GAME_ENTITY::SetValue` bounds `m_pos.v` to 3 and `m_value` to 6 components across all module copies; `ENGINE_API_OBJECT::SetValue` bounds camera params (#244).

@@ -314,6 +314,16 @@ extern byte g_blendShift;
 extern dword g_blendPixA;
 extern dword g_blendPixB;
 
+inline int ParseStatusIntOrDefault(const char *text, int defaultValue)
+{
+    int value = defaultValue;
+    if (text)
+    {
+        sscanf(text, "%d", &value);
+    }
+    return value;
+}
+
 char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims);
 void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out);
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY);

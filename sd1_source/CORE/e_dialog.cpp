@@ -156,7 +156,7 @@ int CORE_DIALOG::Parse(char *nodeName)
             {
                 if (pos < 0)
                     return 1;
-                if (FindLinkAt(pos))
+                if (FindLinkAt(pos) && m_linkCount < CORE_DIALOG_LINK_CAPACITY)
                 {
                     m_links[m_linkCount].name = nodeName;
                     m_links[m_linkCount].offset = pos;

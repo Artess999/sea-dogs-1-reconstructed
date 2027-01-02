@@ -345,3 +345,11 @@ the style guide forbids.
   - reccmp --nolib: 24/24 implemented, Accuracy/Progress 97.58% (equal baseline; pre-existing Init 89.43% and Render 52.48% residues/diffs unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing Init/Render residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #192: destructor skips cleanup when m_handle is non-positive, so failed Init with sentinel -1 is safe.
+- #193: faces/vertices allocated with new[] are released with delete[] in destructor and RebuildMesh.
+- #195: checked mesh/faces/vertices new results in Init, cleaning up prior allocations and leaving m_handle unset on failure.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- `ProcessMessage` validates declared packet payload length before reading the `K` word and `L` float (#194).

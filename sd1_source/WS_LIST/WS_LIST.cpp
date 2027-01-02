@@ -21,6 +21,52 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
+WS_LIST::WS_LIST()
+{
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    memset(m_pad, 0, sizeof(m_pad));
+    m_api = 0;
+    m_service = 0;
+    m_texGray = INVALID_TEXTURE;
+    m_selected = -1;
+    memset(m_faceNormal, 0, sizeof(m_faceNormal));
+    memset(m_faceSelected, 0, sizeof(m_faceSelected));
+    m_font = 0;
+    m_fontDim = 0;
+    m_count = 0;
+    m_hover = -1;
+    m_visibleRows = 0;
+    m_first = 0;
+    memset(m_items, 0, sizeof(m_items));
+    memset(m_rowRects, 0, sizeof(m_rowRects));
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_normRect, 0, sizeof(m_normRect));
+    m_rowHeight = 0.0f;
+    m_bg = -1;
+    m_flags = 0;
+    m_texNormal = INVALID_TEXTURE;
+    m_unused25C = 0;
+    m_notifyId = 0;
+    m_owner = 0;
+    m_dragY = 0;
+    m_dragScroll = 0;
+    m_texArrowUp = INVALID_TEXTURE;
+    m_texArrowDn = INVALID_TEXTURE;
+    memset(&m_upRect, 0, sizeof(m_upRect));
+    memset(&m_downRect, 0, sizeof(m_downRect));
+    memset(m_arrowUpFace, 0, sizeof(m_arrowUpFace));
+    memset(m_arrowDnFace, 0, sizeof(m_arrowDnFace));
+    m_scrollUpPressed = 0;
+    m_scrollDnPressed = 0;
+    m_repeatCounter = 0;
+    m_delayCounter = 0;
+    m_inside = 0;
+    m_enabled = 1;
+    m_widget = 0;
+}
+
 BOOL WS_LIST::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -49,6 +95,14 @@ BOOL WS_LIST::Init(void *api)
     m_scrollDnPressed = 0;
     m_selected = -1;
     m_dragScroll = 0;
+    m_flags = 0;
+    m_hover = -1;
+    m_visibleRows = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_normRect, 0, sizeof(m_normRect));
+    memset(&m_upRect, 0, sizeof(m_upRect));
+    memset(&m_downRect, 0, sizeof(m_downRect));
+    memset(m_rowRects, 0, sizeof(m_rowRects));
 
     long size[2];
     m_api->GetScreenSize(size);
@@ -211,8 +265,10 @@ void WS_LIST::Draw()
 
 void WS_LIST::UpdateHoverFace(long index)
 {
-    if (index < 0 || index >= m_count)
+    if (index < 0 || index >= m_visibleRows || index >= (long)(WS_LIST_ROW_CAPACITY))
+    {
         return;
+    }
 
     m_faceNormal[0].x = m_rowRects[index].left;
     m_faceNormal[0].y = m_rowRects[index].top - 2.0f;
@@ -230,8 +286,10 @@ void WS_LIST::UpdateHoverFace(long index)
 
 void WS_LIST::UpdateSelectedFace(long index)
 {
-    if (index < 0 || index >= m_count)
+    if (index < 0 || index >= m_visibleRows || index >= (long)(WS_LIST_ROW_CAPACITY))
+    {
         return;
+    }
 
     m_faceSelected[0].x = m_rowRects[index].left;
     m_faceSelected[0].y = m_rowRects[index].top - 2.0f;
@@ -472,13 +530,28 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
             m_hover = -1;
             count = m_count;
+            if (count > m_visibleRows)
+            {
+                count = m_visibleRows;
+            }
+            if (count > (long)(WS_LIST_ROW_CAPACITY))
+            {
+                count = (long)(WS_LIST_ROW_CAPACITY);
+            }
+            if (count < 0)
+            {
+                count = 0;
+            }
 
             for (i = 0; i < count; ++i)
             {
                 if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top
                     && (float)y <= m_rowRects[i].bottom)
                 {
-                    m_hover = m_first + i;
+                    if (m_first + i >= 0 && m_first + i < m_count)
+                    {
+                        m_hover = m_first + i;
+                    }
                     break;
                 }
             }
@@ -565,13 +638,28 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
     m_hover = -1;
     count = m_count;
+    if (count > m_visibleRows)
+    {
+        count = m_visibleRows;
+    }
+    if (count > (long)(WS_LIST_ROW_CAPACITY))
+    {
+        count = (long)(WS_LIST_ROW_CAPACITY);
+    }
+    if (count < 0)
+    {
+        count = 0;
+    }
 
     for (i = 0; i < count; ++i)
     {
         if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top
             && (float)y <= m_rowRects[i].bottom)
         {
-            m_hover = m_first + i;
+            if (m_first + i >= 0 && m_first + i < m_count)
+            {
+                m_hover = m_first + i;
+            }
             break;
         }
     }
@@ -620,7 +708,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             m_selected = (long)cursor.PeekWord();
 
-            if (m_hover >= 0 && m_owner)
+            if (m_selected >= 0 && m_selected < m_count && m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_selected];
                 (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "lls",
@@ -692,8 +780,14 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             char text[UI_WIDGET_TEXT_CAPACITY];
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
-            if (length >= (long)sizeof(text))
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(text))
+            {
                 length = (long)sizeof(text) - 1;
+            }
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), length);
 
@@ -708,11 +802,20 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
                 long length = (long)cursor.PeekWord();
                 cursor.SkipWords(1);
                 memset(m_items[m_count], 0, sizeof(m_items[m_count]));
-                if (length >= (long)sizeof(m_items[0]))
+                if (length < 0)
+                {
+                    length = 0;
+                }
+                else if (length >= (long)sizeof(m_items[0]))
+                {
                     length = (long)sizeof(m_items[0]) - 1;
+                }
                 memcpy(m_items[m_count], cursor.PeekText(), length);
                 ++m_count;
-                UpdateHoverFace(m_hover);
+                if (m_hover >= 0)
+                {
+                    UpdateHoverFace(m_hover - m_first);
+                }
             }
             return 0;
         }

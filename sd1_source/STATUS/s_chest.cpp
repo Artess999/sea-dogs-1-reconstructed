@@ -1,11 +1,12 @@
-#include "engine_config.h"
-#include <windows.h>
-#include "ui_types.h"
-#include "game_data.h"
+#include "s_chest.h"
 #include <stdio.h>
 #include <string.h>
-#include "s_chest.h"
+#include <windows.h>
+#include "engine_config.h"
+#include "game_data.h"
+#include "parse_int_list.h"
 #include "ui_2d.h"
+#include "ui_types.h"
 
 int g_chestGoodsWeight[STATUS_CHEST_GOODS_TYPE_COUNT];
 int g_chestGoodsType[STATUS_CHEST_GOODS_TYPE_COUNT];
@@ -119,7 +120,7 @@ CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int su
     int value1;
     RECT rect;
 
-    sscanf(g_path->GetString(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &value0, &value1, &value2, &value3);
+    ParseFourCommaIntegers(g_path->GetString(app, key), &value0, &value1, &value2, &value3);
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
 

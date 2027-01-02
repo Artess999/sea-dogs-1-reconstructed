@@ -23,9 +23,22 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new Camera;
 }
 
+Camera::Camera()
+{
+    m_api = 0;
+    m_renderService = 0;
+    m_soundService = 0;
+    m_coordinator = 0;
+    m_controls = 0;
+}
+
 BOOL Camera::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
+    if (!api)
+    {
+        return 0;
+    }
     g_log = (LOG *)api->GetLog();
     m_api = api;
     if (!m_api)
@@ -45,6 +58,10 @@ BOOL Camera::Init(void *apiPtr)
 
     m_controls = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)dispatchObject))(
         dispatchObject, MSG_CORE_GET_CONTROLS, 0, 0, g_eventData);
+    if (!m_controls)
+    {
+        return 0;
+    }
 
     m_currentPos = CVECTOR(0.0f);
     m_savedLookPos = CVECTOR(0.0f);
@@ -218,11 +235,16 @@ long Camera::Execute(dword time)
                 else
                 {
                     minHitT = 1.0f;
+                    bestPoint = lookAtPos;
                     totalParts = m_renderService->GetFrameCount(lookEntity->m_handle);
                     for (partIndexValue = 0; partIndexValue < totalParts; ++partIndexValue)
                     {
                         meshRecord = (GeometryGroup *)m_renderService->GetTrack(
                             (dword)&meshVerticesPtr, (dword)&meshIndexPtr, lookEntity->m_handle, (dword)partIndexValue);
+                        if (!meshRecord || !meshVerticesPtr || !meshIndexPtr)
+                        {
+                            continue;
+                        }
                         for (triangleCursor = 0; triangleCursor < meshRecord->m_triangleCount; ++triangleCursor)
                         {
                             for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
@@ -505,7 +527,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             while (true)
             {
                 GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
-                PLAYER *owner = entity->m_owner;
+                PLAYER *owner = entity ? entity->m_owner : 0;
                 if (entity && owner && owner->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     entity->m_pos.x = m_pos.x;
@@ -655,15 +677,18 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                                                   + newTarget->m_matrix.m01 * m_matrix.m[9]
                                                   + newTarget->m_matrix.m02 * m_matrix.m[10];
                             m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(lookFacingDot)) * newTarget->m_radius;
-                            m_currentPos.x =
-                                (attachedEntity->m_matrix.m10 * m_pos.y + attachedEntity->m_matrix.m00 * m_pos.x)
-                                + attachedEntity->m_matrix.m20 * m_pos.z + attachedEntity->m_matrix.m30;
-                            m_currentPos.y =
-                                (attachedEntity->m_matrix.m11 * m_pos.y + attachedEntity->m_matrix.m01 * m_pos.x)
-                                + attachedEntity->m_matrix.m21 * m_pos.z + attachedEntity->m_matrix.m31;
-                            m_currentPos.z =
-                                (attachedEntity->m_matrix.m12 * m_pos.y + attachedEntity->m_matrix.m02 * m_pos.x)
-                                + attachedEntity->m_matrix.m22 * m_pos.z + attachedEntity->m_matrix.m32;
+                            if (attachedEntity)
+                            {
+                                m_currentPos.x =
+                                    (attachedEntity->m_matrix.m10 * m_pos.y + attachedEntity->m_matrix.m00 * m_pos.x)
+                                    + attachedEntity->m_matrix.m20 * m_pos.z + attachedEntity->m_matrix.m30;
+                                m_currentPos.y =
+                                    (attachedEntity->m_matrix.m11 * m_pos.y + attachedEntity->m_matrix.m01 * m_pos.x)
+                                    + attachedEntity->m_matrix.m21 * m_pos.z + attachedEntity->m_matrix.m31;
+                                m_currentPos.z =
+                                    (attachedEntity->m_matrix.m12 * m_pos.y + attachedEntity->m_matrix.m02 * m_pos.x)
+                                    + attachedEntity->m_matrix.m22 * m_pos.z + attachedEntity->m_matrix.m32;
+                            }
                             m_pos.x = newTarget->m_matrix.m30 - m_viewDistance * m_matrix.m[8];
                             m_pos.y = newTarget->m_matrix.m31 - m_viewDistance * m_matrix.m[9];
                             m_pos.z = newTarget->m_matrix.m32 - m_viewDistance * m_matrix.m[10];
@@ -676,19 +701,22 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         {
                             if ((m_savedLookPos.y + m_savedLookPos.z) + m_savedLookPos.x == 0.0)
                             {
-                                Vertex3DF *pVertices;
-                                unsigned short *indexPtr;
+                                Vertex3DF *pVertices = 0;
+                                unsigned short *indexPtr = 0;
                                 m_renderService->GetTrack((dword)&pVertices, (dword)&indexPtr, lookEntity->m_handle, 0);
-                                CVECTOR sum = CVECTOR(0.0f, 0.0f, 0.0f);
-                                for (int vertIdx = 0; vertIdx < 3; ++vertIdx)
+                                if (pVertices && indexPtr)
                                 {
-                                    sum.x += pVertices[indexPtr[vertIdx]].x;
-                                    sum.y += pVertices[indexPtr[vertIdx]].y;
-                                    sum.z += pVertices[indexPtr[vertIdx]].z;
+                                    CVECTOR sum = CVECTOR(0.0f, 0.0f, 0.0f);
+                                    for (int vertIdx = 0; vertIdx < 3; ++vertIdx)
+                                    {
+                                        sum.x += pVertices[indexPtr[vertIdx]].x;
+                                        sum.y += pVertices[indexPtr[vertIdx]].y;
+                                        sum.z += pVertices[indexPtr[vertIdx]].z;
+                                    }
+                                    m_pos.x = sum.x * 0.33333334f;
+                                    m_pos.y = sum.y * 0.33333334f;
+                                    m_pos.z = sum.z * 0.33333334f;
                                 }
-                                m_pos.x = sum.x * 0.33333334f;
-                                m_pos.y = sum.y * 0.33333334f;
-                                m_pos.z = sum.z * 0.33333334f;
                             }
                             else
                             {
@@ -846,7 +874,13 @@ long Camera::ProcessMessage(LPBYTE pData)
                     entityObj = (GAME_ENTITY *)m_api->GetEntity(payloadPtr[0].dwordValue);
                     if (!entityObj)
                         break;
+                    vertList = 0;
+                    idxArray = 0;
                     m_renderService->GetTrack((dword)&vertList, (dword)&idxArray, entityObj->m_handle, 0);
+                    if (!vertList || !idxArray)
+                    {
+                        break;
+                    }
                     accum = CVECTOR(0.0f, 0.0f, 0.0f);
                     for (i = 0; i < 3; ++i)
                     {

@@ -398,6 +398,10 @@ void CMainMap::DrawIslandsFlags()
         {
             if (m_islands[index].active == 0 || m_islands[index].nation < 0)
                 continue;
+            if (g_flagMissing[m_islands[index].nation] <= 0)
+            {
+                continue;
+            }
             flagX = m_islands[index].flagX;
             yPos = m_islands[index].flagY;
             flagVariant = ((unsigned int)g_flagCounts[m_islands[index].nation] >> 8)

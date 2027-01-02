@@ -308,3 +308,12 @@ Reccmp --nolib: Accuracy **98.42%**, Progress **98.42%**, Implemented **38/38**;
 ## Develop cleanup (2027-01-02)
 
 - Opaque fields became `unk_25C`/`unk_88C`; screen-size pair locals use `XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT`; `XWINDOWS` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #225: MoveItem updates m_map[item->m_id] after shifting instead of the shifted next element's map entry.
+- #226: bounded g_windowName copy with strncpy and explicit terminator.
+- #476: local WS_LIST NOTIFY_ACTION requires m_selected in [0, m_count) before indexing text.
+- #477: local WS_BACKGROUND/WS_LIST constructors and Init initialize flags, hover/visibleRows, rects, faces and render-state fields.
+- #478: CreateWidget checks widget Init result and deletes it on failure; local WS_LIST Init checks new/Init result of m_bgChild.

@@ -12,6 +12,41 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new DEMOLOGIC;
 }
 
+static void CopyTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        source = "";
+    }
+    strncpy(destination, source, capacity - 1);
+    destination[capacity - 1] = 0;
+}
+
+DEMOLOGIC::DEMOLOGIC()
+{
+    m_api = 0;
+    m_renderService = 0;
+    m_camera = 0;
+    unk_90 = 0;
+    unk_94 = 0;
+    m_viewHandle = -1;
+    m_shipCount = 0;
+    m_islandCount = 0;
+    m_modelCount = 0;
+    m_touchPending = 0;
+    m_elapsed = 0;
+    m_duration = 0;
+    m_titleId = -1;
+    memset(m_ships, 0, sizeof(m_ships));
+    memset(m_shipIds, 0xFF, sizeof(m_shipIds));
+    memset(m_islandIds, 0xFF, sizeof(m_islandIds));
+    memset(m_modelIds, 0xFF, sizeof(m_modelIds));
+}
+
 BOOL APIENTRY DllMain(HANDLE hinst, DWORD reason, LPVOID reserved)
 {
     return TRUE;
@@ -24,6 +59,10 @@ long DEMOLOGIC::Realize(dword, long)
 
 DEMOLOGIC::~DEMOLOGIC()
 {
+    if (!m_api)
+    {
+        return;
+    }
     Cleanup();
 
     long entityId = m_api->FindEntityByName("coordinator", 0);
@@ -46,7 +85,15 @@ DEMOLOGIC::~DEMOLOGIC()
 BOOL DEMOLOGIC::Init(void *api)
 {
     m_api = (VAPI *)api;
+    if (!m_api)
+    {
+        return 0;
+    }
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
+    {
+        return 0;
+    }
     m_renderService->SetGamma(0.05f);
 
     m_api->SetWatcher(1, m_id, 0);
@@ -113,14 +160,23 @@ long DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 
 long DEMOLOGIC::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
         char loadName[0x40];
-
-        memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord,
-               ((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
+        dword copyLength = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
+        if (copyLength >= sizeof(loadName))
+        {
+            copyLength = sizeof(loadName) - 1;
+        }
+        memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, copyLength);
+        loadName[copyLength] = 0;
         Load(loadName);
     }
     return 1;
@@ -135,6 +191,10 @@ dword DEMOLOGIC::Load(const char *name)
     long duration;
     SHIP *ship;
     strcpy(path, "Resource\\Desc\\");
+    if (strlen(path) + strlen(name) + 4 >= sizeof(path))
+    {
+        return 0;
+    }
     strcat(path, name);
 
     char *extension = strrchr(path, '.');
@@ -179,7 +239,11 @@ dword DEMOLOGIC::Load(const char *name)
         if (sunId < 0)
             sunId = m_api->CreateEntityDefault("sun", 5, 0);
 
-        ((GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->m_active = 0;
+        GAME_ENTITY *touchEntity = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0));
+        if (touchEntity)
+        {
+            touchEntity->m_active = 0;
+        }
 
         dword marker;
         float sunValue;
@@ -221,6 +285,10 @@ dword DEMOLOGIC::Load(const char *name)
 
         int recordCount;
         file.read((char *)&recordCount, sizeof(recordCount));
+        if (!file || recordCount < 0)
+        {
+            recordCount = 0;
+        }
 
         for (int recordIndex = 0; recordIndex < recordCount; recordIndex++)
         {
@@ -228,10 +296,20 @@ dword DEMOLOGIC::Load(const char *name)
                 break;
 
             DEMOLOGIC_RECORD record;
+            memset(&record, 0, sizeof(record));
             file.read((char *)&record, sizeof(record));
+            if (!file)
+            {
+                break;
+            }
+            record.name[DEMOLOGIC_RECORD_NAME_CAPACITY - 1] = 0;
 
             if (record.type == DEMO_RECORD_SHIP)
             {
+                if (m_shipCount >= DEMOLOGIC_SHIP_COUNT)
+                {
+                    continue;
+                }
                 long shipId = m_api->CreateEntityDefault("Ship", 4, 0);
                 if (shipId >= 0)
                 {
@@ -249,13 +327,16 @@ dword DEMOLOGIC::Load(const char *name)
                         ship->m_active = 0;
 
                         PLAYER *shipLogic = new PLAYER;
-                        shipLogic->m_profile.m_nodeHandle = shipId;
                         m_ships[m_shipCount] = shipLogic;
-                        strcpy(shipLogic->m_ship.m_model, record.name);
-                        shipLogic->m_ship.m_hullMax = 100;
-                        shipLogic->m_ship.m_hullCur = 100;
-                        shipLogic->m_ship.m_hullRatio = 1.0f;
-                        ship->m_owner = shipLogic;
+                        if (shipLogic)
+                        {
+                            shipLogic->m_profile.m_nodeHandle = shipId;
+                            CopyTextBounded(shipLogic->m_ship.m_model, PLAYER_SHIP_MODEL_CAPACITY, record.name);
+                            shipLogic->m_ship.m_hullMax = 100;
+                            shipLogic->m_ship.m_hullCur = 100;
+                            shipLogic->m_ship.m_hullRatio = 1.0f;
+                            ship->m_owner = shipLogic;
+                        }
 
                         double value = (record.flag & 1) ? 0.1f : 0.0f;
                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, shipId, 0, "f", value);
@@ -265,6 +346,10 @@ dword DEMOLOGIC::Load(const char *name)
             }
             else if (record.type == DEMO_RECORD_ISLAND)
             {
+                if (m_islandCount >= DEMOLOGIC_ISLAND_ID_COUNT)
+                {
+                    continue;
+                }
                 long islandId = m_api->CreateEntityDefault("island", 2, 0);
                 if (islandId >= 0)
                 {
@@ -287,6 +372,10 @@ dword DEMOLOGIC::Load(const char *name)
             }
             else if (record.type == DEMO_RECORD_MODEL)
             {
+                if (m_modelCount >= DEMOLOGIC_MODEL_ID_COUNT)
+                {
+                    continue;
+                }
                 long modelId = m_api->CreateEntityDefault("model", 3, 0);
                 if (modelId >= 0)
                 {
@@ -331,8 +420,10 @@ dword DEMOLOGIC::Load(const char *name)
             {
                 SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[shipIndex]);
                 if (ship)
+                {
                     ship->Execute(50);
-                memcpy(&ship->m_bits[1], &ship->m_state.m_pos.y, sizeof(dword));
+                    memcpy(&ship->m_bits[1], &ship->m_state.m_pos.y, sizeof(dword));
+                }
             }
         }
 
@@ -345,6 +436,10 @@ dword DEMOLOGIC::Load(const char *name)
 
 void DEMOLOGIC::Cleanup()
 {
+    if (!m_api)
+    {
+        return;
+    }
     int index;
     for (index = 0; index < m_shipCount; index++)
     {
@@ -402,7 +497,11 @@ long DEMOLOGIC::Execute(dword delta)
     {
         m_touchPending = 0;
 
-        ((GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->m_active = 1;
+        GAME_ENTITY *touchEntity = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0));
+        if (touchEntity)
+        {
+            touchEntity->m_active = 1;
+        }
 
         for (int index = 0; index < m_shipCount; index++)
         {

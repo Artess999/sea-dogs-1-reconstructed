@@ -27,12 +27,28 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
     RECT surfaceRect = {0, 0, 5, 5};
 
     m_api = api;
-    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    m_api2d = 0;
+    m_surface = 0;
+    m_dc = 0;
+    unk_10 = 0;
+    m_scale = 1.0f;
+    unk_18 = 0;
+    unk_1C = 0;
+    unk_20 = 0;
+    m_avgR = 0;
+    m_avgG = 0;
+    m_avgB = 0;
+    m_hasAvg = 0;
+    m_path = 0;
+    m_count = 0;
+
+    if (m_api)
+    {
+        m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    }
     if (m_api && m_api2d)
     {
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_language);
-        m_count = 0;
-        m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&surfaceRect);
         m_dc = (dword)m_api2d->GetSpriteDC(m_surface);
         SetMapMode((HDC)m_dc, MM_TEXT);
@@ -55,8 +71,11 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
         DeleteObject(m_entries[entryIndex].handle);
         ++entryIndex;
     }
-    m_api2d->ReleaseSpriteDC(m_surface, (HDC)m_dc);
-    m_api2d->ReleaseSprite(m_surface);
+    if (m_api2d)
+    {
+        m_api2d->ReleaseSpriteDC(m_surface, (HDC)m_dc);
+        m_api2d->ReleaseSprite(m_surface);
+    }
     delete m_path;
     m_count = 0;
 }

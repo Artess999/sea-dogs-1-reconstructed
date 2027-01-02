@@ -6,10 +6,10 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
 {
     int x;
     int y;
-    int valueX;
+    int valueX = 0;
     int centerX = rect->right / 2;
     int centerY = rect->bottom / 2;
-    int valueY;
+    int valueY = 0;
     char Buffer[256];
     const char *found;
 

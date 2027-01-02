@@ -1938,7 +1938,6 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x10004ae0 match STATUS::Execute:0.9892->STATUS::Execute:0.9783
 - 0x10005c40 match STATUS_CreateLabel:1.0000->STATUS_CreateLabel:0.9887
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229**; rows vs `baseline-batchG`: no score regression.
@@ -1962,7 +1961,6 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 - Changed source files: `0_globals.cpp`, `STATUS.h`, `a_idf.cpp`, `c_logbook.cpp`, `i_create.cpp`, `s_chest.cpp`, `s_goods.cpp`, `s_ship.cpp`, `s_stuff.cpp`, `u_control.cpp`, `u_font.cpp`, `u_path.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-01: LoadTextureName/LoadCachedImage (`0x10012c90`/`0x10012d40`) zero 253 bytes from `buffer+2`/`key+2`; replaced with `sizeof(...) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).
-
 
 ## P5 named constants
 
@@ -2026,3 +2024,15 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #7: `STATUS_PATH::GetPairScaled` scales the Y coordinate by `sy`; covered by `test/behavior/test_status_path.cpp`. `STATUS` rebuilt clean.
+- #17: `STATUS_CreateScroll` parses four integers through `ParseFourCommaIntegers` (`COMMON_H/parse_int_list.h`), ignoring extra numbers without variadic UB; covered by `test/unit/test_helpers.cpp`. `STATUS` rebuilt clean.
+- #61: `LoadCachedImage` stores `g_cacheNames` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); covered by `test/behavior/test_image_cache_status.cpp` and `test/behavior/test_image_cache_path.cpp`. `STATUS` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #46: `CSGoods` now initializes `m_sampleSpriteId` to -1 in the constructor and assigns `g_textureWhite` in `Init`, so `DrawTovars` no longer passes an uninitialized sprite handle to `GetSpriteRect`.
+- #84: `STATUS_CreateLabel` initializes marker coordinates (and dx/dy/measure locals) to 0 and only calls `sscanf` when the corresponding `xMarker`/`yMarker` pointer is non-null, so marker-less or malformed layouts no longer pass NULL/uninitialized values.
+- #85: All three layout position parsers use rect-center defaults (`centerX = rect->right / 2`, `centerY = rect->bottom / 2`), initialize parsed token values/coordinates to 0, and return deterministic 0 instead of truncated pointers (RANSACK) or stale values on the no-marker path.
+- #86: `CSStuff::DrawOfficers` parses `dy_officer` through `ParseStatusIntOrDefault(..., 0)`, so missing/malformed values default deterministically to 0 instead of scaling an uninitialized `rowHeight`.
+- #412: `STATUS::Init` now checks the `api` pointer and returns 0 before calling `api->GetLog()`/`DeleteFileA`, removing the NULL virtual call.
+- #413: `STATUS` `IDF::Open` now normalizes `INVALID_HANDLE_VALUE` to 0, closes the file handle and clears offsets/keys on ReadFile/LoadIndex failure, bounds the filename copy to `MAX_PATH` with NUL termination, and `LoadIndex` frees `m_offsets` if key allocation fails.
+- `CEdit::Layout` subtracts the removed glyph width; `WORLD_DATA` loaders zero records, bound arrays, parse fractional `firerange`/full `map_cell`, clear nation `filename` and zero goods params (#15/#62/#65/#313/#345).

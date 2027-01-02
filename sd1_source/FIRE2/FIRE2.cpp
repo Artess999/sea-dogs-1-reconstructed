@@ -43,6 +43,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -79,11 +83,12 @@ BOOL FIRE2::Init(void *api)
     wsprintf(textureName, "svecha%d.cff", variant);
 
     m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, textureName);
-    if (m_handle >= 0)
+    if (m_handle < 0)
     {
-        m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
-        memset(&unk_128, 0, sizeof(unk_128));
+        return 0;
     }
+    m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
+    memset(&unk_128, 0, sizeof(unk_128));
 
     m_texture[0] = m_service->LoadTextureResource((dword) "fire3.tf");
     if (m_texture[0] == INVALID_TEXTURE)
@@ -159,6 +164,10 @@ long FIRE2::ProcessMessage(LPBYTE pData)
             void *triangleData;
             GeometryGroup *group =
                 (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData, m_handle, i);
+            if (!group)
+            {
+                continue;
+            }
 
             if (strcmp(group->m_name, "up") == 0)
             {

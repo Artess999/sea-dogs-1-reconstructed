@@ -281,7 +281,7 @@ int PLAYER::LoadRecord(PLAYER_RECORD *saveData)
     AdvanceDwordCursor(cursor, sizeof(m_slotBlock));
 
     int nextRank = 3000;
-    int rankXp = 0;
+    int rankXp = nextRank;
     for (int i = 0; i < m_profile.m_rankNum + 1; ++i)
     {
         if (i == 0)
@@ -523,6 +523,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
             }
             SetFilePointer(fileHandle, saveData[1], 0, 1);
         }
+        CloseHandle(fileHandle);
     }
     return 0;
 }

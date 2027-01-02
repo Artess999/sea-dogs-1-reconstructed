@@ -120,6 +120,10 @@ byte CActorController::StartAction(int id, float delay, float hitFraction, dword
         m_currentAction = -1;
         return 1;
     }
+    if (index < 0)
+    {
+        return 0;
+    }
 
     if (delay > 0.0f)
         m_startDelay = delay;

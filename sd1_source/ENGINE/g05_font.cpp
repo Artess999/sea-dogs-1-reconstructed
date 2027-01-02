@@ -10,6 +10,28 @@
 
 #define ENGINE_FONT_RENDER_STATE_COUNT 3
 
+static void ReleaseFontTextureSlot(int slot)
+{
+    if (!lpContext || slot < 0 || slot >= (int)(ENGINE_TEXTURE_SLOT_CAPACITY))
+    {
+        return;
+    }
+    ENGINE_TEXTURE_ENTRY *entry = &lpContext->m_textureSlots[slot];
+    if (entry->m_texture)
+    {
+        IDirect3DTexture2_Release(entry->m_texture);
+        entry->m_texture = 0;
+    }
+    if (entry->m_surface)
+    {
+        IDirectDrawSurface4_Release(entry->m_surface);
+        entry->m_surface = 0;
+    }
+    entry->m_data = 0;
+    entry->m_name[0] = 0;
+    entry->m_lastUsedFrame = -1;
+}
+
 ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 {
     if (index < 0 || index >= (int)(ENGINE_FONT_CAPACITY))
@@ -65,24 +87,27 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
     {
+        ReleaseFontTextureSlot(handle);
         delete m_fonts[slot];
         m_fonts[slot] = 0;
         return INVALID_FONT;
     }
 
     DWORD fileSize = GetFileSize(file, 0);
-    if (fileSize == INVALID_FILE_SIZE)
+    if (fileSize == INVALID_FILE_SIZE || fileSize > sizeof(ENGINE_FONT_DATA))
     {
         CloseHandle(file);
+        ReleaseFontTextureSlot(handle);
         delete m_fonts[slot];
         m_fonts[slot] = 0;
         return INVALID_FONT;
     }
 
     DWORD read;
-    if (!ReadFile(file, m_fonts[slot], fileSize, &read, 0))
+    if (!ReadFile(file, m_fonts[slot], fileSize, &read, 0) || read != fileSize)
     {
         CloseHandle(file);
+        ReleaseFontTextureSlot(handle);
         delete m_fonts[slot];
         m_fonts[slot] = 0;
         return INVALID_FONT;

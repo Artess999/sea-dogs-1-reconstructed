@@ -11,11 +11,25 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 BOOL BINOKULAR::Init(void *api)
 {
     m_api = (VAPI *)api;
-    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_api)
+    {
+        return 0;
+    }
+
+    SERVICE *service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!service)
+    {
+        return 0;
+    }
+    m_service = service;
 
     m_flags |= 1;
     m_ready = 0;
     m_texture = m_service->LoadTextureResource((dword) "Binokular2.tf");
+    if (m_texture == INVALID_TEXTURE)
+    {
+        return 0;
+    }
     return 1;
 }
 

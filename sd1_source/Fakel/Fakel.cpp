@@ -42,6 +42,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }

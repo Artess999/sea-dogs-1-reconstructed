@@ -344,3 +344,12 @@ The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #59: `ALPHABLENDER_ITEM::Remove` reallocates `m_count * sizeof(ALPHABLENDER_RECORD)` and clears the pointer when the count reaches zero; covered by `test/behavior/test_alphablender_remove.cpp`. `AlphaBlender` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #30: made EnsureItemCapacity return allocation success, guarded shrink with m_itemCapacity > 64 to avoid unsigned underflow, used temporary realloc results and failed the create/find message path when capacity is unavailable.
+- #102: restructured merge to copy remaining left/right runs before comparing keys, avoiding m_entries[m_count] read when right run is empty.
+- #103: initialized bounds fields in constructor and made ComputeBounds handle empty/missing record arrays safely.
+- #104: all realloc sites use temporary pointers and preserve old buffers/capacity on failure; message creation and record adding/rendering paths abort cleanly on allocation failure.
+- #399: Realize checks API/service and GetCamera result; AddSegment/Load check GetTrack, model geometry and geometry vtable null results.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

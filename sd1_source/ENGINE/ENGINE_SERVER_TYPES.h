@@ -939,6 +939,18 @@ struct ENGINE_TEXTURE_DATA
     int m_mipCount;
 };
 
+inline int FindFreeEngineTextureIndex(ENGINE_TEXTURE_DATA *textures, int capacity)
+{
+    for (int index = 0; index < capacity; ++index)
+    {
+        if (!textures[index].m_pixels)
+        {
+            return index;
+        }
+    }
+    return INVALID_TEXTURE;
+}
+
 struct ENGINE_TEXTURE_ENTRY
 {
     char m_name[ENGINE_TEXTURE_NAME_CAPACITY];

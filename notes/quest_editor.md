@@ -373,3 +373,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 49/49 implemented, Accuracy/Progress 99.280565% (5 pre-existing open rows unchanged; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #3: Removed the overlapping self-copy strcpy(m_name, m_name) after creating the .act/.ql file; bounded surrounding name handling remains.
+- #182: LoadRecord closes hFile on loop exhaustion when the requested record index is not found in both editors.
+- #305: BuildDialogs computes the extension length from its actual *.d filter (2) and strips only when the filename is long enough.
+- #306: FormatContent appends every formatted fragment through AppendBoundedText with the g_textBuffer capacity.
+- #307: `FormatContent` clamps `m_used` to `m_buffer`, bounds type table indices and offset/remainingSize operations; case `'s'` validates string lengths in unsigned `dword` arithmetic before updating offset/remainingSize and returns early on a missing length dword; covered by `quest_format_content_bounds_and_valid_formatting` including high-bit lengths 0xFFFFFFFF/0xFFFFFC18/0x80000000.
+- #308: LoadContent handles GetRecordName NULL and LoadRecord failure, clamps record size to m_buffer capacity and only copies available data.
+- #309: Bounded m_name, g_record.name/begin/complete copies and .ql formatting in ProcessMessage; removed the self-copy.
+- #470: IDF cleans up handles/allocations on Open/LoadIndex failure, avoids CloseHandle(-1), bounds m_filename copy, rejects negative record indices and updates m_currentRecord on cache hits.
+- #473: AppendDword/AppendBytes enforce EDITOR_FILE_BUFFER_CAPACITY; direct m_buffer[m_used] writes are guarded; BuildDialogs bounds folderName to remaining valid buffer data.

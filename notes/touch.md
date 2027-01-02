@@ -91,3 +91,7 @@ None outstanding. All 9 module functions and both vtables match raw 100.00%.
   reference. Do not define a custom `DllMain`.
 - Earlier `.rdata`/`.data`/`.reloc` and Rich-set resolution is in git history;
   the current measured acceptance numbers are the table above.
+
+## Original bug fixes (2027-01-02)
+
+- #280: `ENTITY_CREATED` handler stops appending when `m_count` reaches `TOUCH_ITEM_COUNT`, preventing overwrite of `m_count`/adjacent fields.

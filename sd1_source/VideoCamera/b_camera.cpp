@@ -20,9 +20,21 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new VideoCamera;
 }
 
+VideoCamera::VideoCamera()
+{
+    m_api = 0;
+    m_api2d = 0;
+    m_renderService = 0;
+    m_soundService = 0;
+    m_recording = 0;
+}
+
 VideoCamera::~VideoCamera()
 {
-    m_api->SetWatcher(0, m_id, 0);
+    if (m_api)
+    {
+        m_api->SetWatcher(0, m_id, 0);
+    }
 }
 
 float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float *point)
@@ -123,6 +135,10 @@ BOOL VideoCamera::Init(void *api)
         return 0;
 
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    if (!m_api2d)
+    {
+        return 0;
+    }
 
     m_cameraPos = CVECTOR(0.0f, 0.0f, 0.0f);
     m_savedCameraPos = CVECTOR(0.0f, 0.0f, 0.0f);
@@ -159,13 +175,17 @@ BOOL VideoCamera::Init(void *api)
 
     m_recording = 0;
     DDSURFACEDESC2 *mode = (DDSURFACEDESC2 *)m_renderService->GetTextureDesc(-1);
+    if (!mode)
+    {
+        return 0;
+    }
     m_pitch = mode->lPitch;
     m_screenWidth = mode->dwWidth;
     m_screenHeight = mode->dwHeight;
     switch (mode->ddpfPixelFormat.dwRGBBitCount)
     {
         case 16:
-            mode->ddpfPixelFormat.dwGBitMask = 0x7F0;
+            mode->ddpfPixelFormat.dwGBitMask = 0x07E0;
             m_bytesPerPixel = 2;
             break;
         case 24:
@@ -185,7 +205,7 @@ BOOL VideoCamera::Init(void *api)
 
 long VideoCamera::Execute(dword delta)
 {
-    if (m_recording)
+    if (m_recording && m_api2d)
     {
         unsigned int *pixels = (unsigned int *)m_api2d->LockSprite(-1);
         m_writer.Frame(pixels, (int)m_pitch, (int)m_bytesPerPixel);
@@ -576,12 +596,19 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         m_cameraDistance =
                             (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * newObj->m_radius;
                         m_renderService->UpdateEntityTransform(m_id);
-                        m_cameraPos.x = oldObj->m_matrix.m[8] * m_pos.z + oldObj->m_matrix.m[4] * m_pos.y
-                                        + oldObj->m_matrix.m[0] * m_pos.x + oldObj->m_matrix.m[12];
-                        m_cameraPos.y = oldObj->m_matrix.m[9] * m_pos.z + oldObj->m_matrix.m[5] * m_pos.y
-                                        + oldObj->m_matrix.m[1] * m_pos.x + oldObj->m_matrix.m[13];
-                        m_cameraPos.z = oldObj->m_matrix.m[10] * m_pos.z + oldObj->m_matrix.m[6] * m_pos.y
-                                        + oldObj->m_matrix.m[2] * m_pos.x + oldObj->m_matrix.m[14];
+                        if (oldObj)
+                        {
+                            m_cameraPos.x = oldObj->m_matrix.m[8] * m_pos.z + oldObj->m_matrix.m[4] * m_pos.y
+                                            + oldObj->m_matrix.m[0] * m_pos.x + oldObj->m_matrix.m[12];
+                            m_cameraPos.y = oldObj->m_matrix.m[9] * m_pos.z + oldObj->m_matrix.m[5] * m_pos.y
+                                            + oldObj->m_matrix.m[1] * m_pos.x + oldObj->m_matrix.m[13];
+                            m_cameraPos.z = oldObj->m_matrix.m[10] * m_pos.z + oldObj->m_matrix.m[6] * m_pos.y
+                                            + oldObj->m_matrix.m[2] * m_pos.x + oldObj->m_matrix.m[14];
+                        }
+                        else
+                        {
+                            m_cameraPos = m_savedCameraPos;
+                        }
                         m_pos.x = newObj->m_matrix.m[12] - m_matrix.m[8] * m_cameraDistance;
                         m_pos.y = newObj->m_matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
                         m_pos.z = newObj->m_matrix.m[14] - m_cameraDistance * m_matrix.m[10];
@@ -627,9 +654,14 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     for (;;)
                     {
                         entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
-                        PLAYER *owner = entity->m_owner;
-                        if (entity && owner && owner->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-                            break;
+                        if (entity)
+                        {
+                            PLAYER *owner = entity->m_owner;
+                            if (owner && owner->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
+                            {
+                                break;
+                            }
+                        }
                         entityId = m_api->SelectNextEntity();
                         if ((long)entityId <= 0)
                             return 0;
@@ -698,6 +730,12 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (!m_recording)
                         return 0;
                     void *systemApi = m_api->GetCoreInterface(-1);
+                    if (!systemApi)
+                    {
+                        m_writer.Close();
+                        m_recording = 0;
+                        return 0;
+                    }
                     (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, MSG_ENGINE_SET_OVERRIDE_DELTA, 2, -1,
                                                               "l", 40);
                     return 0;
@@ -708,8 +746,11 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (!m_recording)
                         return 0;
                     void *systemApi = m_api->GetCoreInterface(-1);
-                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, MSG_ENGINE_SET_OVERRIDE_DELTA, 2, -1,
-                                                              "l", -1);
+                    if (systemApi)
+                    {
+                        (VAPI_SEND_MESSAGE_OF(
+                            (VAPI *)systemApi))((VAPI *)systemApi, MSG_ENGINE_SET_OVERRIDE_DELTA, 2, -1, "l", -1);
+                    }
                     m_writer.Close();
                     m_recording = 0;
                     return 0;

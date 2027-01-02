@@ -435,3 +435,11 @@ classes; `DEMOLOGIC.cpp` maps the ship/body fields to `PLAYER` subrecords.
   - reccmp --nolib: 20/20 implemented, Accuracy/Progress 99.80% (baseline `DEMOLOGIC::Init` 96.00 residue unchanged).
   - datacmp: 2 variables, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #270: Check pData for null in ProcessMessage, clamp copied payload length to loadName capacity and force NUL termination before Load.
+- #271: Move the ship `memcpy` inside the existing `if (ship)` guard in Load's round loop.
+- #272: Validate record count/short reads, zero records before reading, force record names NUL-terminated, enforce ship/island/model capacities, and bounded-copy `record.name` into PLAYER_SHIP::m_model.
+- #273: Add constructor initializing m_api/service/counts/handles; check api and GetService in Init; guard Cleanup/destructor against null m_api; check touch entity lookups in Load and Execute.
+- #405: Check `new PLAYER` result before writing profile/ship fields and assigning owner; store null slot and continue safely on OOM.

@@ -1,9 +1,76 @@
-#include <windows.h>
+#include "ACTION_EDITOR.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ACTION_EDITOR.h"
+#include <windows.h>
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
+
+static void CopyBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t length = strlen(source);
+    if (length >= capacity)
+    {
+        length = capacity - 1;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
+static void CopyBufferText(char *destination, size_t capacity, const char *source, int available)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source || available <= 0)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t maxLength = (size_t)available;
+    if (maxLength >= capacity)
+    {
+        maxLength = capacity - 1;
+    }
+    size_t length = 0;
+    while (length < maxLength && source[length])
+    {
+        ++length;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
+static void AppendBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0 || !source)
+    {
+        return;
+    }
+    size_t used = strlen(destination);
+    if (used >= capacity - 1)
+    {
+        return;
+    }
+    size_t available = capacity - 1 - used;
+    size_t length = strlen(source);
+    if (length > available)
+    {
+        length = available;
+    }
+    memcpy(destination + used, source, length);
+    destination[used + length] = 0;
+}
 
 enum
 {
@@ -27,6 +94,7 @@ BOOL ACTION_EDITOR::Init(void *api)
 {
     long screenSize[2];
 
+    m_building = 0;
     m_api = (VAPI *)api;
     if (!api)
         return 0;
@@ -117,7 +185,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_actionList)
             {
-                strcpy(m_name, cursor.PeekText(4));
+                CopyBoundedText(m_name, sizeof(m_name), cursor.PeekText(4));
                 BuildMenu();
                 BuildActionContent(m_name);
                 return 0;
@@ -138,7 +206,10 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                         BuildObjects();
                         m_used = 0;
                         m_fieldIndex = 0;
-                        m_buffer[m_used++] = (byte)selectedIndex;
+                        if (m_used < (int)sizeof(m_buffer))
+                        {
+                            m_buffer[m_used++] = (byte)selectedIndex;
+                        }
                         BuildWizard();
                         break;
 
@@ -150,7 +221,10 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                             return 0;
                         }
                         m_selectedType = selectedIndex;
-                        m_buffer[m_used++] = (byte)selectedIndex;
+                        if (m_used < (int)sizeof(m_buffer))
+                        {
+                            m_buffer[m_used++] = (byte)selectedIndex;
+                        }
                         BuildWizard();
                         m_building = 1;
                         switch (selectedIndex)
@@ -220,8 +294,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
                     case 3:
                     {
-                        memcpy(m_buffer + m_used, &selectedIndex, sizeof(selectedIndex));
-                        m_used += sizeof(dword);
+                        AppendDword((dword)selectedIndex);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         int fieldIndex = ++m_fieldIndex;
@@ -233,10 +306,8 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                     case 2:
                     {
                         dword textLength = cursor.PeekWord();
-                        memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
-                        m_used += sizeof(dword);
-                        memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), textLength);
-                        m_used += textLength;
+                        AppendDword(textLength);
+                        AppendBytes(cursor.PeekBytes(sizeof(dword)), textLength);
                         BuildWizard();
                         char *format = g_types[m_selectedType].format;
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
@@ -274,16 +345,16 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_nameEdit)
             {
                 cursor.SkipBytes(sizeof(dword));
-                strcpy(m_name, cursor.PeekText());
-                strcat(m_name, ".act");
+                CopyBoundedText(m_name, sizeof(m_name) - strlen(".act"), cursor.PeekText());
+                AppendBoundedText(m_name, sizeof(m_name), ".act");
                 char filePath[MAX_PATH];
-                wsprintfA(filePath, "RESOURCE\\ACTIONS\\%s", m_name);
+                _snprintf(filePath, sizeof(filePath), "RESOURCE\\ACTIONS\\%s", m_name);
+                filePath[sizeof(filePath) - 1] = 0;
                 HANDLE file = CreateFileA(filePath, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                                           FILE_ATTRIBUTE_NORMAL, NULL);
                 if (file != INVALID_HANDLE_VALUE)
                 {
                     CloseHandle(file);
-                    strcpy(m_name, m_name);
                     BuildMenu();
                 }
                 BuildActionContent(m_name);
@@ -300,17 +371,14 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                 {
                     cursor.SkipBytes(sizeof(dword));
                     int numericValue = atol(cursor.PeekText());
-                    memcpy(m_buffer + m_used, &numericValue, sizeof(numericValue));
-                    m_used += sizeof(dword);
+                    AppendDword((dword)numericValue);
                     break;
                 }
                 case 6:
                 {
                     dword textLength = cursor.PeekWord();
-                    memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
-                    m_used += sizeof(dword);
-                    memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), textLength);
-                    m_used += textLength;
+                    AppendDword(textLength);
+                    AppendBytes(cursor.PeekBytes(sizeof(dword)), textLength);
                     BuildWizard();
                     int formatLength = (int)strlen(g_types[m_selectedType].format);
                     int fieldIndex = ++m_fieldIndex;
@@ -353,10 +421,8 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
         case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
-            memcpy(m_buffer + m_used, cursor.PeekBytes(), sizeof(dword));
-            m_used += sizeof(dword);
-            memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), sizeof(AREA_INFO));
-            m_used += sizeof(AREA_INFO);
+            AppendBytes(cursor.PeekBytes(), sizeof(dword));
+            AppendBytes(cursor.PeekBytes(sizeof(dword)), sizeof(AREA_INFO));
             BuildWizard();
             int formatLength = (int)strlen(g_types[m_selectedType].format);
             int fieldIndex = ++m_fieldIndex;
@@ -392,7 +458,8 @@ int ACTION_EDITOR::BuildMenu()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &menuRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
-    wsprintfA(g_fileName, " [ %s ] ", m_name);
+    _snprintf(g_fileName, sizeof(g_fileName), " [ %s ] ", m_name);
+    g_fileName[sizeof(g_fileName) - 1] = 0;
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_fileName) + 1, g_fileName);
 
     for (int menuIndex = 0; menuIndex < (int)(ACTION_EDITOR_MENU_COUNT); ++menuIndex)
@@ -418,22 +485,29 @@ long ACTION_EDITOR::BuildActionList(long oldHandle, RECT_F listRect, char *direc
 
     int extensionLength = strlen(fileFilter) - 1;
     char fileName[256];
-    wsprintfA(fileName, "%s\\%s", directory, fileFilter);
+    _snprintf(fileName, sizeof(fileName), "%s\\%s", directory, fileFilter);
+    fileName[sizeof(fileName) - 1] = 0;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA(fileName, &findData);
     if (hFind == INVALID_HANDLE_VALUE)
         return (long)hFind;
 
-    strcpy(fileName, findData.cFileName);
-    fileName[strlen(fileName) - extensionLength] = 0;
+    CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+    if ((int)strlen(fileName) >= extensionLength)
+    {
+        fileName[strlen(fileName) - extensionLength] = 0;
+    }
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
                                   fileName);
 
     while (FindNextFileA(hFind, &findData))
     {
-        strcpy(fileName, findData.cFileName);
-        fileName[strlen(fileName) - extensionLength] = 0;
+        CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+        if ((int)strlen(fileName) >= extensionLength)
+        {
+            fileName[strlen(fileName) - extensionLength] = 0;
+        }
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
                                       fileName);
     }
@@ -474,8 +548,8 @@ long ACTION_EDITOR::BuildActionContent(char *name)
 
     if (name)
     {
-        wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", name);
-        strcat(fileName, ".act");
+        _snprintf(fileName, sizeof(fileName), "RESOURCE\\ACTIONS\\%s.act", name);
+        fileName[sizeof(fileName) - 1] = 0;
         hFile = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile == INVALID_HANDLE_VALUE)
             return m_contentList;
@@ -485,17 +559,35 @@ long ACTION_EDITOR::BuildActionContent(char *name)
             CloseHandle(hFile);
             return m_contentList;
         }
-        if (fileSize > 0)
+        int remainingSize = fileSize;
+        while (remainingSize > 0)
         {
-            do
+            if (remainingSize < (int)sizeof(m_used))
             {
-                ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL);
-                ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
-                fileSize += -4 - m_used;
-                char *formattedText = FormatAction();
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_contentList, m_id, "s",
-                                              strlen(formattedText) + 1, formattedText);
-            } while (fileSize > 0);
+                break;
+            }
+            if (!ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL) || bytesRead != sizeof(m_used))
+            {
+                break;
+            }
+            if (m_used < 0 || m_used > (int)sizeof(m_buffer) || m_used > remainingSize - (int)sizeof(m_used))
+            {
+                break;
+            }
+            if (!ReadFile(hFile, m_buffer, (DWORD)m_used, &bytesRead, NULL) || bytesRead != (DWORD)m_used)
+            {
+                break;
+            }
+            remainingSize += -(int)sizeof(m_used) - m_used;
+            char *formattedText = FormatAction();
+            (VAPI_SEND_MESSAGE_OF(m_api))(
+                m_api,
+                MSG_XWINDOWS_SET_STRING,
+                m_contentList,
+                m_id,
+                "s",
+                strlen(formattedText) + 1,
+                formattedText);
         }
         m_used = 0;
         CloseHandle(hFile);
@@ -512,8 +604,8 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
 
     if (name)
     {
-        wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", name);
-        strcat(fileName, ".act");
+        _snprintf(fileName, sizeof(fileName), "RESOURCE\\ACTIONS\\%s.act", name);
+        fileName[sizeof(fileName) - 1] = 0;
         hFile = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile != INVALID_HANDLE_VALUE)
         {
@@ -523,9 +615,23 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
                 int currentIndex = 0;
                 while (remainingSize > 0)
                 {
-                    ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL);
-                    ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
-                    remainingSize += -4 - m_used;
+                    if (remainingSize < (int)sizeof(m_used))
+                    {
+                        break;
+                    }
+                    if (!ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL) || bytesRead != sizeof(m_used))
+                    {
+                        break;
+                    }
+                    if (m_used < 0 || m_used > (int)sizeof(m_buffer) || m_used > remainingSize - (int)sizeof(m_used))
+                    {
+                        break;
+                    }
+                    if (!ReadFile(hFile, m_buffer, (DWORD)m_used, &bytesRead, NULL) || bytesRead != (DWORD)m_used)
+                    {
+                        break;
+                    }
+                    remainingSize += -(int)sizeof(m_used) - m_used;
                     if (currentIndex == recordIndex)
                     {
                         CloseHandle(hFile);
@@ -669,22 +775,35 @@ void ACTION_EDITOR::BuildDialogs()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
+        int textOffset = folderOffset + ACTION_FIELD_TEXT_OFFSET;
+        int available = m_used - textOffset;
+        if (available > (int)sizeof(m_buffer) - textOffset)
+        {
+            available = (int)sizeof(m_buffer) - textOffset;
+        }
+        CopyBufferText(folderName, sizeof(folderName), &m_buffer[textOffset], available);
         int extensionLength = strlen("*.dlg") - 1;
         char fileName[256];
-        wsprintfA(fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, "*.dlg");
+        _snprintf(fileName, sizeof(fileName), "RESOURCE\\DIALOGS\\%s\\%s", folderName, "*.dlg");
+        fileName[sizeof(fileName) - 1] = 0;
         WIN32_FIND_DATAA findData;
         HANDLE hFind = FindFirstFileA(fileName, &findData);
         if (hFind != INVALID_HANDLE_VALUE)
         {
-            strcpy(fileName, findData.cFileName);
-            fileName[strlen(fileName) - extensionLength] = 0;
+            CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+            if ((int)strlen(fileName) >= extensionLength)
+            {
+                fileName[strlen(fileName) - extensionLength] = 0;
+            }
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(fileName) + 1,
                                           fileName);
             while (FindNextFileA(hFind, &findData))
             {
-                strcpy(fileName, findData.cFileName);
-                fileName[strlen(fileName) - extensionLength] = 0;
+                CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+                if ((int)strlen(fileName) >= extensionLength)
+                {
+                    fileName[strlen(fileName) - extensionLength] = 0;
+                }
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                               strlen(fileName) + 1, fileName);
             }
@@ -710,8 +829,14 @@ void ACTION_EDITOR::BuildQuests()
     {
         int recordIndex;
         char questFileName[256];
-        strcpy(questFileName, &m_buffer[ACTION_RECORD_TYPE_OFFSET + ACTION_FIELD_TEXT_OFFSET]);
-        strcat(questFileName, ".ql");
+        int textOffset = ACTION_RECORD_TYPE_OFFSET + ACTION_FIELD_TEXT_OFFSET;
+        int available = m_used - textOffset;
+        if (available > (int)sizeof(m_buffer) - textOffset)
+        {
+            available = (int)sizeof(m_buffer) - textOffset;
+        }
+        CopyBufferText(questFileName, sizeof(questFileName) - strlen(".ql"), &m_buffer[textOffset], available);
+        AppendBoundedText(questFileName, sizeof(questFileName), ".ql");
         m_quest.SetDirectory("resource\\quests");
         m_quest.Open(questFileName);
         int recordCount = m_quest.ReadHeader();
@@ -743,28 +868,58 @@ void ACTION_EDITOR::BuildDialogNodes()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
+        int folderTextOffset = folderOffset + ACTION_FIELD_TEXT_OFFSET;
+        int folderAvailable = m_used - folderTextOffset;
+        if (folderAvailable > (int)sizeof(m_buffer) - folderTextOffset)
+        {
+            folderAvailable = (int)sizeof(m_buffer) - folderTextOffset;
+        }
+        CopyBufferText(folderName, sizeof(folderName), &m_buffer[folderTextOffset], folderAvailable);
         int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
-            strcpy(dialogFile, &m_buffer[dialogFileOffset + ACTION_FIELD_TEXT_OFFSET]);
-            strcat(dialogFile, ".dlg");
-            wsprintfA(g_fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
+            int dialogTextOffset = dialogFileOffset + ACTION_FIELD_TEXT_OFFSET;
+            int dialogAvailable = m_used - dialogTextOffset;
+            if (dialogAvailable > (int)sizeof(m_buffer) - dialogTextOffset)
+            {
+                dialogAvailable = (int)sizeof(m_buffer) - dialogTextOffset;
+            }
+            CopyBufferText(
+                dialogFile,
+                sizeof(dialogFile) - strlen(".dlg"),
+                &m_buffer[dialogTextOffset],
+                dialogAvailable);
+            AppendBoundedText(dialogFile, sizeof(dialogFile), ".dlg");
+            _snprintf(g_fileName, sizeof(g_fileName), "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
+            g_fileName[sizeof(g_fileName) - 1] = 0;
             HANDLE file = CreateFileA(g_fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                       FILE_ATTRIBUTE_NORMAL, NULL);
             if (file != INVALID_HANDLE_VALUE)
             {
                 int headerData[66];
                 DWORD bytesRead;
-                ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL);
-                for (int nodeIndex = 0; nodeIndex < headerData[0]; ++nodeIndex)
+                if (ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL) && bytesRead == sizeof(headerData))
                 {
-                    char recordData[DIALOG_RECORD_BYTES];
-                    ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL);
-                    char *nodeName = recordData + DIALOG_NODE_NAME_OFFSET;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
-                                                  strlen(nodeName) + 1, nodeName);
+                    for (int nodeIndex = 0; nodeIndex < headerData[0]; ++nodeIndex)
+                    {
+                        char recordData[DIALOG_RECORD_BYTES];
+                        if (!ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL)
+                            || bytesRead != sizeof(recordData))
+                        {
+                            break;
+                        }
+                        recordData[sizeof(recordData) - 1] = 0;
+                        char *nodeName = recordData + DIALOG_NODE_NAME_OFFSET;
+                        (VAPI_SEND_MESSAGE_OF(m_api))(
+                            m_api,
+                            MSG_XWINDOWS_SET_STRING,
+                            m_rightList,
+                            m_id,
+                            "s",
+                            strlen(nodeName) + 1,
+                            nodeName);
+                    }
                 }
                 CloseHandle(file);
             }
@@ -790,38 +945,85 @@ void ACTION_EDITOR::BuildDialogLinks()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
+        int folderTextOffset = folderOffset + ACTION_FIELD_TEXT_OFFSET;
+        int folderAvailable = m_used - folderTextOffset;
+        if (folderAvailable > (int)sizeof(m_buffer) - folderTextOffset)
+        {
+            folderAvailable = (int)sizeof(m_buffer) - folderTextOffset;
+        }
+        CopyBufferText(folderName, sizeof(folderName), &m_buffer[folderTextOffset], folderAvailable);
         int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
-            strcpy(dialogFile, &m_buffer[dialogFileOffset + ACTION_FIELD_TEXT_OFFSET]);
-            strcat(dialogFile, ".dlg");
+            int dialogTextOffset = dialogFileOffset + ACTION_FIELD_TEXT_OFFSET;
+            int dialogAvailable = m_used - dialogTextOffset;
+            if (dialogAvailable > (int)sizeof(m_buffer) - dialogTextOffset)
+            {
+                dialogAvailable = (int)sizeof(m_buffer) - dialogTextOffset;
+            }
+            CopyBufferText(
+                dialogFile,
+                sizeof(dialogFile) - strlen(".dlg"),
+                &m_buffer[dialogTextOffset],
+                dialogAvailable);
+            AppendBoundedText(dialogFile, sizeof(dialogFile), ".dlg");
             int linkNameOffset = FindFieldOffset(m_buffer, m_used, 21);
             if (linkNameOffset >= 0)
             {
                 char linkName[256];
-                strcpy(linkName, &m_buffer[linkNameOffset + ACTION_FIELD_TEXT_OFFSET]);
-                wsprintfA(g_fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
+                int linkTextOffset = linkNameOffset + ACTION_FIELD_TEXT_OFFSET;
+                int linkAvailable = m_used - linkTextOffset;
+                if (linkAvailable > (int)sizeof(m_buffer) - linkTextOffset)
+                {
+                    linkAvailable = (int)sizeof(m_buffer) - linkTextOffset;
+                }
+                CopyBufferText(linkName, sizeof(linkName), &m_buffer[linkTextOffset], linkAvailable);
+                _snprintf(g_fileName, sizeof(g_fileName), "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
+                g_fileName[sizeof(g_fileName) - 1] = 0;
                 HANDLE file = CreateFileA(g_fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                           FILE_ATTRIBUTE_NORMAL, NULL);
                 if (file != INVALID_HANDLE_VALUE)
                 {
                     int headerData[66];
                     DWORD bytesRead;
-                    ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL);
-                    for (int recordIndex = 0; recordIndex < headerData[0]; ++recordIndex)
+                    if (ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL)
+                        && bytesRead == sizeof(headerData))
                     {
-                        char recordData[DIALOG_RECORD_BYTES];
-                        ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL);
-                        if (strcmp(recordData + DIALOG_NODE_NAME_OFFSET, linkName) == 0)
+                        for (int recordIndex = 0; recordIndex < headerData[0]; ++recordIndex)
                         {
-                            for (int entryIndex = 0; entryIndex < (int)*(dword *)recordData; ++entryIndex)
+                            char recordData[DIALOG_RECORD_BYTES];
+                            if (!ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL)
+                                || bytesRead != sizeof(recordData))
                             {
-                                char *entry =
-                                    recordData + DIALOG_LINK_ENTRY_OFFSET + entryIndex * DIALOG_LINK_ENTRY_BYTES;
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
-                                                              strlen(entry) + 1, entry);
+                                break;
+                            }
+                            recordData[sizeof(recordData) - 1] = 0;
+                            if (strcmp(recordData + DIALOG_NODE_NAME_OFFSET, linkName) == 0)
+                            {
+                                int entryCount = (int)*(dword *)recordData;
+                                for (int entryIndex = 0; entryIndex < entryCount; ++entryIndex)
+                                {
+                                    int entryOffset = DIALOG_LINK_ENTRY_OFFSET + entryIndex * DIALOG_LINK_ENTRY_BYTES;
+                                    if (entryOffset < 0 || entryOffset >= (int)sizeof(recordData))
+                                    {
+                                        break;
+                                    }
+                                    char entryText[256];
+                                    CopyBufferText(
+                                        entryText,
+                                        sizeof(entryText),
+                                        recordData + entryOffset,
+                                        (int)sizeof(recordData) - entryOffset);
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(
+                                        m_api,
+                                        MSG_XWINDOWS_SET_STRING,
+                                        m_rightList,
+                                        m_id,
+                                        "s",
+                                        strlen(entryText) + 1,
+                                        entryText);
+                                }
                             }
                         }
                     }
@@ -870,26 +1072,55 @@ char *ACTION_EDITOR::FormatAction()
     dword textLength;
     AREA_INFO areaInfo;
     char formatBuffer[256];
+    char fieldText[256];
+    char areaName[AREA_INFO_NAME_CAPACITY + 1];
 
     wsprintfA(g_fileName, "No commands");
-    remainingSize = m_used;
+    int bufferSize = m_used;
+    if (bufferSize < 0)
+    {
+        bufferSize = 0;
+    }
+    if (bufferSize > (int)sizeof(m_buffer))
+    {
+        bufferSize = (int)sizeof(m_buffer);
+    }
+    remainingSize = bufferSize;
     offset = 0;
 
     if (remainingSize > 0)
     {
-        wsprintfA(g_fileName, "%s ", g_commands[(byte)m_buffer[0]]);
+        int commandIndex = (byte)m_buffer[0];
+        if (commandIndex >= ACTION_EDITOR_COMMAND_COUNT)
+        {
+            return g_fileName;
+        }
+        wsprintfA(g_fileName, "%s ", g_commands[commandIndex]);
         --remainingSize;
         offset = 1;
         if (remainingSize > 0)
         {
-            wsprintfA(formatBuffer, "%s ", g_types[(byte)m_buffer[1]].name);
+            int typeTableIndex = (byte)m_buffer[1];
+            if (typeTableIndex >= ACTION_EDITOR_QUEST_TYPE_COUNT)
+            {
+                return g_fileName;
+            }
+            wsprintfA(formatBuffer, "%s ", g_types[typeTableIndex].name);
             offset = 2;
-            strcat(g_fileName, formatBuffer);
+            AppendBoundedText(g_fileName, sizeof(g_fileName), formatBuffer);
             --remainingSize;
         }
     }
 
+    if (remainingSize <= 0 || offset > bufferSize)
+    {
+        return g_fileName;
+    }
     typeIndex = (byte)m_buffer[1];
+    if (typeIndex >= ACTION_EDITOR_QUEST_TYPE_COUNT)
+    {
+        return g_fileName;
+    }
     if (remainingSize > 0)
     {
         do
@@ -900,42 +1131,65 @@ char *ACTION_EDITOR::FormatAction()
                 switch (g_types[typeIndex].format[formatIndex])
                 {
                     case 'a':
+                        if (remainingSize < ACTION_AREA_FIELD_BYTES || offset + ACTION_AREA_FIELD_BYTES > bufferSize)
+                        {
+                            return g_fileName;
+                        }
                         offset += sizeof(dword);
                         memcpy(&areaInfo, m_buffer + offset, sizeof(areaInfo));
                         remainingSize -= ACTION_AREA_FIELD_BYTES;
                         offset += sizeof(areaInfo);
-                        wsprintfA(formatBuffer, "A%d on %s", areaInfo.value, areaInfo.name);
-                        strcat(g_fileName, formatBuffer);
+                        CopyBufferText(areaName, sizeof(areaName), areaInfo.name, (int)sizeof(areaInfo.name));
+                        wsprintfA(formatBuffer, "A%d on %s", areaInfo.value, areaName);
+                        AppendBoundedText(g_fileName, sizeof(g_fileName), formatBuffer);
                         break;
                     case 'l':
                     {
+                        if (remainingSize < (int)sizeof(dword) || offset + (int)sizeof(dword) > bufferSize)
+                        {
+                            return g_fileName;
+                        }
                         dword integerValue;
                         memcpy(&integerValue, m_buffer + offset, sizeof(integerValue));
                         wsprintfA(formatBuffer, "%d ", integerValue);
-                        strcat(g_fileName, formatBuffer);
+                        AppendBoundedText(g_fileName, sizeof(g_fileName), formatBuffer);
                         remainingSize -= sizeof(dword);
                         offset += sizeof(dword);
                         break;
                     }
                     case 's':
-                        if (m_used > 7)
+                        if (remainingSize < (int)sizeof(dword) || offset + (int)sizeof(dword) > bufferSize)
                         {
-                            memcpy(&textLength, m_buffer + offset, sizeof(textLength));
-                            offset += sizeof(dword);
-                            wsprintfA(formatBuffer, "'%s' ", m_buffer + offset);
-                            strcat(g_fileName, formatBuffer);
-                            remainingSize += -(int)sizeof(dword) - (int)textLength;
-                            offset += textLength;
+                            return g_fileName;
                         }
+                        memcpy(&textLength, m_buffer + offset, sizeof(textLength));
+                        offset += sizeof(dword);
+                        if (textLength > (dword)(remainingSize - (int)sizeof(dword))
+                            || textLength > (dword)(bufferSize - offset))
+                        {
+                            return g_fileName;
+                        }
+                        CopyBufferText(fieldText, sizeof(fieldText), m_buffer + offset, (int)textLength);
+                        _snprintf(formatBuffer, sizeof(formatBuffer), "'%s' ", fieldText);
+                        formatBuffer[sizeof(formatBuffer) - 1] = 0;
+                        AppendBoundedText(g_fileName, sizeof(g_fileName), formatBuffer);
+                        remainingSize -= (int)sizeof(dword) + (int)textLength;
+                        offset += (int)textLength;
                         break;
                 }
                 ++formatIndex;
             }
-            if (remainingSize <= 0)
+            if (remainingSize <= 0 || offset >= bufferSize)
+            {
                 break;
+            }
             typeIndex = (byte)m_buffer[offset];
+            if (typeIndex >= ACTION_EDITOR_QUEST_TYPE_COUNT)
+            {
+                break;
+            }
             wsprintfA(formatBuffer, "%s ", g_types[typeIndex].name);
-            strcat(g_fileName, formatBuffer);
+            AppendBoundedText(g_fileName, sizeof(g_fileName), formatBuffer);
             --remainingSize;
             ++offset;
         } while (remainingSize > 0);
@@ -953,8 +1207,8 @@ int ACTION_EDITOR::SaveAction()
     m_wizardEdit = -1;
 
     char fileName[MAX_PATH];
-    wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", m_name);
-    strcat(fileName, ".act");
+    _snprintf(fileName, sizeof(fileName), "RESOURCE\\ACTIONS\\%s.act", m_name);
+    fileName[sizeof(fileName) - 1] = 0;
     HANDLE file =
         CreateFileA(fileName, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE)
@@ -975,8 +1229,8 @@ int ACTION_EDITOR::SaveAction()
 int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
 {
     char fileName[MAX_PATH];
-    wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", m_name);
-    strcat(fileName, ".act");
+    _snprintf(fileName, sizeof(fileName), "RESOURCE\\ACTIONS\\%s.act", m_name);
+    fileName[sizeof(fileName) - 1] = 0;
     HANDLE file =
         CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE)
@@ -995,7 +1249,12 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
         return 0;
     }
     DWORD bytesRead;
-    ReadFile(file, dataBuffer, fileSize, &bytesRead, NULL);
+    if (!ReadFile(file, dataBuffer, (DWORD)fileSize, &bytesRead, NULL) || bytesRead != (DWORD)fileSize)
+    {
+        free(dataBuffer);
+        CloseHandle(file);
+        return 0;
+    }
     CloseHandle(file);
     DeleteFileA(fileName);
 
@@ -1008,19 +1267,30 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
     }
 
     int currentIndex = 0;
-    while (fileSize > 0)
+    char *scanBuffer = dataBuffer;
+    int remainingSize = fileSize;
+    while (remainingSize > 0)
     {
+        if (remainingSize < (int)sizeof(dword))
+        {
+            break;
+        }
         dword recordLength;
-        memcpy(&recordLength, dataBuffer, sizeof(recordLength));
+        memcpy(&recordLength, scanBuffer, sizeof(recordLength));
+        if (recordLength > (dword)(remainingSize - (int)sizeof(recordLength)))
+        {
+            break;
+        }
         if (currentIndex != recordIndex)
-            WriteFile(outFile, dataBuffer, sizeof(recordLength), &bytesRead, NULL);
-        char *recordBody = dataBuffer + 4;
+            WriteFile(outFile, scanBuffer, sizeof(recordLength), &bytesRead, NULL);
+        char *recordBody = scanBuffer + sizeof(recordLength);
         if (currentIndex != recordIndex)
             WriteFile(outFile, recordBody, recordLength, &bytesRead, NULL);
-        dataBuffer = recordBody + recordLength;
-        fileSize += -4 - (int)recordLength;
+        scanBuffer = recordBody + recordLength;
+        remainingSize += -(int)sizeof(recordLength) - (int)recordLength;
         ++currentIndex;
     }
+    free(dataBuffer);
     CloseHandle(outFile);
 
     if (m_contentList > 0)

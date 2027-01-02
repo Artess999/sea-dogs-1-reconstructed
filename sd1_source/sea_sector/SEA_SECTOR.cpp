@@ -11,8 +11,32 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SEA_SECTOR;
 }
 
+SEA_SECTOR::SEA_SECTOR()
+{
+    m_id = 0;
+    m_serviceId = 0;
+    m_flags = 0;
+    m_shipData = 0;
+    m_api = 0;
+    m_event = 0;
+    m_renderService = 0;
+    m_secondaryService = 0;
+    m_seaReleasePending = 0;
+    m_timerActive = 0;
+    m_timerElapsed = 0;
+    m_shelfHandle = 0;
+    m_viewHandle = 0;
+    m_navigatorHandle = 0;
+    m_cameraHandle = 0;
+    m_planeHandle = 0;
+}
+
 SEA_SECTOR::~SEA_SECTOR()
 {
+    if (!m_api)
+    {
+        return;
+    }
     m_api->DeleteEntity(m_api->FindEntityByName("alphablender", 0));
     m_api->DeleteEntity(m_api->FindEntityByName("explosion_x", 0));
     m_api->DeleteEntity(m_api->FindEntityByName("fountain", 0));

@@ -12,6 +12,7 @@
 class SEA_SECTOR : public Entity
 {
 public:
+    SEA_SECTOR();
     virtual ~SEA_SECTOR();
 
     virtual BOOL Init(void *api);

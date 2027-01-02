@@ -178,7 +178,6 @@ absent from ours; imports are unchanged.
 - Changed source files: `b_data_early.cpp`, `c_plane.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `c_plane.cpp`.
@@ -203,3 +202,13 @@ absent from ours; imports are unchanged.
   - reccmp --nolib: 43/43 implemented, Accuracy/Progress 100.00% (effective 100.00%; pre-existing `PLANE::HandleCommand2000` raw 96.08% unchanged); canonical JSON matches baseline semantically.
   - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing HandleCommand2000 raw tie-break unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #63: Changed the cannon IDF lookup from reload_time to the actual reloadtime column, initializing reloadTime from IDF data.
+- #132: Zero-initialized and named all m_cannons/m_ammo entries before opening Cannons.idf/goods.idf so missing files or records leave deterministic defaults.
+- #133: ChooseShipOrder now rejects index >= m_count instead of allowing index == m_count.
+- #134: UpdateShipEffects passes the current ship id pointer (&m_currentId) for SHIP_ORDER_REGROUP instead of the float navTarget.x bit pattern.
+- #135: IsHostile checks m_currentShip before reading m_currentShip->m_profile.m_nation and preserves null-current-ship hostility behavior.
+- #433: Init zeroes m_command and sets m_state = PLANE_COMMAND_STATE_NONE.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

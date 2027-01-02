@@ -68,6 +68,10 @@ long TOUCH::ProcessMessage(LPBYTE pData)
         {
             case ENGINE_EVENT_ENTITY_CREATED:
             {
+                if (m_count >= TOUCH_ITEM_COUNT)
+                {
+                    break;
+                }
                 dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
                 m_items[m_count] = scene_id;
                 ++m_count;

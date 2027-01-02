@@ -47,6 +47,11 @@ BOOL FOUNTAIN::Init(void *api)
 
 long FOUNTAIN::ProcessMessage(LPBYTE pData)
 {
+    if (!pData || !m_soundService)
+    {
+        return 0;
+    }
+
     MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
     pData = (LPBYTE)&message->payload;
 
@@ -76,8 +81,15 @@ void FOUNTAIN::Spawn(float x, float z)
         }
     }
 
-    m_count += FOUNTAIN_SPAWN_CHUNK;
-    m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
+    int newCount = m_count + FOUNTAIN_SPAWN_CHUNK;
+    FOUNTAIN_PARTICLE *grownParticles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * newCount);
+    if (!grownParticles)
+    {
+        return;
+    }
+
+    m_particles = grownParticles;
+    m_count = newCount;
     memset(&m_particles[particleIndex], 0, sizeof(m_particles[0]) * FOUNTAIN_SPAWN_CHUNK);
     m_particles[particleIndex].Setup(x, z, g_mesh.RandType(), m_coordinator);
 }
@@ -89,6 +101,17 @@ long FOUNTAIN::Execute(dword delta)
 
 long FOUNTAIN::Realize(dword delta, long viewIndex)
 {
+    if (!m_api || !m_renderer)
+    {
+        return 0;
+    }
+
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
+    if (!view)
+    {
+        return 0;
+    }
+
     m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, RENDER_TADDRESS_BORDER);
     m_renderer->SetRenderState(RENDER_STATE_ZENABLE, 1);
@@ -99,7 +122,6 @@ long FOUNTAIN::Realize(dword delta, long viewIndex)
     m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->ApplyTransform((dword)m_matrix);
 
-    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     float deltaSeconds = (float)delta * 0.001f;
 
     for (int particleIndex = 0; particleIndex < m_count; particleIndex++)
@@ -116,5 +138,6 @@ long FOUNTAIN::Realize(dword delta, long viewIndex)
     m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, RENDER_TADDRESS_WRAP);
     m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
+    m_renderer->SetTextureStageState(0, TEXTURE_STAGE_ALPHAARG1, RENDER_TA_TEXTURE);
     return 0;
 }

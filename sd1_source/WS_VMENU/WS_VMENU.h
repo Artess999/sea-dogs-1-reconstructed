@@ -15,6 +15,15 @@
 class WS_VMENU : public Entity
 {
 public:
+    WS_VMENU();
+
+    virtual ~WS_VMENU()
+    {
+        if ((long)m_bg > 0 && m_api)
+        {
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (dword)m_bg, 0);
+        }
+    }
     virtual BOOL Init(void *api);
     virtual long Realize(dword deltaTime, long viewportCode);
     virtual long ProcessMessage(dword msg, dword wparam, dword lparam);

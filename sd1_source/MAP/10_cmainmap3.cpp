@@ -72,9 +72,9 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
             MessageBoxA(0, "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
-        for (scanLine = 0; scanLine < rect.right; ++scanLine)
+        for (scanLine = 0; scanLine < rect.bottom; ++scanLine)
         {
-            for (srcColumn = 0; srcColumn < rect.bottom; ++srcColumn)
+            for (srcColumn = 0; srcColumn < rect.right; ++srcColumn)
             {
                 destXPos = srcColumn + mapX;
                 dy = scanLine + topY;
@@ -139,9 +139,9 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
             MessageBoxA(0, "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
-        for (scanLine = 0; scanLine < rect.right; ++scanLine)
+        for (scanLine = 0; scanLine < rect.bottom; ++scanLine)
         {
-            for (srcColumn = 0; srcColumn < rect.bottom; ++srcColumn)
+            for (srcColumn = 0; srcColumn < rect.right; ++srcColumn)
             {
                 destXPos = srcColumn + mapX;
                 dy = scanLine + topY;

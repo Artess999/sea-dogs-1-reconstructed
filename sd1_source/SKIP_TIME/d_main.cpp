@@ -53,6 +53,22 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SKIP_TIME;
 }
 
+SKIP_TIME::SKIP_TIME()
+{
+    m_spriteHandle = -1;
+    m_api = 0;
+    m_service = 0;
+    m_gameInfo = 0;
+    m_world.api = 0;
+    m_world.nodeApi = 0;
+    m_world.m_renderService = 0;
+    m_world.m_soundService = 0;
+    m_world.primaryShip = 0;
+    m_world.shipLinkCount = 0;
+    m_world.scaleX = 0.0f;
+    m_world.scaleY = 0.0f;
+}
+
 BOOL SKIP_TIME::Init(void *api)
 {
     m_world.api = (VAPI *)api;
@@ -64,17 +80,21 @@ BOOL SKIP_TIME::Init(void *api)
         return 0;
 
     m_world.m_renderService = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
+    if (!m_world.m_renderService)
+    {
+        return 0;
+    }
     m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
     if (!m_world.m_soundService)
         return 0;
 
     m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
+    if (!m_world.nodeApi)
+    {
+        return 0;
+    }
 
     m_world.api->SetWatcher(1, m_id, 0);
-
-    m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
-    if (!m_world.m_soundService)
-        return 0;
 
     m_flags = 1;
     m_world.unk_3433C = 0;
@@ -97,6 +117,8 @@ BOOL SKIP_TIME::Init(void *api)
     m_world.spriteRect.right = nodeSize[0];
     m_world.spriteRect.bottom = nodeSize[1];
 
+    m_world.scaleX = 0.0f;
+    m_world.scaleY = 0.0f;
     m_world.width3 = (int)(m_world.scaleX * 3.0f);
     m_world.height3 = (int)(m_world.scaleY * 3.0f);
 
@@ -228,9 +250,13 @@ void SKIP_TIME::SelectBehavior8()
         return;
 
     int primaryShipIndex = m_world.FindShipIndex(m_world.primaryShip->m_ship.m_model);
-    float primarySpeed = m_world.m_ships[primaryShipIndex].m_speedrate;
+    float primarySpeed = (primaryShipIndex >= 0 && primaryShipIndex < m_world.m_shipCount)
+                             ? m_world.m_ships[primaryShipIndex].m_speedrate
+                             : 0.0f;
     int selectedShipIndex = m_world.FindShipIndex(selectedShipData->m_ship.m_model);
-    float selectedSpeed = m_world.m_ships[selectedShipIndex].m_speedrate;
+    float selectedSpeed = (selectedShipIndex >= 0 && selectedShipIndex < m_world.m_shipCount)
+                              ? m_world.m_ships[selectedShipIndex].m_speedrate
+                              : 0.0f;
     if (primarySpeed + primarySpeed >= selectedSpeed)
     {
         for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
@@ -433,14 +459,17 @@ long SKIP_TIME::Execute(dword)
         m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
         m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
 
-        node->m_rect.top = (int)m_world.viewportTop;
-        node->m_rect.bottom = (int)m_world.viewportBottom;
-        node->m_flags = 1;
+        if (node)
+        {
+            node->m_rect.top = (int)m_world.viewportTop;
+            node->m_rect.bottom = (int)m_world.viewportBottom;
+            node->m_flags = 1;
 
-        m_world.fov = (fadeProgress * 0.2f) * m_world.fadeState + m_world.baseFov;
-        node->m_fov = m_world.fov;
+            m_world.fov = (fadeProgress * 0.2f) * m_world.fadeState + m_world.baseFov;
+            node->m_fov = m_world.fov;
 
-        m_world.api->UpdateCamera(0, node);
+            m_world.api->UpdateCamera(0, node);
+        }
 
         if (m_world.fadeTimer < 1500.0f)
             return 1;
@@ -454,8 +483,10 @@ long SKIP_TIME::Execute(dword)
             m_world.api->SetupCursor(2, 0);
 
             ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
-            if ((gameInfo->antialiasMode & 1) != 0)
+            if (gameInfo && (gameInfo->antialiasMode & 1) != 0)
+            {
                 m_world.m_renderService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
+            }
 
             m_world.api->Send_Message(MSG_NAVIGATOR_SET_SURFACE, m_world.navigatorId, 0, "ll",
                                       m_world.navigatorEvent == 0, 900);

@@ -8,6 +8,23 @@
 #include "LAND_SECTOR.h"
 #include "alphablender_item.h"
 
+static int ReadBoundedToken(FILE *file, char *destination, int capacity)
+{
+    if (!file || !destination || capacity <= 1)
+    {
+        return 0;
+    }
+    char tokenFormat[16];
+    _snprintf(tokenFormat, sizeof(tokenFormat), "%%%ds", capacity - 1);
+    tokenFormat[sizeof(tokenFormat) - 1] = 0;
+    if (fscanf(file, tokenFormat, destination) != 1)
+    {
+        destination[0] = 0;
+        return 0;
+    }
+    return 1;
+}
+
 int LAND_SECTOR::Check_dlg(float x, float z, float ay)
 {
     try
@@ -305,9 +322,14 @@ int LAND_SECTOR::LoadLocation()
             {
                 ALPHABLENDER_ITEM *alphaBlender =
                     (ALPHABLENDER_ITEM *)m_api->Send_Message(MSG_ALPHABLENDER_CREATE_ITEM, m_alphaBlenderId, 0, "l", 0);
-                alphaBlender->Load((dword)locationModel->m_handle);
-                if (alphaBlender->GetCount())
-                    alphaBlender->SetMatrix(&locationModel->m_matrix);
+                if (alphaBlender)
+                {
+                    alphaBlender->Load((dword)locationModel->m_handle);
+                    if (alphaBlender->GetCount())
+                    {
+                        alphaBlender->SetMatrix(&locationModel->m_matrix);
+                    }
+                }
             }
             locationModel->m_flags |= 0x40A;
             locationModel->m_radius = renderService->GetBounds(
@@ -320,7 +342,7 @@ int LAND_SECTOR::LoadLocation()
 
             m_makeLightActive = 0;
             GAME_ENTITY *coordinatorModel = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
-            if (coordinatorModel)
+            if (coordinatorModel && m_owner)
             {
                 int playerHour = m_owner->m_date.m_time.m_hour;
                 if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET && (playerHour > 20 || playerHour < 5))
@@ -400,7 +422,10 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
     try
     {
         char token[72];
-        fscanf(f_id, "%s", token);
+        if (!ReadBoundedToken(f_id, token, sizeof(token)))
+        {
+            return;
+        }
         m_locations[i].type = atoi(token);
         switch (m_locations[i].type)
         {
@@ -423,27 +448,27 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
         }
         m_locations[i].entityId = 0;
         m_locations[i].player = 0;
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].x = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].y = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].z = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].angle = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].minX = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].minY = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].minZ = (float)atof(token);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].sizeX = (float)(atof(token) + 0.07f);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].sizeY = (float)(atof(token) + 0.07f);
-        fscanf(f_id, "%s", token);
+        ReadBoundedToken(f_id, token, sizeof(token));
         m_locations[i].sizeZ = (float)(atof(token) + 0.07f);
-        fscanf(f_id, "%s", m_locations[i].name);
+        ReadBoundedToken(f_id, m_locations[i].name, sizeof(m_locations[i].name));
     }
     catch (int errorValue)
     {
@@ -471,37 +496,56 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
             return 1;
 
         int lookupRow = 0;
-        while (strcmp(m_msgB.name, idfInfo.FindField(lookupRow, "name")) != 0)
+        while (1)
         {
+            const char *nameField = idfInfo.FindField(lookupRow, "name");
+            if (nameField && strcmp(m_msgB.name, nameField) == 0)
+            {
+                break;
+            }
             if (++lookupRow >= idfInfo.m_recordCount)
                 return 1;
         }
-        if (strlen(idfInfo.FindField(lookupRow, "town")) <= 1)
+        const char *townField = idfInfo.FindField(lookupRow, "town");
+        if (!townField || strlen(townField) <= 1)
+        {
             return 1;
+        }
 
         char templateBuf[256];
         char nation[368];
         char fileNameBuf[336];
         float playerEra;
-        sscanf(idfInfo.FindField(lookupRow, "town"), "%s", templateBuf);
-        strcpy(nation, idfInfo.FindField(lookupRow, "nation"));
+        sscanf(townField, "%255s", templateBuf);
+        const char *nationField = idfInfo.FindField(lookupRow, "nation");
+        if (!nationField)
+        {
+            return 1;
+        }
+        strncpy(nation, nationField, sizeof(nation) - 1);
+        nation[sizeof(nation) - 1] = 0;
         m_nationIndex = atoi(nation);
         idfInfo.Close();
-        if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+        if (m_msgB.name[0] != 0 && m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+        {
             m_nationIndex = -1;
+        }
 
-        strcpy(fileNameBuf, "RESOURCE\\WORLDS\\locations\\");
-        strcat(fileNameBuf, templateBuf);
-        strcat(fileNameBuf, ".loc");
+        _snprintf(fileNameBuf, sizeof(fileNameBuf), "RESOURCE\\WORLDS\\locations\\%s.loc", templateBuf);
+        fileNameBuf[sizeof(fileNameBuf) - 1] = 0;
         FILE *dataFile = fopen(fileNameBuf, "r");
-        fscanf(dataFile, "%s", m_primaryModelName);
-        fscanf(dataFile, "%s", m_secondaryModelName);
-        fscanf(dataFile, "%s", m_viewName);
-        fscanf(dataFile, "%s", m_locationTypeName);
-        fscanf(dataFile, "%s", m_tavernTemplate);
-        fscanf(dataFile, "%s", m_storeTemplate);
-        fscanf(dataFile, "%s", m_shipyardTemplate);
-        fscanf(dataFile, "%s", m_townhallTemplate);
+        if (!dataFile)
+        {
+            return 1;
+        }
+        ReadBoundedToken(dataFile, m_primaryModelName, sizeof(m_primaryModelName));
+        ReadBoundedToken(dataFile, m_secondaryModelName, sizeof(m_secondaryModelName));
+        ReadBoundedToken(dataFile, m_viewName, sizeof(m_viewName));
+        ReadBoundedToken(dataFile, m_locationTypeName, sizeof(m_locationTypeName));
+        ReadBoundedToken(dataFile, m_tavernTemplate, sizeof(m_tavernTemplate));
+        ReadBoundedToken(dataFile, m_storeTemplate, sizeof(m_storeTemplate));
+        ReadBoundedToken(dataFile, m_shipyardTemplate, sizeof(m_shipyardTemplate));
+        ReadBoundedToken(dataFile, m_townhallTemplate, sizeof(m_townhallTemplate));
         fclose(dataFile);
 
         switch (m_msgB.type)
@@ -548,30 +592,41 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
                 dword sunHandle = m_api->CreateEntityDefault("sun", 5, 0);
                 GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity(sunHandle);
                 PLAYER *myPlayer = m_owner;
-                playerEra = (float)myPlayer->m_date.m_time.m_hour;
+                playerEra = myPlayer ? (float)myPlayer->m_date.m_time.m_hour : 0.0f;
                 m_api->Send_Message(MSG_ENGINE_SET_DATA, sunHandle, 0, "ffl", playerEra, 0.0f, -1);
                 if (sunModel)
                     sunModel->Realize(1, 0);
             }
         }
 
-        strcpy(fileNameBuf, "RESOURCE\\WORLDS\\locations\\");
-        strcat(fileNameBuf, templateBuf);
-        strcat(fileNameBuf, ".loc");
+        _snprintf(fileNameBuf, sizeof(fileNameBuf), "RESOURCE\\WORLDS\\locations\\%s.loc", templateBuf);
+        fileNameBuf[sizeof(fileNameBuf) - 1] = 0;
         dataFile = fopen(fileNameBuf, "r");
-        fscanf(dataFile, "%s", m_primaryModelName);
-        fscanf(dataFile, "%s", m_secondaryModelName);
-        fscanf(dataFile, "%s", m_viewName);
-        fscanf(dataFile, "%s", m_locationTypeName);
+        if (!dataFile)
+        {
+            return 1;
+        }
+        ReadBoundedToken(dataFile, m_primaryModelName, sizeof(m_primaryModelName));
+        ReadBoundedToken(dataFile, m_secondaryModelName, sizeof(m_secondaryModelName));
+        ReadBoundedToken(dataFile, m_viewName, sizeof(m_viewName));
+        ReadBoundedToken(dataFile, m_locationTypeName, sizeof(m_locationTypeName));
         if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET)
         {
-            fscanf(dataFile, "%s", m_tavernTemplate);
-            fscanf(dataFile, "%s", m_storeTemplate);
-            fscanf(dataFile, "%s", m_shipyardTemplate);
-            fscanf(dataFile, "%s", m_townhallTemplate);
+            ReadBoundedToken(dataFile, m_tavernTemplate, sizeof(m_tavernTemplate));
+            ReadBoundedToken(dataFile, m_storeTemplate, sizeof(m_storeTemplate));
+            ReadBoundedToken(dataFile, m_shipyardTemplate, sizeof(m_shipyardTemplate));
+            ReadBoundedToken(dataFile, m_townhallTemplate, sizeof(m_townhallTemplate));
         }
-        fscanf(dataFile, "%s", fileNameBuf);
+        ReadBoundedToken(dataFile, fileNameBuf, sizeof(fileNameBuf));
         m_locationCount = atoi(fileNameBuf);
+        if (m_locationCount < 0)
+        {
+            m_locationCount = 0;
+        }
+        if (m_locationCount > LAND_SECTOR_LOCATION_COUNT)
+        {
+            m_locationCount = LAND_SECTOR_LOCATION_COUNT;
+        }
         loopIndex = 0;
         while (loopIndex < m_locationCount)
         {
@@ -601,27 +656,29 @@ void LAND_SECTOR::LoadLocSound(char *filename)
     try
     {
         char fileName[80];
-        FILE *fileHandle;
-        strcpy(fileName, "RESOURCE\\WORLDS\\locations\\snd\\");
-        strcat(fileName, filename);
-        strcat(fileName, ".snd");
-        fileHandle = fopen(fileName, "r");
-        fscanf(fileHandle, "%s", m_sound.soundNameA);
-        fscanf(fileHandle, "%s", m_sound.soundNameB);
-        fscanf(fileHandle, "%s", m_sound.soundNameC);
-        fscanf(fileHandle, "%s", m_sound.soundNameD);
-        fscanf(fileHandle, "%s", m_sound.soundNameE);
-        fscanf(fileHandle, "%s", m_sound.soundNameF);
-        fscanf(fileHandle, "%s", m_sound.soundNameG);
-        fscanf(fileHandle, "%s", m_sound.soundNameH);
-        fscanf(fileHandle, "%s", m_sound.soundNameI);
-        fscanf(fileHandle, "%s", fileName);
+        _snprintf(fileName, sizeof(fileName), "RESOURCE\\WORLDS\\locations\\snd\\%s.snd", filename);
+        fileName[sizeof(fileName) - 1] = 0;
+        FILE *fileHandle = fopen(fileName, "r");
+        if (!fileHandle)
+        {
+            return;
+        }
+        ReadBoundedToken(fileHandle, m_sound.soundNameA, sizeof(m_sound.soundNameA));
+        ReadBoundedToken(fileHandle, m_sound.soundNameB, sizeof(m_sound.soundNameB));
+        ReadBoundedToken(fileHandle, m_sound.soundNameC, sizeof(m_sound.soundNameC));
+        ReadBoundedToken(fileHandle, m_sound.soundNameD, sizeof(m_sound.soundNameD));
+        ReadBoundedToken(fileHandle, m_sound.soundNameE, sizeof(m_sound.soundNameE));
+        ReadBoundedToken(fileHandle, m_sound.soundNameF, sizeof(m_sound.soundNameF));
+        ReadBoundedToken(fileHandle, m_sound.soundNameG, sizeof(m_sound.soundNameG));
+        ReadBoundedToken(fileHandle, m_sound.soundNameH, sizeof(m_sound.soundNameH));
+        ReadBoundedToken(fileHandle, m_sound.soundNameI, sizeof(m_sound.soundNameI));
+        ReadBoundedToken(fileHandle, fileName, sizeof(fileName));
         m_sound.soundIntervalDefault = atoi(fileName);
-        fscanf(fileHandle, "%s", m_sound.soundNameJ);
-        fscanf(fileHandle, "%s", fileName);
+        ReadBoundedToken(fileHandle, m_sound.soundNameJ, sizeof(m_sound.soundNameJ));
+        ReadBoundedToken(fileHandle, fileName, sizeof(fileName));
         m_sound.soundIntervalMakeLight = atoi(fileName);
-        fscanf(fileHandle, "%s", m_sound.soundNameK);
-        fscanf(fileHandle, "%s", m_sound.soundNameL);
+        ReadBoundedToken(fileHandle, m_sound.soundNameK, sizeof(m_sound.soundNameK));
+        ReadBoundedToken(fileHandle, m_sound.soundNameL, sizeof(m_sound.soundNameL));
         fclose(fileHandle);
     }
     catch (int errorValue)
@@ -647,12 +704,18 @@ int LAND_SECTOR::CheckModelType(char *name)
         int modelClass;
         char tokenText[92];
         int loopIndex;
-        strcpy(pathBuf, name);
+        if (!name)
+        {
+            return 0;
+        }
+        strncpy(pathBuf, name, sizeof(pathBuf) - 1);
+        pathBuf[sizeof(pathBuf) - 1] = 0;
         loopIndex = (int)strlen(pathBuf);
         while (loopIndex >= 0 && pathBuf[loopIndex] != '\\')
             --loopIndex;
         ++loopIndex;
-        strcpy(tailName, &pathBuf[loopIndex]);
+        strncpy(tailName, &pathBuf[loopIndex], sizeof(tailName) - 1);
+        tailName[sizeof(tailName) - 1] = 0;
         loopIndex = (int)strlen(pathBuf);
         pathBuf[loopIndex] = 0;
         if (!idfInfo.Open("RESOURCE\\WORLDS\\anim_types.idf"))
@@ -662,12 +725,20 @@ int LAND_SECTOR::CheckModelType(char *name)
         {
             if (idfInfo.m_recordCount <= loopIndex)
                 break;
-            if (strlen(idfInfo.FindField(loopIndex, "name")) <= 1)
-                break;
-            if (_strcmpi(idfInfo.FindField(loopIndex, "name"), tailName) == 0)
+            const char *nameField = idfInfo.FindField(loopIndex, "name");
+            if (!nameField || strlen(nameField) <= 1)
             {
-                sscanf(idfInfo.FindField(loopIndex, "class"), "%s", tokenText);
-                modelClass = atoi(tokenText);
+                break;
+            }
+            if (_strcmpi(nameField, tailName) == 0)
+            {
+                const char *classField = idfInfo.FindField(loopIndex, "class");
+                if (classField)
+                {
+                    strncpy(tokenText, classField, sizeof(tokenText) - 1);
+                    tokenText[sizeof(tokenText) - 1] = 0;
+                    modelClass = atoi(tokenText);
+                }
                 break;
             }
         }
@@ -700,13 +771,23 @@ void LAND_SECTOR::LoadGoodsWeight()
             int recordIndex = 0;
             while (1)
             {
-                if (recordIndex >= idf.m_recordCount)
+                if (recordIndex >= idf.m_recordCount || recordIndex >= LAND_SECTOR_WEIGHT_COUNT)
+                {
                     break;
+                }
                 const char *nameValue = idf.FindField(recordIndex, "name");
                 if (!nameValue)
                     break;
-                sscanf(idf.FindField(recordIndex, "type"), "%d", &m_types[recordIndex]);
-                sscanf(idf.FindField(recordIndex, "weight"), "%d", &m_weights[recordIndex]);
+                const char *typeField = idf.FindField(recordIndex, "type");
+                if (typeField)
+                {
+                    sscanf(typeField, "%d", &m_types[recordIndex]);
+                }
+                const char *weightField = idf.FindField(recordIndex, "weight");
+                if (weightField)
+                {
+                    sscanf(weightField, "%d", &m_weights[recordIndex]);
+                }
                 ++recordIndex;
             }
         }

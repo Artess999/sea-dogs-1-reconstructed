@@ -171,3 +171,8 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16*
 ## Develop cleanup (2027-01-02)
 
 - Bug #56 fixed: `ProcessMessage(SET_TEXT)` now uses bounded `CopyMessageText` from `COMMON_H/message_text.h`; positive lengths are clamped to `sizeof(text) - 1`, negative lengths become `0`, and the stack overrun is gone. Covered by `test/unit` and `test/integration` (real staged DLL).
+
+## Original bug fixes (2027-01-02)
+
+- #275: MSG_ENGINE_SET_PARAMETER text copy and Draw stack copy now use bounded copies with NUL termination into m_text[256]/text[256].
+- #489: Added WS_PROGRESS constructor initializing m_api/m_service/m_child/m_texture/m_notifyOwner/m_text; destructor requires non-null m_api before deleting child.

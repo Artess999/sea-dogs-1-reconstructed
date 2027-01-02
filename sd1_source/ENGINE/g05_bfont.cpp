@@ -154,7 +154,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                             int fallbackGreenValue = (int)(fallbackGreenScale * fallbackScale);
                             int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
                             packedColor =
-                                (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
+                                (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 5) | fallbackBlueValue);
                         }
                         ++sourcePixel;
                         *dest++ = packedColor;
@@ -261,7 +261,10 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
             case '%':
             {
                 if (!format[pos + 1])
+                {
+                    ++pos;
                     continue;
+                }
                 ++pos;
                 memset(g_textFormatBuffer, 0, sizeof(g_textFormatBuffer));
                 switch (format[pos])
@@ -291,9 +294,16 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
                         ++pos;
                         break;
                     case 's':
-                        strcpy(g_textFormatBuffer, va_arg(args, const char *));
+                    {
+                        const char *text = va_arg(args, const char *);
+                        if (text)
+                        {
+                            strncpy(g_textFormatBuffer, text, sizeof(g_textFormatBuffer) - 1);
+                            g_textFormatBuffer[sizeof(g_textFormatBuffer) - 1] = 0;
+                        }
                         ++pos;
                         break;
+                    }
                     default:
                         continue;
                 }

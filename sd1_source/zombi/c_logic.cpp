@@ -7,6 +7,23 @@
 
 ZOMBI::ZOMBI()
 {
+    m_api = 0;
+    m_meshService = 0;
+    m_soundService = 0;
+    m_model = 0;
+    m_actionNotifyTargetId = 0;
+    m_avoidDirection = 0;
+    m_sab1Count = 0;
+    m_sab2Count = 0;
+    m_actionRingIndex = 0;
+    m_modelReady = 0;
+    m_modelFileName[0] = 0;
+    m_soundName[0] = 0;
+    m_soundFileName[0] = 0;
+    m_actionsPath[0] = 0;
+    memset(m_actions, 0, sizeof(m_actions));
+    memset(m_sndNames, 0, sizeof(m_sndNames));
+    memset(m_actionRing, 0, sizeof(m_actionRing));
 }
 
 ZOMBI::~ZOMBI()
@@ -32,6 +49,8 @@ BOOL ZOMBI::Init(void *api)
     m_api->GetScreenSize(&m_screenWidth);
     m_api->SetWatcher(1, m_id, 2);
 
+    memset(m_actions, 0, sizeof(m_actions));
+    m_avoidDirection = 0;
     unk_22CE8 = 0;
     m_pathPointIndex = 0;
     unk_2246C = 0;
@@ -120,8 +139,10 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 if (zombieId != (int)m_id)
                 {
                     GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity(zombieId);
-                    if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.7f)
+                    if (zombie && CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.7f)
+                    {
                         m_api->Send_Message(MSG_ZOMBI_NOTIFY, zombieId, 0, 0);
+                    }
                 }
                 zombieId = (int)m_api->SelectNextEntity();
             }
@@ -141,6 +162,10 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                         m_api->Send_Message(MSG_ZOMBI_NOTIFY, m_eventEntityId, 0, "l", 0);
                 }
             }
+            if (!m_model)
+            {
+                break;
+            }
             m_targetX = (float)(sin(m_model->m_dir.y) * 0.5) + m_model->m_pos.x;
             m_trackingEntity = 1;
             m_talking = 1;
@@ -154,17 +179,31 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             m_stepPeriodOffset = (dword)(rand() % 5 - 5);
             dword payloadLength = payloadCursor.PeekWord(0);
             payloadCursor.SkipWords(1);
-            memcpy(m_modelFileName, payloadCursor.PeekBytes(), payloadLength);
+            dword modelNameLength = payloadLength;
+            if (modelNameLength >= sizeof(m_modelFileName))
+            {
+                modelNameLength = sizeof(m_modelFileName) - 1;
+            }
+            memcpy(m_modelFileName, payloadCursor.PeekBytes(), modelNameLength);
+            m_modelFileName[modelNameLength] = 0;
             payloadCursor.SkipBytes(payloadLength);
 
-            sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
+            _snprintf(m_actionsPath, sizeof(m_actionsPath), "RESOURCE\\WORLDS\\%s", m_modelFileName);
+            m_actionsPath[sizeof(m_actionsPath) - 1] = 0;
             LoadActions(m_actionsPath);
 
             payloadLength = payloadCursor.PeekWord(0);
             payloadCursor.SkipWords(1);
-            memcpy(m_soundName, payloadCursor.PeekBytes(), payloadLength);
+            dword soundNameLength = payloadLength;
+            if (soundNameLength >= sizeof(m_soundName))
+            {
+                soundNameLength = sizeof(m_soundName) - 1;
+            }
+            memcpy(m_soundName, payloadCursor.PeekBytes(), soundNameLength);
+            m_soundName[soundNameLength] = 0;
             payloadCursor.SkipBytes(payloadLength);
-            strcpy(m_soundFileName, m_soundName);
+            strncpy(m_soundFileName, m_soundName, sizeof(m_soundFileName) - 1);
+            m_soundFileName[sizeof(m_soundFileName) - 1] = 0;
             LoadSounds(m_soundFileName);
 
             int separatorIndex = (int)strlen(m_actionsPath) + 1;
@@ -209,7 +248,8 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 break;
             }
 
-            if (!_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff"))
+            size_t modelFileNameLength = strlen(m_modelFileName);
+            if (modelFileNameLength >= 7 && !_strcmpi(m_modelFileName + modelFileNameLength - 7, "_fk.cff"))
             {
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 2, 0);
                 if ((int)fakel2Id >= 0)
@@ -223,13 +263,21 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             {
                 GeometryGroup *segment = (GeometryGroup *)m_meshService->GetTrack(
                     (dword)&m_vertexData, (dword)&m_triangleData, m_model->m_handle, (dword)segmentIndex);
+                if (!segment)
+                {
+                    continue;
+                }
                 memcpy(m_modelFileName, segment->m_name, sizeof(segment->m_name));
                 m_segmentPtr = (dword)segment;
                 m_modelFileName[4] = 0;
-                if (strcmp(m_modelFileName, "sab1") == 0)
+                if (strcmp(m_modelFileName, "sab1") == 0 && m_sab1Count < ZOMBI_SABER_GROUP_CAPACITY)
+                {
                     m_sab1[m_sab1Count++] = segment;
-                if (strcmp(m_modelFileName, "sab2") == 0)
+                }
+                if (strcmp(m_modelFileName, "sab2") == 0 && m_sab2Count < ZOMBI_SABER_GROUP_CAPACITY)
+                {
                     m_sab2[m_sab2Count++] = (GeometryGroup *)m_segmentPtr;
+                }
             }
 
             m_animationHandle = m_modelHandle;
@@ -283,9 +331,12 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_ENGINE_REFRESH_ENTITY:
-            m_model->m_pos.x = m_cachedX;
-            m_model->m_pos.z = m_cachedZ;
-            m_model->m_dir.y = m_cachedAngle;
+            if (m_model)
+            {
+                m_model->m_pos.x = m_cachedX;
+                m_model->m_pos.z = m_cachedZ;
+                m_model->m_dir.y = m_cachedAngle;
+            }
             m_pathPointIndex = m_cachedPathPoint;
             break;
 

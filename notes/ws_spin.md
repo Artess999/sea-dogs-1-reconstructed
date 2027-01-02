@@ -179,3 +179,12 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13*
 
 - Changed source files: `WS_SPIN.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #202: clamped SET_STRING length to m_text capacity (and negative to zero) before strncpy/terminator; SPIN now clamps negative forwarded length.
+- #212: Layout now sends the "&" label to m_btnRight instead of m_btnLeft.
+- #213: 0x400 Layout computes editRect.bottom as buttonRect.top - gap.
+- #214: Init checks both CreateEntityDefault button handles, deletes any created sibling and returns 0 on failure.
+- #487: constructor/Init initialize m_unusedChild, buttons, API and widget state; destructor guards m_api; SET_FLAGS to unused child only when non-zero.

@@ -467,6 +467,19 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     RECT destRect;
     if ((m_spriteFlags[index] & 1) != 0)
     {
+        if (m_spriteWidths[index] <= 0)
+        {
+            return;
+        }
+        destRect.left = (int)((float)m_screenWidth * leftFrac);
+        destRect.top = (int)((float)m_screenHeight * topFrac);
+        float span = (float)m_screenWidth * (rightFrac - leftFrac);
+        destRect.right = destRect.left + (int)span;
+        destRect.bottom = destRect.top + (int)((float)m_spriteHeights[index] * span / (float)m_spriteWidths[index]);
+        srcRect.left = 0;
+        srcRect.top = 0;
+        srcRect.right = m_spriteWidths[index];
+        srcRect.bottom = m_spriteHeights[index];
         BlendRawSprite(-1, index, &srcRect, &destRect);
         return;
     }
@@ -871,9 +884,16 @@ void ENGINE::SetProjection(float fov, float width, float height, float centerX, 
 
 char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 {
-    int index = 0;
-    while (index < ENGINE_TEXTURE_CAPACITY && m_textures[index].m_pixels != 0)
-        ++index;
+    int index = FindFreeEngineTextureIndex(m_textures, ENGINE_TEXTURE_CAPACITY);
+    if (index == INVALID_TEXTURE)
+    {
+        strcpy(g_localErrorText, "Texture cache is full\n");
+        if (outIndex)
+        {
+            *outIndex = INVALID_TEXTURE;
+        }
+        return g_localErrorText;
+    }
 
     char path[256];
     GetCurrentDirectoryA(sizeof(path), path);
@@ -961,10 +981,20 @@ int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
     if (index < -1 || index >= ENGINE_SPRITE_CAPACITY)
         return index;
 
-    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
-    if (surface != 0)
-        return surface->ReleaseDC(hdc);
-    return m_renderSurface->ReleaseDC(hdc);
+    IDirectDrawSurface4 *surface = 0;
+    if (index >= 0)
+    {
+        surface = (IDirectDrawSurface4 *)m_sprites[index];
+    }
+    if (surface == 0)
+    {
+        surface = m_renderSurface;
+    }
+    if (surface == 0)
+    {
+        return 0;
+    }
+    return surface->ReleaseDC(hdc);
 }
 
 void *ENGINE::GetSpriteDC(int index)
@@ -973,13 +1003,20 @@ void *ENGINE::GetSpriteDC(int index)
         return 0;
 
     HDC hdc;
-    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
-    if (surface != 0)
+    IDirectDrawSurface4 *surface = 0;
+    if (index >= 0)
     {
-        surface->GetDC(&hdc);
-        return (void *)hdc;
+        surface = (IDirectDrawSurface4 *)m_sprites[index];
     }
-    m_renderSurface->GetDC(&hdc);
+    if (surface == 0)
+    {
+        surface = m_renderSurface;
+    }
+    if (surface == 0)
+    {
+        return 0;
+    }
+    surface->GetDC(&hdc);
     return (void *)hdc;
 }
 

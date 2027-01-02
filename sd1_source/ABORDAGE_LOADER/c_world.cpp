@@ -52,13 +52,13 @@ int WORLD_DATA::LoadShips()
     m_shipCount = 0;
     memset(m_ships, 0, sizeof(m_ships));
 
-    while (1)
+    while (m_shipCount < WORLD_SHIP_CAPACITY)
     {
-        GAME_SHIP *ship = &m_ships[m_shipCount];
-
         if (!m_idf.FindField(m_shipCount, "class"))
             break;
 
+        GAME_SHIP *ship = &m_ships[m_shipCount];
+        memset(ship, 0, sizeof(*ship));
         sscanf(GetField(m_shipCount, "class"), "%d", &ship->m_class);
         sscanf(GetField(m_shipCount, "name"), "%d", &ship->m_nameId);
         SetString(ship->m_type, m_idf.FindField(m_shipCount, "type"));
@@ -105,17 +105,17 @@ int WORLD_DATA::LoadCannons()
 
     m_cannonCount = 0;
 
-    while (1)
+    while (m_cannonCount < WORLD_CANNON_CAPACITY)
     {
-        GAME_CANNON *cannon = &m_cannons[m_cannonCount];
-
         const char *name = m_idf.FindField(m_cannonCount, "name");
         if (!name)
             break;
 
+        GAME_CANNON *cannon = &m_cannons[m_cannonCount];
+        memset(cannon, 0, sizeof(*cannon));
         SetString(cannon->m_name, name);
         SetString(cannon->m_filename, GetField(m_cannonCount, "filename"));
-        sscanf(GetField(m_cannonCount, "firerange"), "%d", &cannon->m_firerange);
+        sscanf(GetField(m_cannonCount, "firerange"), "%f", &cannon->m_firerange);
         sscanf(GetField(m_cannonCount, "damage"), "%f", &cannon->m_damage);
         sscanf(GetField(m_cannonCount, "reloadtime"), "%d", &cannon->m_reloadtime);
         sscanf(GetField(m_cannonCount, "weight"), "%d", &cannon->m_weight);
@@ -137,15 +137,16 @@ int WORLD_DATA::LoadNations()
 
     m_nationCount = 0;
 
-    while (1)
+    while (m_nationCount < WORLD_NATION_CAPACITY)
     {
-        GAME_NATION *nation = &m_nations[m_nationCount];
         const char *name = m_idf.FindField(m_nationCount, "name");
         if (!name || !strlen(name))
             break;
 
+        GAME_NATION *nation = &m_nations[m_nationCount];
+        memset(nation, 0, sizeof(*nation));
         SetString(nation->m_name, name);
-        SetString(nation->m_filename, m_idf.FindField(m_nationCount, "filename"));
+        SetString(nation->m_filename, 0);
         SetString(nation->m_text, m_idf.FindField(m_nationCount, "text"));
         SetString(nation->m_music, m_idf.FindField(m_nationCount, "music"));
         ++m_nationCount;
@@ -162,16 +163,14 @@ int WORLD_DATA::LoadOfficers()
 
     m_officerCount = 0;
 
-    while (1)
+    while (m_officerCount < WORLD_OFFICER_CAPACITY)
     {
-        GAME_OFFICER *officer = &m_officers[m_officerCount];
-
-        memset(officer, 0, sizeof(GAME_OFFICER));
-
         const char *name = m_idf.FindField(m_officerCount, "name");
         if (!name)
             break;
 
+        GAME_OFFICER *officer = &m_officers[m_officerCount];
+        memset(officer, 0, sizeof(GAME_OFFICER));
         SetString(officer->m_name, name);
         sscanf(GetField(m_officerCount, "class"), "%d", &officer->m_class);
         sscanf(GetField(m_officerCount, "shipclass"), "%d", &officer->m_shipclass);
@@ -199,13 +198,14 @@ int WORLD_DATA::LoadItems()
 
     m_itemCount = 0;
 
-    while (1)
+    while (recordIndex < WORLD_ITEM_CAPACITY)
     {
         const char *name = m_idf.FindField(recordIndex, "name");
         if (!name)
             break;
 
         GAME_ITEM *item = &m_items[recordIndex];
+        memset(item, 0, sizeof(*item));
         SetString(item->m_name, name);
 
         const char *filename = GetField(recordIndex, "filename");
@@ -234,13 +234,14 @@ int WORLD_DATA::LoadSkills()
 
     m_skillCount = 0;
 
-    while (1)
+    while (recordIndex < WORLD_SKILL_CAPACITY)
     {
         const char *name = m_idf.FindField(recordIndex, "name");
         if (!name)
             break;
 
         GAME_SKILL *skill = &m_skills[recordIndex];
+        memset(skill, 0, sizeof(*skill));
         SetString(skill->m_name, name);
         sscanf(GetField(recordIndex, "filename"), "%s", skill->m_filename);
         sscanf(GetField(recordIndex, "upgrade_per_point"), "%d", &skill->m_upgradePerPoint);
@@ -265,16 +266,17 @@ int WORLD_DATA::LoadIslands()
 
     m_islandCount = 0;
 
-    while (1)
+    while (recordIndex < WORLD_ISLAND_CAPACITY)
     {
         const char *name = m_idf.FindField(recordIndex, "name");
         if (!name)
             break;
 
         GAME_ISLAND *island = &m_islands[recordIndex];
+        memset(island, 0, sizeof(*island));
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(recordIndex, "class"));
-        sscanf(GetField(recordIndex, "map_cell"), "%d", &island->m_mapCell);
+        sscanf(GetField(recordIndex, "map_cell"), "%d,%d,%d", &island->m_mapCell, &island->unk_114, &island->unk_118);
         sscanf(GetField(recordIndex, "type"), "%d,%d,%d", &island->m_type[0], &island->m_type[1], &island->m_type[2]);
         SetString(island->m_tradeName, GetField(recordIndex, "trade_name"));
         SetString(island->m_town, GetField(recordIndex, "town"));

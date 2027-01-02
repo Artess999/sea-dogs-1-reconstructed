@@ -46,14 +46,22 @@ public:
 
     void AppendDword(dword value)
     {
+        if (m_used < 0 || m_used + (int)sizeof(value) > (int)sizeof(m_buffer))
+        {
+            return;
+        }
         memcpy(m_buffer + m_used, &value, sizeof(value));
-        m_used += sizeof(value);
+        m_used += (int)sizeof(value);
     }
 
     void AppendBytes(const void *sourceBytes, dword length)
     {
+        if (!sourceBytes || m_used < 0 || length > (dword)(sizeof(m_buffer) - (size_t)m_used))
+        {
+            return;
+        }
         memcpy(m_buffer + m_used, sourceBytes, length);
-        m_used += length;
+        m_used += (int)length;
     }
 
     dword ReadDword(dword offset) const

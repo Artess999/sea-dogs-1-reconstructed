@@ -13,6 +13,23 @@ static dword g_gap[SHADER_GAP_DWORD_COUNT] = {0, 0};
 static char g_interface[sizeof(ENGINE_CONFIG)] = {0};
 static dword g_texture = 0;
 
+SHADER::SHADER()
+{
+    m_api = 0;
+    m_render = 0;
+    m_material = 0;
+    m_target = 0;
+    m_applyAlpha = 0;
+    m_endFrame = 0;
+    m_currentFrame = 0;
+    m_levelRatio = 1.0f;
+    m_levelBase = 1.0f;
+    m_levelScale = 0.0f;
+    m_alpha = 1.0f;
+    m_alphaBase = 1.0f;
+    m_alphaScale = 0.0f;
+}
+
 BOOL SHADER::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -23,8 +40,10 @@ BOOL SHADER::Init(void *api)
     m_render = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_material = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
-    if (!m_render)
+    if (!m_render || !m_material)
+    {
         return 0;
+    }
 
     long screenSize[2];
     m_flags = 1;
@@ -70,12 +89,22 @@ BOOL SHADER::Init(void *api)
 
     m_levelRatio = 1.0f;
     m_levelBase = 1.0f;
+    m_levelScale = 0.0f;
     m_alpha = 1.0f;
     m_alphaBase = 1.0f;
+    m_alphaScale = 0.0f;
+    m_target = 0;
+    m_applyAlpha = 0;
+    m_currentFrame = 0;
+    m_endFrame = 0;
 
     g_texture = m_render->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
-    memcpy(g_interface, m_api->GetGameConfig(), sizeof(g_interface));
+    const ENGINE_CONFIG *gameConfig = (const ENGINE_CONFIG *)m_api->GetGameConfig();
+    if (gameConfig)
+    {
+        memcpy(g_interface, gameConfig, sizeof(g_interface));
+    }
 
     for (long shaderEntity = (long)m_api->FindEntityByName("shader", 0); shaderEntity > 0;
          shaderEntity = (long)m_api->SelectNextEntity())
@@ -131,7 +160,10 @@ long SHADER::Realize(dword frameDelta, long)
             if (m_alpha > 1.0)
                 m_alpha = 1.0f;
 
-            m_material->SetMasterVolume(m_alpha);
+            if (m_material)
+            {
+                m_material->SetMasterVolume(m_alpha);
+            }
         }
 
         m_render->DrawProjectedTriangles((dword)g_face, g_texture);
@@ -140,8 +172,10 @@ long SHADER::Realize(dword frameDelta, long)
         return 0;
     }
 
-    if (m_applyAlpha)
+    if (m_applyAlpha && m_material)
+    {
         m_material->SetMasterVolume(1.0f);
+    }
 
     (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
     return 0;
@@ -167,14 +201,18 @@ long SHADER::ProcessMessage(LPBYTE pData)
             m_currentFrame = 0;
             m_applyAlpha = cursor.PeekWord(0);
             m_endFrame = (long)cursor.PeekWord(1);
+            m_levelScale = 0.0f;
+            m_alphaScale = 0.0f;
 
             if ((long)m_target > 0)
             {
                 m_levelBase = 0.0f;
                 m_alphaBase = 0.0f;
 
-                if (m_applyAlpha)
+                if (m_applyAlpha && m_material)
+                {
                     m_material->SetMasterVolume(0.0f);
+                }
 
                 m_levelScale = 1.0f - m_levelBase;
                 m_alphaScale = 1.0f - m_alphaBase;
@@ -185,8 +223,10 @@ long SHADER::ProcessMessage(LPBYTE pData)
                 m_levelBase = 1.0f;
                 m_alphaBase = 1.0f;
 
-                if (m_applyAlpha)
+                if (m_applyAlpha && m_material)
+                {
                     m_material->SetMasterVolume(1.0f);
+                }
 
                 m_levelScale = -m_levelBase;
                 m_alphaScale = -m_alphaBase;

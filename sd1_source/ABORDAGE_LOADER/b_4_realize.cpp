@@ -6,6 +6,10 @@
 
 long ABORDAGE_LOADER::Realize(dword, long eventId)
 {
+    if (!m_world.api || !m_world.service)
+    {
+        return 0;
+    }
 
     if (m_world.api->GetCameraSlotByIndex(eventId) != 0)
         return 0;
@@ -27,7 +31,8 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
 
     if (m_world.fadeTimer >= 1500.0f)
     {
-        if (m_world.fadeState == -1)
+        if (m_world.fadeState == -1 && m_world.shipData1 && m_world.shipData2 && m_world.path && m_world.extra
+            && m_world.entity2)
         {
             PLAYER *shipA = (PLAYER *)m_world.shipData1;
             PLAYER *shipB = (PLAYER *)m_world.shipData2;
@@ -48,7 +53,25 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             char expText[256];
             strcpy(expFormat, "#exp_point_for_abordage#");
             m_world.path->ResolveIni(expFormat);
-            sprintf(expText, expFormat, experiencePoints);
+            const char *expPlaceholder = strstr(expFormat, "%d");
+            if (expPlaceholder)
+            {
+                int expPrefixLength = (int)(expPlaceholder - expFormat);
+                _snprintf(
+                    expText,
+                    sizeof(expText),
+                    "%.*s%d%s",
+                    expPrefixLength,
+                    expFormat,
+                    experiencePoints,
+                    expPlaceholder + 2);
+                expText[sizeof(expText) - 1] = 0;
+            }
+            else
+            {
+                strncpy(expText, expFormat, sizeof(expText) - 1);
+                expText[sizeof(expText) - 1] = 0;
+            }
 
             m_world.api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_world.api->FindEntityByName("message_terminal", 0),
                                       0, "s", strlen(expText) + 1, expText);
@@ -66,10 +89,13 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.active = 1;
 
             ENGINE_CAMERA_RECORD *node = (ENGINE_CAMERA_RECORD *)m_world.api->GetCamera(0);
-            node->m_rect.bottom = m_world.screenH;
-            node->m_rect.top = 0;
-            node->m_flags = 1;
-            m_world.api->UpdateCamera(0, node);
+            if (node)
+            {
+                node->m_rect.bottom = m_world.screenH;
+                node->m_rect.top = 0;
+                node->m_flags = 1;
+                m_world.api->UpdateCamera(0, node);
+            }
 
             m_world.api->Send_Command(MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 0, "s", strlen("none") + 1, "none");
 

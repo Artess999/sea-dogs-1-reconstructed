@@ -232,3 +232,9 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
   - reccmp --nolib: 13/13 implemented, Accuracy/Progress 93.35% (equal baseline; pre-existing `SHELF::Realize` 43.22%, `GenerateHeights` 70.31% unchanged); canonical JSON matches baseline semantically.
   - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing Realize/GenerateHeights residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #445: Check GetCamera(0) result in SHELF::Realize and return 0 when absent.
+- #519: reference-counts the shared heightmap: constructor always increments `g_heightRefCount` even when the first allocation fails, shares across live instances, destructor decrements its own accounting and deletes/clears `g_height` only at zero; MODULE_LOADER/sea_sector need no edits; covered by `shelf_shared_heightmap_lifetime` and `shelf_first_heightmap_oom_preserves_second_lifetime` (injected OOM on first allocation, second lives, delete first keeps buffer, delete second frees).
+- #520: Guard MakeEdgeVertex normalization when camera/source distance is zero and guard fogExponent division when cameraDeltaY is zero.

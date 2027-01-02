@@ -209,7 +209,6 @@ CRT library range).
 - Changed source files: `a_base.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `c_twn.cpp`.
@@ -240,3 +239,13 @@ CRT library range).
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #64: `TWN_FONTOMS::LoadActions` checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_twn_actions.cpp`. `twn_fontoms` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #196: Check `FindField("name")`, start_action and end_action for null; break on missing record/name and skip missing optional fields instead of dereferencing NULL; covered by `twn_load_actions_missing_name_and_sentinel`.
+- #197: Zero `m_actions` in the constructor and at the start of LoadActions before opening the IDF so a failed open cannot leave garbage actions.
+- #198: Guard `MSG_CHARACTER_CONFIGURE` against a null `m_target` before writing its position.
+- #199: Check `GetEntity` results in CheckZombi and CheckMan before reading target position/direction fields.
+- #200: `IDF::Open` closes previous handle and calls Close on ReadHeader/LoadIndex failure, normalizes `INVALID_HANDLE_VALUE` to 0, bounds filename copy, rejects negative record indices, updates `m_currentRecord` on cache hits and validates FindField load; `LoadIndex` checks `LoadRecord(record)` result and `m_fieldCount != 0`, freeing partial `m_offsets`/`m_keys` on failure; covered by `twn_idf_open_failure_releases_handle` (truncated/empty-record cases).
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).
+- #528: `LoadActions` replaces unbounded `sscanf("%s", m_actions[row].name)` with `_snprintf` bounded to `sizeof(m_actions[row].name)` plus explicit NUL; with current `names[]` literals (max 18 chars vs 24-byte buffer) an overlong matched name is unreachable, so this is theoretical hardening and `twn_load_actions_ignores_long_unmatched_name` covers only the long unmatched path; `twn_fontoms` built clean.

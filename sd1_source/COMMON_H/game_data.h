@@ -46,7 +46,7 @@ struct GAME_SHIP
 struct GAME_CANNON
 {
     char m_name[GAME_RECORD_NAME_CAPACITY];
-    int m_firerange;
+    float m_firerange;
     float m_damage;
     int m_reloadtime;
     int m_weight;

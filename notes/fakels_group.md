@@ -181,7 +181,6 @@ Reccmp --nolib: Fakels_Group: acc 100.00->99.95 (d=-0.05) rows=21->21 fc=18->18 
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001270 match FAKELS_GROUP::ProcessMessage:1.0000->FAKELS_GROUP::ProcessMessage:0.9916
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**; rows vs `baseline-batchG`: no score regression.
@@ -191,3 +190,11 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18*
 
 - Changed source files: `Fakels_Group.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #384: textureName copy is clamped to sizeof(textureName)-1 with NUL; declared nameLength is validated against head.id payload bounds when head.id is present.
+- #385: introduced FAKELS_GROUP_NO_FRAME sentinel (0xFFFF) for static points; animated points with frame index 0 are now updated in Execute.
+- #386: added FAKELS_GROUP constructor initialization; Init validates api and renderer; destructor checks renderer before RemoveLight.
+- #498: ProcessMessage skips null GetTrack and guards GetLight writes; Execute skips null GetTrack and GetLight; Realize/Execute guard missing renderer.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

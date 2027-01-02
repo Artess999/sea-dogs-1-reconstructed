@@ -219,6 +219,10 @@ long API_BASE_CON::GetEntityCount()
 
 void *API_BASE_CON::GetEntityByIndex(dword entityIndex)
 {
+    if (m_nLayerIndex < 0)
+    {
+        return 0;
+    }
     long index = (long)entityIndex;
     if (index >= 0)
     {

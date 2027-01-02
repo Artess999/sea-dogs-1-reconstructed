@@ -125,7 +125,21 @@ long ISLAND::ProcessMessage(LPBYTE pData)
             memset(m_modelsID, 0, sizeof(m_modelsID));
             dword length = cursor.PeekWord();
             cursor.SkipWords(1);
-            memcpy(m_modelsID, cursor.PeekText(), length);
+            dword copyLength = length;
+            if (copyLength > sizeof(m_modelsID) - 1)
+            {
+                copyLength = sizeof(m_modelsID) - 1;
+            }
+            if (head.id >= sizeof(MESSAGE_HEAD) + sizeof(dword))
+            {
+                dword available = head.id - sizeof(MESSAGE_HEAD) - sizeof(dword);
+                if (copyLength > available)
+                {
+                    copyLength = available;
+                }
+            }
+            memcpy(m_modelsID, cursor.PeekText(), copyLength);
+            m_modelsID[copyLength] = 0;
             memset(&m_notifyDataA, 0, sizeof(m_notifyDataA) + sizeof(m_notifyDataB) + sizeof(m_notifyDataC));
             m_islandId = msgCommand;
             LoadContext(cursor.PeekText());
@@ -252,9 +266,8 @@ int ISLAND::LoadModels()
     int i;
     dword posA[3];
     dword posB[3];
-    strcpy(m_modelsDir, "RESOURCE\\DESC\\");
-    strcat(m_modelsDir, m_modelsID);
-    strcat(m_modelsDir, ".def");
+    _snprintf(m_modelsDir, sizeof(m_modelsDir), "RESOURCE\\DESC\\%s.def", m_modelsID);
+    m_modelsDir[sizeof(m_modelsDir) - 1] = 0;
 
     HANDLE hFile =
         CreateFileA(m_modelsDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -262,43 +275,87 @@ int ISLAND::LoadModels()
         return 0;
 
     DWORD bytesRead;
-    ReadFile(hFile, &m_modelCount, sizeof(m_modelCount), &bytesRead, NULL);
+    m_modelCount = 0;
+    if (!ReadFile(hFile, &m_modelCount, sizeof(m_modelCount), &bytesRead, NULL) || bytesRead != sizeof(m_modelCount)
+        || m_modelCount <= 0)
+    {
+        m_modelCount = 0;
+        CloseHandle(hFile);
+        return 0;
+    }
 
     if (m_models)
         free(m_models);
     m_models = 0;
     m_models = (ISLAND_MODEL *)malloc(sizeof(ISLAND_MODEL) * m_modelCount);
     if (!m_models)
+    {
+        m_modelCount = 0;
+        CloseHandle(hFile);
         return 0;
+    }
     memset(m_models, 0, sizeof(ISLAND_MODEL) * m_modelCount);
 
     ISLAND_DEF_RECORD *records = (ISLAND_DEF_RECORD *)malloc(sizeof(ISLAND_DEF_RECORD) * m_modelCount);
     if (!records)
+    {
+        free(m_models);
+        m_models = 0;
+        m_modelCount = 0;
+        CloseHandle(hFile);
         return 0;
+    }
 
-    ReadFile(hFile, records, sizeof(ISLAND_DEF_RECORD) * m_modelCount, &bytesRead, NULL);
-    if (bytesRead != (DWORD)(sizeof(ISLAND_DEF_RECORD) * m_modelCount))
+    if (!ReadFile(hFile, records, sizeof(ISLAND_DEF_RECORD) * m_modelCount, &bytesRead, NULL)
+        || bytesRead != (DWORD)(sizeof(ISLAND_DEF_RECORD) * m_modelCount))
+    {
+        free(records);
+        free(m_models);
+        m_models = 0;
+        m_modelCount = 0;
+        CloseHandle(hFile);
         return 0;
+    }
     CloseHandle(hFile);
 
     for (i = 0; i < m_modelCount; ++i)
     {
         m_models[i].parentIndex = (int)records[i].parent;
-        m_models[i].depth = (records[i].parent < 0) ? 0 : -1;
+        int parent = (int)records[i].parent;
+        m_models[i].depth = (parent < 0 || parent >= m_modelCount) ? 0 : -1;
     }
 
-    int resolved = 1;
+    int resolved = 0;
+    for (i = 0; i < m_modelCount; ++i)
+    {
+        if (m_models[i].depth >= 0)
+        {
+            ++resolved;
+        }
+    }
     while (resolved < m_modelCount)
     {
+        int progress = 0;
         for (i = 0; i < m_modelCount; ++i)
         {
             if (m_models[i].depth == -1)
             {
                 int parent = (int)records[i].parent;
-                int parentDepth = m_models[parent].depth;
-                if (parentDepth >= 0)
+                if (parent >= 0 && parent < m_modelCount && m_models[parent].depth >= 0)
                 {
-                    m_models[i].depth = parentDepth + 1;
+                    m_models[i].depth = m_models[parent].depth + 1;
+                    ++resolved;
+                    ++progress;
+                }
+            }
+        }
+        if (!progress)
+        {
+            for (i = 0; i < m_modelCount; ++i)
+            {
+                if (m_models[i].depth == -1)
+                {
+                    m_models[i].depth = 0;
                     ++resolved;
                 }
             }
@@ -516,8 +573,10 @@ int ISLAND::LoadModels()
             continue;
         entity->m_linkId = m_id;
         int parent = m_models[i].parentIndex;
-        if (parent == -1)
+        if (parent < 0 || parent >= m_modelCount)
+        {
             m_api->LinkEntity(entity->m_id, m_id);
+        }
         else
             m_api->LinkEntity(entity->m_id, (dword)m_models[parent].id);
     }

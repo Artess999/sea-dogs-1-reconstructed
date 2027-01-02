@@ -422,3 +422,10 @@ reccmp `--nolib` rows are unchanged
   - reccmp --nolib: 20/20 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 7 variables, 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
+
+## Original bug fixes (2027-01-02)
+
+- #380: Copy payload text into line buffers with bounded strncpy plus explicit terminators for both append and shift paths.
+- #403: Add MESSAGE_TERMINAL constructor initializing m_font=INVALID_FONT and m_api/service pointers; guard destructor ReleaseFontPage on both.
+- #404: Guard g_keytable lookups and route catch-handler trace logging through a NULL-checked helper.
+- #526: `ProcessMessage(LPBYTE)` removes the dead NULL check on the `char[1]` payload text array and rejects nonzero `head.id < sizeof(MESSAGE_HEAD) + sizeof(dword)` (legacy `id == 0` preserved) before reading payload; bounded line copies remain; covered by `message_terminal_process_message_truncates_long_lines` short-packet case; `MESSAGE_TERMINAL` built clean.

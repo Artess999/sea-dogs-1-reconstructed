@@ -2562,7 +2562,6 @@ Changed rows: `0x1001725e` ___crtGetStringTypeA, `0x100186b8` ___crtLCMapStringA
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-
 ## Shared 0xA60 player/ship canonicalization (2026-12-28)
 
 `PLAYER` and `TWN_TRADE_SHIP_VIEW` were replaced by the canonical
@@ -2612,7 +2611,6 @@ verExp empty, 10/10 vtables 100%.
 - Changed source files: `a_idf.cpp`, `c_widget.cpp`, `d_path.cpp`, `e_2d.cpp`, `g_uifw.cpp`, `shipyard.cpp`, `trade.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-01: TWN_CreateImage/TWN_LoadImage (`0x100112d0`/`0x10011380`) zero 253 bytes from `path+2`; replaced with `sizeof(path) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).
-
 
 ## P5 named constants
 
@@ -2664,3 +2662,20 @@ verExp empty, 10/10 vtables 100%.
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; dead `rdtsc` store in `TOWN::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (TOWN). `TOWN` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #31: `TWN_CreateTextBox` parses four integers through `ParseFourCommaIntegers` (`COMMON_H/parse_int_list.h`), ignoring extra numbers without variadic UB; covered by `test/unit/test_helpers.cpp`. `TOWN` rebuilt clean.
+- #61: `TWN_LoadImage` stores `g_surfacePathCache` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); shared clamp behavior covered by `test/behavior/test_image_cache_path.cpp`. `TOWN` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #153: Shipyard `UpdateCost` uses a zeroed fallback `GAME_SHIP` when `g_shipIndex` is out of range (including -1); trade `DrawTradeInfo` and `ChangeQuantity` report/use capacity 0 instead of indexing `m_ships[-1]`; covered by `group8_town_shipyard_update_cost_handles_no_ship_index` (poisoned bytes before `m_ships[0]`) and `group8_town_trade_handles_no_ship_index`.
+- #154: `TWN_SHIPYARD::Show` closes the opened `.sht` FILE with `fclose` after reading island lines.
+- #155: `TWN_TRADE::GenerateGoods` uses named list/line capacities and caps `+`/`-`/`!` entries at 64 before copying; also closes the `.gst` FILE after parsing.
+- #156: `TWN_SHIPYARD::Show` bounds `.sht` line storage to `TOWN_SHIP_LIST_CAPACITY` and caps generated class/ship list entries before writing `m_shipListShipIndex`/`m_shipNames`; valid-data behavior (including the feof loop) is preserved.
+- #157: Shipyard rig percentage and repair loops clamp `m_maxRig` to `PLAYER_RIG_DAMAGE_COUNT` (16) for both row iteration and percentage denominator.
+- #158: Trade and shipyard `Show` now null-check `FindField` results before `strcpy`/`sprintf` for island `type`/`name`.
+- #159: `TWN_DrawText` formats with `_vsnprintf(chText, sizeof(chText), ...)` and forces the last byte to NUL instead of unbounded `vsprintf`.
+- #160: `TWN_SwitchScreen` returns 0 on invalid/no-active-screen paths; `TWN_TRADE::SelectGoodsRow` returns 1 after its success path.
+- `WORLD_DATA` loaders bounded and goods params zeroed before parsing; `LoadCannons`/`LoadNations` close the IDF and return the count at capacity (#62/#65/#313/#345); covered by `group8_town_loaders_close_handle_and_cap_at_capacity`.

@@ -1,7 +1,74 @@
-#include <windows.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 #include "QUEST_EDITOR.h"
+
+static void CopyBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t length = strlen(source);
+    if (length >= capacity)
+    {
+        length = capacity - 1;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
+static void CopyBufferText(char *destination, size_t capacity, const char *source, int available)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source || available <= 0)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t maxLength = (size_t)available;
+    if (maxLength >= capacity)
+    {
+        maxLength = capacity - 1;
+    }
+    size_t length = 0;
+    while (length < maxLength && source[length])
+    {
+        ++length;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
+static void AppendBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0 || !source)
+    {
+        return;
+    }
+    size_t used = strlen(destination);
+    if (used >= capacity - 1)
+    {
+        return;
+    }
+    size_t available = capacity - 1 - used;
+    size_t length = strlen(source);
+    if (length > available)
+    {
+        length = available;
+    }
+    memcpy(destination + used, source, length);
+    destination[used + length] = 0;
+}
 
 int QUEST_EDITOR::BuildMenu()
 {
@@ -19,7 +86,8 @@ int QUEST_EDITOR::BuildMenu()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &menuRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
-    wsprintfA(g_textBuffer, " [ %s ] ", m_name);
+    _snprintf(g_textBuffer, sizeof(g_textBuffer), " [ %s ] ", m_name);
+    g_textBuffer[sizeof(g_textBuffer) - 1] = 0;
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_textBuffer) + 1,
                                   g_textBuffer);
 
@@ -55,15 +123,21 @@ long QUEST_EDITOR::BuildList(long oldHandle, RECT_F listRect, char *directory, c
     if (hFind == INVALID_HANDLE_VALUE)
         return (long)hFind;
 
-    strcpy(fileName, findData.cFileName);
-    fileName[strlen(fileName) - extensionLength] = 0;
+    CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+    if ((int)strlen(fileName) >= extensionLength)
+    {
+        fileName[strlen(fileName) - extensionLength] = 0;
+    }
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
                                   fileName);
 
     while (FindNextFileA(hFind, &findData))
     {
-        strcpy(fileName, findData.cFileName);
-        fileName[strlen(fileName) - extensionLength] = 0;
+        CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+        if ((int)strlen(fileName) >= extensionLength)
+        {
+            fileName[strlen(fileName) - extensionLength] = 0;
+        }
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
                                       fileName);
     }
@@ -136,15 +210,37 @@ long QUEST_EDITOR::LoadContent(int recordIndex)
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_contentList, m_id, "s", sizeof(RECT_F), &contentRect);
 
     char itemText[256];
-    wsprintfA(itemText, "Quest Content: %s", g_questFile.GetRecordName(recordIndex));
+    const char *recordName = g_questFile.GetRecordName(recordIndex);
+    _snprintf(itemText, sizeof(itemText), "Quest Content: %s", recordName ? recordName : "");
+    itemText[sizeof(itemText) - 1] = 0;
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_contentList, m_id, "s", strlen(itemText) + 1,
                                   itemText);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_contentList, m_id, "ll", m_id, m_api);
 
-    g_questFile.LoadRecord(g_questFile.GetIndex());
+    int loaded = g_questFile.LoadRecord(g_questFile.GetIndex());
     g_record = g_questFile.m_record;
-    m_used = g_questFile.m_record.size;
-    memcpy(m_buffer, g_questFile.m_data, m_used);
+    if (loaded && g_questFile.m_data)
+    {
+        int recordSize = g_record.size;
+        if (recordSize < 0)
+        {
+            recordSize = 0;
+        }
+        if (recordSize > (int)sizeof(m_buffer))
+        {
+            recordSize = (int)sizeof(m_buffer);
+        }
+        m_used = recordSize;
+        if (m_used > 0)
+        {
+            memcpy(m_buffer, g_questFile.m_data, (size_t)m_used);
+        }
+        g_record.data = m_buffer;
+    }
+    else
+    {
+        m_used = 0;
+    }
 
     wsprintfA(itemText, "Quest Name: %s", g_record.name);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_contentList, m_id, "s", strlen(itemText) + 1,
@@ -228,26 +324,55 @@ char *QUEST_EDITOR::FormatContent()
     dword textLength;
     AREA_INFO areaInfo;
     char formatBuffer[256];
+    char fieldText[256];
+    char areaName[AREA_INFO_NAME_CAPACITY + 1];
 
     wsprintfA(g_textBuffer, "No commands");
-    remainingSize = m_used;
+    int bufferSize = m_used;
+    if (bufferSize < 0)
+    {
+        bufferSize = 0;
+    }
+    if (bufferSize > (int)sizeof(m_buffer))
+    {
+        bufferSize = (int)sizeof(m_buffer);
+    }
+    remainingSize = bufferSize;
     offset = 0;
 
     if (remainingSize > 0)
     {
-        wsprintfA(g_textBuffer, "%s ", g_questTypes[(byte)m_buffer[0]]);
+        int commandIndex = (byte)m_buffer[0];
+        if (commandIndex >= QUEST_EDITOR_CONDITION_COUNT)
+        {
+            return g_textBuffer;
+        }
+        wsprintfA(g_textBuffer, "%s ", g_questTypes[commandIndex]);
         --remainingSize;
         offset = 1;
         if (remainingSize > 0)
         {
-            wsprintfA(formatBuffer, "%s ", g_types[(byte)m_buffer[1]].name);
+            int typeTableIndex = (byte)m_buffer[1];
+            if (typeTableIndex >= QUEST_EDITOR_QUEST_TYPE_COUNT)
+            {
+                return g_textBuffer;
+            }
+            wsprintfA(formatBuffer, "%s ", g_types[typeTableIndex].name);
             offset = 2;
-            strcat(g_textBuffer, formatBuffer);
+            AppendBoundedText(g_textBuffer, sizeof(g_textBuffer), formatBuffer);
             --remainingSize;
         }
     }
 
+    if (remainingSize <= 0 || offset > bufferSize)
+    {
+        return g_textBuffer;
+    }
     typeIndex = (byte)m_buffer[1];
+    if (typeIndex >= QUEST_EDITOR_QUEST_TYPE_COUNT)
+    {
+        return g_textBuffer;
+    }
     if (remainingSize > 0)
     {
         do
@@ -258,38 +383,62 @@ char *QUEST_EDITOR::FormatContent()
                 switch (g_types[typeIndex].format[formatIndex])
                 {
                     case 'a':
+                        if (remainingSize < (int)(sizeof(dword) + sizeof(AREA_INFO))
+                            || offset + (int)(sizeof(dword) + sizeof(AREA_INFO)) > bufferSize)
+                        {
+                            return g_textBuffer;
+                        }
                         offset += sizeof(dword);
                         memcpy(&areaInfo, m_buffer + offset, sizeof(areaInfo));
                         remainingSize -= sizeof(dword) + sizeof(AREA_INFO);
                         offset += sizeof(areaInfo);
-                        wsprintfA(formatBuffer, "A%d on %s", areaInfo.value, areaInfo.name);
-                        strcat(g_textBuffer, formatBuffer);
+                        CopyBufferText(areaName, sizeof(areaName), areaInfo.name, (int)sizeof(areaInfo.name));
+                        wsprintfA(formatBuffer, "A%d on %s", areaInfo.value, areaName);
+                        AppendBoundedText(g_textBuffer, sizeof(g_textBuffer), formatBuffer);
                         break;
                     case 'l':
+                        if (remainingSize < (int)sizeof(dword) || offset + (int)sizeof(dword) > bufferSize)
+                        {
+                            return g_textBuffer;
+                        }
                         wsprintfA(formatBuffer, "%d ", ReadDword(offset));
-                        strcat(g_textBuffer, formatBuffer);
+                        AppendBoundedText(g_textBuffer, sizeof(g_textBuffer), formatBuffer);
                         remainingSize -= sizeof(dword);
                         offset += sizeof(dword);
                         break;
                     case 's':
-                        if (m_used > 7)
+                        if (remainingSize < (int)sizeof(dword) || offset + (int)sizeof(dword) > bufferSize)
                         {
-                            textLength = ReadDword(offset);
-                            offset += sizeof(dword);
-                            wsprintfA(formatBuffer, "'%s' ", m_buffer + offset);
-                            strcat(g_textBuffer, formatBuffer);
-                            remainingSize += -(int)sizeof(dword) - (int)textLength;
-                            offset += textLength;
+                            return g_textBuffer;
                         }
+                        textLength = ReadDword(offset);
+                        offset += sizeof(dword);
+                        if (textLength > (dword)(remainingSize - (int)sizeof(dword))
+                            || textLength > (dword)(bufferSize - offset))
+                        {
+                            return g_textBuffer;
+                        }
+                        CopyBufferText(fieldText, sizeof(fieldText), m_buffer + offset, (int)textLength);
+                        _snprintf(formatBuffer, sizeof(formatBuffer), "'%s' ", fieldText);
+                        formatBuffer[sizeof(formatBuffer) - 1] = 0;
+                        AppendBoundedText(g_textBuffer, sizeof(g_textBuffer), formatBuffer);
+                        remainingSize -= (int)sizeof(dword) + (int)textLength;
+                        offset += (int)textLength;
                         break;
                 }
                 ++formatIndex;
             }
-            if (remainingSize <= 0)
+            if (remainingSize <= 0 || offset >= bufferSize)
+            {
                 break;
+            }
             typeIndex = (byte)m_buffer[offset];
+            if (typeIndex >= QUEST_EDITOR_QUEST_TYPE_COUNT)
+            {
+                break;
+            }
             wsprintfA(formatBuffer, "%s ", g_types[typeIndex].name);
-            strcat(g_textBuffer, formatBuffer);
+            AppendBoundedText(g_textBuffer, sizeof(g_textBuffer), formatBuffer);
             --remainingSize;
             ++offset;
         } while (remainingSize > 0);
@@ -361,22 +510,33 @@ void QUEST_EDITOR::BuildDialogs()
     if (m_used >= 3 && m_buffer[1] == 0)
     {
         char folderName[256];
-        strcpy(folderName, m_buffer + 6);
-        int extensionLength = strlen("*.dlg") - 1;
+        int folderAvailable = m_used - 6;
+        if (folderAvailable > (int)sizeof(m_buffer) - 6)
+        {
+            folderAvailable = (int)sizeof(m_buffer) - 6;
+        }
+        CopyBufferText(folderName, sizeof(folderName), m_buffer + 6, folderAvailable);
+        int extensionLength = strlen("*.d") - 1;
         char fileName[256];
         wsprintfA(fileName, "RESOURCE\\DIALOGS\\%s_%s", folderName, "*.d");
         WIN32_FIND_DATAA findData;
         HANDLE hFind = FindFirstFileA(fileName, &findData);
         if (hFind != INVALID_HANDLE_VALUE)
         {
-            strcpy(fileName, findData.cFileName);
-            fileName[strlen(fileName) - extensionLength] = 0;
+            CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+            if ((int)strlen(fileName) >= extensionLength)
+            {
+                fileName[strlen(fileName) - extensionLength] = 0;
+            }
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(fileName) + 1,
                                           fileName);
             while (FindNextFileA(hFind, &findData))
             {
-                strcpy(fileName, findData.cFileName);
-                fileName[strlen(fileName) - extensionLength] = 0;
+                CopyBoundedText(fileName, sizeof(fileName), findData.cFileName);
+                if ((int)strlen(fileName) >= extensionLength)
+                {
+                    fileName[strlen(fileName) - extensionLength] = 0;
+                }
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                               strlen(fileName) + 1, fileName);
             }

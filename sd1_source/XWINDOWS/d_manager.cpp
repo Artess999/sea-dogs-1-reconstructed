@@ -79,7 +79,8 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
         {
             cursor.SkipWords(1);
 
-            strcpy(g_windowName, cursor.PeekText());
+            strncpy(g_windowName, cursor.PeekText(), sizeof(g_windowName) - 1);
+            g_windowName[sizeof(g_windowName) - 1] = 0;
 
             XW_WIDGET *item = CreateWidget(cursor.PeekText());
 
@@ -209,7 +210,7 @@ dword XWINDOWS::MoveItem(long id)
     }
 
     m_items[m_count - 1] = item;
-    m_map[m_items[index]->m_id] = m_count - 1;
+    m_map[item->m_id] = m_count - 1;
 
     return 1;
 }
@@ -241,7 +242,11 @@ XW_WIDGET *XWINDOWS::CreateWidget(const char *name)
     if (!item)
         return 0;
 
-    item->Init(m_api);
+    if (!item->Init(m_api))
+    {
+        delete item;
+        return 0;
+    }
 
     return item;
 }

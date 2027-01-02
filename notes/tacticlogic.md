@@ -236,3 +236,14 @@ ours; imports are unchanged.
   - reccmp --nolib: 38/38 implemented, Accuracy/Progress 99.73% (pre-existing `LoadShips` 89.85% residue unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
   - datacmp: 20 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; one pre-existing open row unchanged.
+
+## Original bug fixes (2027-01-02)
+
+- #47: Initialize `m_worldStateHandle` and `m_playerContext` to zero in the constructor and Init instead of passing uninitialized values to `SetWorldState` and `MSG_ENGINE_SET_PLAYER_CONTEXT`.
+- #314: Initialize `m_overlayService = 0` in constructor and Init so StartBattle does not call through garbage.
+- #315: Initialize leader's `m_children[0]` self-link when the player ship is created so subsequent NPC AddLink sets m_parent to the leader; keep post-loop self link idempotent.
+- #316: Delete existing player ships and reset m_playerCount/m_enemyCount at start of LoadShips before rebuilding.
+- #317: Clamp out-of-range ShowResult message index to the last message (lost battle) before indexing messages[5].
+- #318: Check GetGameConfig() result for null before reading antialias flags in StartBattle.
+- #421: Check `new PLAYER` for null before SetTables in both LoadShips loops; cap LoadNames goods/items record count to PLAYER_GOODS_CAPACITY and bounded-copy names.
+- `IDF` closes/frees failures, bounds filename copy and updates cache record (#420).

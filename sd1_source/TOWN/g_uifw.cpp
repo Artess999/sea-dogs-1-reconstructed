@@ -1,6 +1,7 @@
 #include <windows.h>
-#include "ui_types.h"
 #include "TOWN.h"
+#include "parse_int_list.h"
+#include "ui_types.h"
 
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
@@ -832,7 +833,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    sscanf(g_townPath->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
+    ParseFourCommaIntegers(g_townPath->GetKey(app, key), &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 

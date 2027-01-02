@@ -263,7 +263,6 @@ module bodies and both vtables carry markers on their real starts.
 - Changed source files: `FOUNTAIN.h`, `c_fountain.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `FOUNTAIN.h`, `b_mesh.cpp`.
@@ -291,3 +290,10 @@ module bodies and both vtables carry markers on their real starts.
   - reccmp --nolib: 23/23 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #324: Spawn reallocs into a temporary pointer, returns on failure without changing m_count/pointer, and increments m_count only after success.
+- #325: Realize checks api/renderer and the GetCamera result before changing render state or dereferencing the view.
+- `Realize` restores stage 0 `TEXTURE_STAGE_ALPHAARG1` to texture after splash draws (#1).

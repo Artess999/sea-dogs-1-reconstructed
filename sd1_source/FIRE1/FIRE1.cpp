@@ -46,6 +46,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -58,6 +62,27 @@ long GAME_ENTITY::Realize(dword, long)
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new FIRE1;
+}
+
+FIRE1::FIRE1()
+{
+    m_textureHandle = -1;
+    m_frame = 0;
+    m_firstNodeHandle = -1;
+    m_secondNodeHandle = -1;
+    m_soundHandle = -1;
+    m_time = 0;
+    m_deltaAccumulator = 0;
+    m_ready = 0;
+    m_textureOffsetX = 0.0f;
+    m_textureOffsetY = 0.0f;
+    m_height = 0.0f;
+    m_offsetX = 0.0f;
+    m_offsetZ = 0.0f;
+    m_secondNode = 0;
+    m_api = 0;
+    m_renderer = 0;
+    m_soundService = 0;
 }
 
 BOOL FIRE1::Init(void *api)
@@ -200,6 +225,9 @@ long FIRE1::ProcessMessage(LPBYTE pData)
     if (!pData)
         return -1;
 
+    pos.x = m_pos.x;
+    pos.y = m_pos.y;
+    pos.z = m_pos.z;
     head = ((MESSAGE_CURSOR *)pData)->head;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
@@ -238,24 +266,30 @@ long FIRE1::ProcessMessage(LPBYTE pData)
         if (m_firstNodeHandle >= 0)
         {
             RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight((dword)m_firstNodeHandle);
-
-            node->kind = 1;
-            node->pos = pos;
-            node->m_exponent = 1.0f;
-            node->m_scale = 3.0f;
-            node->color = CVECTOR(1.0f, 0.46f, 0.2f);
+            if (node)
+            {
+                node->kind = 1;
+                node->pos = pos;
+                node->m_exponent = 1.0f;
+                node->m_scale = 3.0f;
+                node->color = CVECTOR(1.0f, 0.46f, 0.2f);
+            }
         }
 
         m_secondNodeHandle = m_renderer->AddLight();
+        m_secondNode = 0;
         if (m_secondNodeHandle >= 0)
         {
             pos.z += 0.7f;
             m_secondNode = (RENDER_NODE *)m_renderer->GetLight((dword)m_secondNodeHandle);
-            m_secondNode->kind = 2;
-            m_secondNode->pos = pos;
-            m_secondNode->m_exponent = 1.0f;
-            m_secondNode->m_scale = 0.8f;
-            m_secondNode->color = CVECTOR(1.0f, 0.46f, 0.2f);
+            if (m_secondNode)
+            {
+                m_secondNode->kind = 2;
+                m_secondNode->pos = pos;
+                m_secondNode->m_exponent = 1.0f;
+                m_secondNode->m_scale = 0.8f;
+                m_secondNode->color = CVECTOR(1.0f, 0.46f, 0.2f);
+            }
         }
     }
 
@@ -278,7 +312,10 @@ long FIRE1::Execute(dword delta)
     if (m_deltaAccumulator >= (dword)rand() * 100 / 32767 + 100)
     {
         m_deltaAccumulator = 0;
-        m_secondNode->m_scale = (float)rand() * 0.0000076296274f + 0.75f;
+        if (m_secondNode)
+        {
+            m_secondNode->m_scale = (float)rand() * 0.0000076296274f + 0.75f;
+        }
     }
     return 1;
 }

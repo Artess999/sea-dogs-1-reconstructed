@@ -20,14 +20,18 @@ static int *TwnShipyardGold()
 float TWN_SHIPYARD::GetRigPercent()
 {
     if (g_selectedShip->m_rig.m_maxRig <= 0)
-        g_selectedShip->m_rig.m_maxRig = 16;
+        g_selectedShip->m_rig.m_maxRig = PLAYER_RIG_DAMAGE_COUNT;
 
     float total = 0.0f;
     int maxRig = g_selectedShip->m_rig.m_maxRig;
+    if (maxRig > PLAYER_RIG_DAMAGE_COUNT)
+    {
+        maxRig = PLAYER_RIG_DAMAGE_COUNT;
+    }
     if (maxRig > 0)
     {
         int *mask = g_selectedShip->m_rig.m_rigDamage;
-        int rows = g_selectedShip->m_rig.m_maxRig;
+        int rows = maxRig;
         do
         {
             float cleared = 0.0f;
@@ -380,11 +384,18 @@ void TWN_SHIPYARD::Show()
             int record = idf.FindRecord("name", g_playerShip->m_profile.m_location.m_name);
             if (record >= 0)
             {
-                sprintf(islandPath, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", g_gameInfo->language,
-                        idf.FindField(record, "name"));
-                TWN_ReadFile(islandPath, islandDescription, sizeof(islandDescription));
-                sprintf(buffer, m_titleText, islandDescription);
-                m_editTitle->SetText(buffer);
+                const char *islandName = idf.FindField(record, "name");
+                if (islandName)
+                {
+                    sprintf(
+                        islandPath,
+                        "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme",
+                        g_gameInfo->language,
+                        islandName);
+                    TWN_ReadFile(islandPath, islandDescription, sizeof(islandDescription));
+                    sprintf(buffer, m_titleText, islandDescription);
+                    m_editTitle->SetText(buffer);
+                }
             }
         }
         idf.Close();
@@ -396,7 +407,7 @@ void TWN_SHIPYARD::Show()
     m_islandLineCount = 0;
     if (file)
     {
-        while (1)
+        while (m_islandLineCount < TOWN_SHIP_LIST_CAPACITY)
         {
             if (feof(file))
                 break;
@@ -410,6 +421,7 @@ void TWN_SHIPYARD::Show()
             }
             ++m_islandLineCount;
         }
+        fclose(file);
     }
 
     lastClass = -1;
@@ -438,9 +450,17 @@ void TWN_SHIPYARD::Show()
 
             if (lastClass != g_worldData->m_ships[i].m_class)
             {
+                if (m_itemCount >= TOWN_SHIP_LIST_CAPACITY)
+                {
+                    break;
+                }
                 lastClass = g_worldData->m_ships[i].m_class;
                 m_shipListShipIndex[m_itemCount] = g_worldData->m_ships[i].m_class + 100;
                 ++m_itemCount;
+            }
+            if (m_itemCount >= TOWN_SHIP_LIST_CAPACITY)
+            {
+                break;
             }
 
             sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", g_gameInfo->language,
@@ -482,7 +502,13 @@ void TWN_SHIPYARD::Show()
 void TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
-    GAME_SHIP *record = &g_worldData->m_ships[g_shipIndex];
+    GAME_SHIP emptyRecord;
+    memset(&emptyRecord, 0, sizeof(emptyRecord));
+    GAME_SHIP *record = &emptyRecord;
+    if (g_shipIndex >= 0 && g_shipIndex < g_worldData->m_shipCount)
+    {
+        record = &g_worldData->m_ships[g_shipIndex];
+    }
 
     int sellPrice = record->m_sellprice;
     int buyPrice = record->m_buyprice;
@@ -1115,9 +1141,14 @@ void TWN_SHIPYARD::ApplyRepair()
         m_rigBase = m_rigTarget;
         g_selectedShip->m_rig.m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
         if (g_selectedShip->m_rig.m_maxRig <= 0)
-            g_selectedShip->m_rig.m_maxRig = 16;
+            g_selectedShip->m_rig.m_maxRig = PLAYER_RIG_DAMAGE_COUNT;
+        int maxRig = g_selectedShip->m_rig.m_maxRig;
+        if (maxRig > PLAYER_RIG_DAMAGE_COUNT)
+        {
+            maxRig = PLAYER_RIG_DAMAGE_COUNT;
+        }
 
-        for (int row = 0; row < g_selectedShip->m_rig.m_maxRig; ++row)
+        for (int row = 0; row < maxRig; ++row)
         {
             for (int bit = 0; bit < 32; ++bit)
             {

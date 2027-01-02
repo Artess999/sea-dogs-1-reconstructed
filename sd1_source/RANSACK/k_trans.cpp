@@ -191,6 +191,7 @@ void RansackTransfer::Create()
             m_items[itemIndex].m_classMask = classMask & classValue;
             m_items[itemIndex].m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
             sscanf(goodsIdf.FindField(itemIndex, "type"), "%d", &m_items[itemIndex].m_type);
+            memset(m_items[itemIndex].m_params, 0, sizeof(m_items[itemIndex].m_params));
             sscanf(goodsIdf.FindField(itemIndex, "params"), "%d,%d,%d,%d,%d", &m_items[itemIndex].m_params[0],
                    &m_items[itemIndex].m_params[1], &m_items[itemIndex].m_params[2], &m_items[itemIndex].m_params[3],
                    &m_items[itemIndex].m_params[4]);
@@ -220,7 +221,7 @@ void RansackTransfer::Create()
         for (int i = 0; i < RANSACK_TYPE_FORMAT_COUNT; ++i)
         {
             sprintf(Buffer, "t_%d", i);
-            g_ransackPath->GetKeyInto("Transfer", Buffer, m_typeFormats[i]);
+            g_ransackPath->GetKeyInto("Transfer", Buffer, m_typeFormats[i], sizeof(m_typeFormats[i]));
         }
         RECT oneByOne;
         oneByOne.left = 0;
@@ -291,8 +292,6 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
                                 2, 1, m_editShipTovars->m_color, "%d", g_targetShip->m_ship.m_goods[itemIndex]);
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 int RansackTransfer::RenderList()
 {
     RansackBlitScaled(m_screenSurface, m_backgroundSurface, &m_editShipTovars->m_rect, 0, 0, 0);
@@ -345,9 +344,8 @@ int RansackTransfer::RenderList()
     m_slots[1].widget->Update();
     m_slots[2].widget->Update();
     m_redraw = 1;
+    return 1;
 }
-
-#pragma warning(pop)
 
 int RansackTransfer::MouseMove(int delta)
 {

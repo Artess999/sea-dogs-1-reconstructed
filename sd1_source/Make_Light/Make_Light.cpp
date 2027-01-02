@@ -7,6 +7,20 @@
 
 dword g_eventData;
 
+MAKE_LIGHT::MAKE_LIGHT()
+{
+    m_api = 0;
+    m_renderService = 0;
+    m_secondaryService = 0;
+    m_active = 0;
+    m_entryIndex = 0;
+    for (int i = 0; i < (int)(MAKE_LIGHT_ENTRY_CAPACITY); ++i)
+    {
+        m_entries[i].light = -1;
+        m_entries[i].effect = -1;
+    }
+}
+
 BOOL MAKE_LIGHT::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -57,6 +71,10 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
         for (i = 0; i < count; ++i)
         {
             group = (GeometryGroup *)m_renderService->GetTrack((dword)&vertexData, (dword)&triangleData, target, i);
+            if (!group)
+            {
+                continue;
+            }
 
             if (group->m_flags & 0x40)
                 continue;
@@ -76,16 +94,18 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                     if (m_entries[m_entryIndex].light >= 0)
                     {
                         RENDER_NODE *node = (RENDER_NODE *)m_renderService->GetLight(m_entries[m_entryIndex].light);
+                        if (node)
+                        {
+                            node->m_exponent = 1.8f;
+                            node->m_scale = 0.3f;
+                            node->pos = group->m_center;
 
-                        node->m_exponent = 1.8f;
-                        node->m_scale = 0.3f;
-                        node->pos = group->m_center;
-
-                        CVECTOR colour;
-                        colour.x = 0.9f;
-                        colour.y = 0.36f;
-                        colour.z = 0.1f;
-                        node->color = colour;
+                            CVECTOR colour;
+                            colour.x = 0.9f;
+                            colour.y = 0.36f;
+                            colour.z = 0.1f;
+                            node->color = colour;
+                        }
                     }
                 }
 

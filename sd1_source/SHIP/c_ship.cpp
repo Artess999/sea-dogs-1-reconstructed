@@ -23,10 +23,10 @@ BOOL SHIP::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
 
-    g_log = (LOG *)api->GetLog();
     m_api = api;
     if (!api)
         return 0;
+    g_log = (LOG *)api->GetLog();
 
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderService)
@@ -890,7 +890,11 @@ void SHIP::UpdateSails()
     if (m_owner && idfOpened)
     {
         int flagNation = m_owner->m_profile.m_nation;
-        flagTextureName = m_idf.FindField(flagNation, "flag");
+        const char *flagFieldName = m_idf.FindField(flagNation, "flag");
+        if (flagFieldName)
+        {
+            flagTextureName = flagFieldName;
+        }
     }
 
     flagTexture = (word)m_renderService->LoadTextureResource((dword)flagTextureName);
@@ -917,6 +921,10 @@ void SHIP::UpdateSails()
                 nation = m_owner->m_profile.m_nation;
                 sailBase = m_idf.FindField(nation, "sail");
             }
+            if (!sailBase)
+            {
+                sailBase = "pr_prost";
+            }
             sprintf(pathBuffer, "%s_dirk.ft", sailBase);
             int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
             sprintf(pathBuffer, "%s.ft", sailBase);
@@ -925,6 +933,7 @@ void SHIP::UpdateSails()
                                 (dword)textureB, (dword)textureA);
         }
     }
+    m_idf.Close();
 }
 
 int SHIP::LoadDef()
@@ -953,24 +962,52 @@ int SHIP::LoadDef()
         throw g_defErrorBuffer;
     }
 
-    DWORD bytesRead;
-    ReadFile(file, &m_entryCount, sizeof(m_entryCount), &bytesRead, 0);
-    m_cannonId = -1;
     if (m_entries)
         free(m_entries);
     m_entries = 0;
+    m_entryCount = 0;
+
+    DWORD bytesRead;
+    if (!ReadFile(file, &m_entryCount, sizeof(m_entryCount), &bytesRead, 0) || bytesRead != sizeof(m_entryCount))
+    {
+        CloseHandle(file);
+        m_entryCount = 0;
+        return 0;
+    }
+    m_cannonId = -1;
+    if (m_entryCount < 0)
+    {
+        m_entryCount = 0;
+    }
     m_entries = (SHIP_ENTRY *)malloc(sizeof(SHIP_ENTRY) * m_entryCount);
     if (!m_entries)
+    {
+        CloseHandle(file);
+        m_entryCount = 0;
         return 0;
+    }
     memset(m_entries, 0, sizeof(SHIP_ENTRY) * m_entryCount);
 
     SHIP_DEF_RECORD *records = (SHIP_DEF_RECORD *)malloc(sizeof(SHIP_DEF_RECORD) * m_entryCount);
     if (!records)
+    {
+        free(m_entries);
+        m_entries = 0;
+        m_entryCount = 0;
+        CloseHandle(file);
         return 0;
+    }
 
-    ReadFile(file, records, sizeof(SHIP_DEF_RECORD) * m_entryCount, &bytesRead, 0);
-    if (bytesRead != (DWORD)(sizeof(SHIP_DEF_RECORD) * m_entryCount))
+    if (!ReadFile(file, records, sizeof(SHIP_DEF_RECORD) * m_entryCount, &bytesRead, 0)
+        || bytesRead != (DWORD)(sizeof(SHIP_DEF_RECORD) * m_entryCount))
+    {
+        free(records);
+        free(m_entries);
+        m_entries = 0;
+        m_entryCount = 0;
+        CloseHandle(file);
         return 0;
+    }
     CloseHandle(file);
 
     int recordCount = m_entryCount;

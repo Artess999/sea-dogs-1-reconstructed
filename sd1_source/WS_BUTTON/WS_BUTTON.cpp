@@ -23,6 +23,34 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
+WS_BUTTON::WS_BUTTON()
+{
+    m_id = 0;
+    unk_08 = 0;
+    m_visible = 0;
+    memset(m_pad, 0, sizeof(m_pad));
+    m_api = 0;
+    m_service = 0;
+    memset(m_data, 0, sizeof(m_data));
+    m_state = 0;
+    memset(unk_Pad2, 0, sizeof(unk_Pad2));
+    m_repeatDelay = 0;
+    m_holdTime = 0;
+    m_flags = 0;
+    memset(&m_textRect, 0, sizeof(m_textRect));
+    m_repeatStep = 0;
+    unk_10C0 = 0;
+    m_ready = 0;
+    m_screenWidth = 0;
+    m_screenHeight = 0;
+    m_texture = INVALID_TEXTURE;
+    memset(&m_rect, 0, sizeof(m_rect));
+    unk_10E4 = 1;
+    m_target = -1;
+    m_bg = -1;
+    m_handle = 0;
+}
+
 void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
     memset(box, 0, sizeof(WS_BOX));
@@ -69,6 +97,10 @@ void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 BOOL WS_BUTTON::Init(void *api)
 {
     m_api = (VAPI *)api;
+    m_bg = -1;
+    m_ready = 0;
+    m_repeatStep = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
 
     if (!api)
         return 0;
@@ -152,6 +184,11 @@ void WS_BUTTON::SetText()
 
 long WS_BUTTON::Execute(dword delta)
 {
+    if (!m_ready)
+    {
+        return 0;
+    }
+
     POINT point;
     GetCursorPos(&point);
 
@@ -328,7 +365,16 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            strncpy(m_data, cursor.PeekText(), length);
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(m_data))
+            {
+                length = (long)sizeof(m_data) - 1;
+            }
+
+            strncpy(m_data, cursor.PeekText(), (size_t)length);
             m_data[length] = 0;
             break;
         }
@@ -357,8 +403,14 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(text))
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(text))
+            {
                 length = (long)sizeof(text) - 1;
+            }
 
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), length);

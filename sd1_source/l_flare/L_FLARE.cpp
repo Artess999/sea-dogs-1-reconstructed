@@ -54,6 +54,15 @@ BOOL L_FLARE::Init(void *api)
 
 long L_FLARE::Realize(dword, long)
 {
+    if (!m_sunValid)
+    {
+        return 0;
+    }
+    if (!m_view || !m_renderer)
+    {
+        return 0;
+    }
+
     CVECTOR viewPos, viewAngles;
     ENGINE_CAMERA_RECORD *view = m_view;
     long height = view->m_rect.bottom - view->m_rect.top;
@@ -171,6 +180,11 @@ long L_FLARE::Realize(dword, long)
 
 void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 {
+    if (!m_view || !m_renderer)
+    {
+        return;
+    }
+
     ENGINE_CAMERA_RECORD *view = m_view;
     long viewSize[2];
     viewSize[0] = view->m_rect.right - view->m_rect.left;

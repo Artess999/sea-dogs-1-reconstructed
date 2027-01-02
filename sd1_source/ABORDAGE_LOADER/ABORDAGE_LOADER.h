@@ -99,6 +99,7 @@ public:
 class ABORDAGE_LOADER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    ABORDAGE_LOADER();
     virtual ~ABORDAGE_LOADER();
     virtual BOOL Init(void *api);
     virtual long Execute(dword);

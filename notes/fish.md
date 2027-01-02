@@ -264,3 +264,10 @@ None: all 27 function rows are raw 100%.
   - reccmp --nolib: 27/27 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #108: Re-arms `m_spawnTimer` after a failed spawn tick instead of leaving it permanently zero; successful spawn keeps timer at zero and starts normal movement.
+- #109: `FISH` constructor initializes `m_flags` to zero before `Init` sets bit 0.
+- #499: `FISH_GROUP::Init(x, z)` now offsets the spawn position by the supplied camera/player coordinates.
+- #518: Unit visibility is initialized in constructor, no longer cleared by `FISH_UNIT::Update`, and `FISH::Realize` skips units whose `m_visible` flag is false.

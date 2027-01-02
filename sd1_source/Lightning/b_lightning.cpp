@@ -11,10 +11,32 @@ __declspec(dllexport) Entity *CreateEntity()
     return new LIGHTNING;
 }
 
+LIGHTNING::LIGHTNING()
+{
+    m_timer = 0;
+    m_handle = -1;
+    m_texture = -1;
+    unk_164 = 0;
+    m_pointCount = 0;
+    m_life = 0;
+    m_progress = 0;
+    m_triangleCursor = 0;
+    m_vertexCursor = 0;
+    m_active = 0;
+    m_quadVisible = 0;
+    m_thunder = 0;
+    m_view = 0;
+    m_api = 0;
+    m_service = 0;
+    m_sound = 0;
+}
+
 LIGHTNING::~LIGHTNING()
 {
-    if (m_handle >= 0)
+    if (m_service && m_handle >= 0)
+    {
         m_service->RemoveLight((dword)m_handle);
+    }
 }
 
 BOOL LIGHTNING::Init(void *api)
@@ -138,16 +160,33 @@ long LIGHTNING::Realize(dword delta, long)
     if (m_handle >= 0 && !m_quadVisible)
     {
         LIGHTNING_QUAD *quad = (LIGHTNING_QUAD *)m_service->GetLight((dword)m_handle);
-        quad->m_kind = 2;
-        quad->m_exponent = 0;
-        quad->m_scale = 3.0f;
-        quad->pos = m_points[m_progress + 2];
-        CVECTOR color;
-        color.x = 1.0f;
-        color.y = 0.8f;
-        color.z = 0.8f;
-        quad->color = color;
-        m_quadVisible = 1;
+        if (quad)
+        {
+            quad->m_kind = 2;
+            quad->m_exponent = 0;
+            quad->m_scale = 3.0f;
+            if (m_pointCount > 0)
+            {
+                int pointIndex = m_progress + 2;
+                if (pointIndex >= m_pointCount)
+                {
+                    pointIndex = m_pointCount - 1;
+                }
+                quad->pos = m_points[pointIndex];
+            }
+            else
+            {
+                quad->pos.x = 0.0f;
+                quad->pos.y = 0.0f;
+                quad->pos.z = 0.0f;
+            }
+            CVECTOR color;
+            color.x = 1.0f;
+            color.y = 0.8f;
+            color.z = 0.8f;
+            quad->color = color;
+            m_quadVisible = 1;
+        }
     }
 
     m_service->ApplyTransform((dword)&m_matrix);
@@ -372,8 +411,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     secondTriangle[2].color = 0x00808080;
     secondTriangle[2].color2 = 0xFF000000;
-    secondTriangle[2].x = (float)m_view->m_rect.top;
-    secondTriangle[2].y = (float)m_view->m_rect.left;
+    secondTriangle[2].x = (float)m_view->m_rect.left;
+    secondTriangle[2].y = (float)m_view->m_rect.top;
     secondTriangle[2].z = 0.001f;
     secondTriangle[2].rhw = 0.5f;
     secondTriangle[2].u = 0.0f;

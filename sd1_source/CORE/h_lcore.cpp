@@ -332,7 +332,10 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += sizeof(dword);
                 if (targetIndex >= 0 && targetIndex != m_selectedPlayer)
                 {
-                    memcpy(&m_players[targetIndex]->m_profile.m_location, payload, sizeof(PLAYER_LOCATION));
+                    if (targetIndex < m_playerCount)
+                    {
+                        memcpy(&m_players[targetIndex]->m_profile.m_location, payload, sizeof(PLAYER_LOCATION));
+                    }
                     payload += sizeof(PLAYER_LOCATION);
                     break;
                 }

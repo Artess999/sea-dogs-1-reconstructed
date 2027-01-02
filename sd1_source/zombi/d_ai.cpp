@@ -69,6 +69,10 @@ int ZOMBI::ScanZombies()
         if (zombieId != (int)m_id)
         {
             GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity(zombieId);
+            if (!zombie)
+            {
+                continue;
+            }
             if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.05f)
                 nearby = 1;
             if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 0.7f)
@@ -110,6 +114,10 @@ int ZOMBI::ScanMen()
         if (manId != (int)m_id)
         {
             GAME_ENTITY *man = (GAME_ENTITY *)m_api->GetEntity(manId);
+            if (!man)
+            {
+                continue;
+            }
             if (CalcDistance(m_value[0], m_value[2], man->m_pos.x, man->m_pos.z) < 1.5f)
                 nearby = 1;
             if (CalcDistance(m_value[0], m_value[2], man->m_pos.x, man->m_pos.z) < 0.7f)
@@ -145,6 +153,10 @@ BOOL ZOMBI::IsFacing(int id)
         return 1;
 
     GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
+    if (!target)
+    {
+        return 0;
+    }
     float targetTurns = target->m_dir.y * 0.15915494f;
     float selfTurns = m_value[4] * 0.15915494f;
     return (BOOL)(fabs((targetTurns - (int)targetTurns) - (selfTurns - (int)selfTurns)) < 0.4f);
@@ -403,13 +415,23 @@ void ZOMBI::UpdateAI(dword delta)
 
     if (m_needPathPoint)
     {
-        srand((dword)rand() * GetTickCount() % m_id);
+        if (m_id)
+        {
+            srand((dword)rand() * GetTickCount() % m_id);
+        }
+        else
+        {
+            srand((dword)rand() * GetTickCount());
+        }
         int selectedPoint = SelectPathPoint();
         m_pathPointIndex = (dword)selectedPoint;
         if (selectedPoint == m_lastPathPointIndex)
         {
             int pointCount = m_filteredCount;
-            m_pathPointIndex = (m_lastPathPointIndex + rand() % pointCount) % pointCount;
+            if (pointCount > 0)
+            {
+                m_pathPointIndex = (m_lastPathPointIndex + rand() % pointCount) % pointCount;
+            }
         }
         int newPointIndex = (int)m_pathPointIndex;
         m_needPathPoint = 0;
@@ -463,9 +485,9 @@ void ZOMBI::UpdateAI(dword delta)
             {
                 float speechX = m_value[0];
                 speechPosition[0] = speechX;
-                float speechY = m_value[0];
+                float speechY = m_value[1];
                 speechPosition[1] = speechY;
-                float speechZ = m_value[0];
+                float speechZ = m_value[2];
                 speechPosition[2] = speechZ;
                 m_speechHandle = m_soundService->PlaySoundByName("nSpeech", (dword)speechPosition, 0);
                 m_remainingActions = 1;
@@ -527,6 +549,10 @@ void ZOMBI::SetRingActions(int action1, int action2, int action3, int action4)
 
 void ZOMBI::AddTrajectoryPoint(float x, float z)
 {
+    if (m_pointCount >= ZOMBI_POINT_CAPACITY)
+    {
+        return;
+    }
     m_points[m_pointCount].x = x;
     m_points[m_pointCount].z = z;
     m_points[m_pointCount].y = 0.3f;
@@ -601,26 +627,41 @@ long ZOMBI::Execute(dword delta)
                 if (targetEntityId >= 0)
                 {
                     GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)targetEntityId);
-                    float dx = target->m_pos.x - m_model->m_pos.x;
-                    float dz = target->m_pos.z - m_model->m_pos.z;
-                    const float &fwd = dx * sin(m_model->m_dir.y) + dz * cos(m_model->m_dir.y);
-                    float side = dx * cos(m_model->m_dir.y) - dz * sin(m_model->m_dir.y);
-                    if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
-                        m_model->m_dir.y += 0.052359879f;
+                    if (!target)
+                    {
+                        m_trackingEntity = 0;
+                    }
                     else
                     {
-                        if (fabs(side) < 0.06283185482025147)
+                        float dx = target->m_pos.x - m_model->m_pos.x;
+                        float dz = target->m_pos.z - m_model->m_pos.z;
+                        const float &fwd = dx * sin(m_model->m_dir.y) + dz * cos(m_model->m_dir.y);
+                        float side = dx * cos(m_model->m_dir.y) - dz * sin(m_model->m_dir.y);
+                        if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                         {
-                            int actionStateValue = (int)m_actionState;
-                            m_trackingEntity = 0;
-                            if (actionStateValue == 0)
-                                m_attackPending = 1;
-                        }
-                        if (side > 0.062831856f)
                             m_model->m_dir.y += 0.052359879f;
+                        }
+                        else
+                        {
+                            if (fabs(side) < 0.06283185482025147)
+                            {
+                                int actionStateValue = (int)m_actionState;
+                                m_trackingEntity = 0;
+                                if (actionStateValue == 0)
+                                {
+                                    m_attackPending = 1;
+                                }
+                            }
+                            if (side > 0.062831856f)
+                            {
+                                m_model->m_dir.y += 0.052359879f;
+                            }
+                        }
+                        if (side < -0.062831856f)
+                        {
+                            m_model->m_dir.y -= 0.052359879f;
+                        }
                     }
-                    if (side < -0.062831856f)
-                        m_model->m_dir.y -= 0.052359879f;
                 }
             }
 
@@ -871,6 +912,10 @@ long ZOMBI::Realize(dword delta, long viewIndex)
 
     int landId = (int)m_api->FindEntityByName("land_sector", 0);
     LAND_SECTOR *landSector = (LAND_SECTOR *)m_api->GetEntity((dword)landId);
+    if (!landSector)
+    {
+        return 0;
+    }
 
     targetPair[0] = landSector->m_primaryModelId;
     targetPair[1] = -1;
@@ -964,8 +1009,12 @@ void ZOMBI::LoadActions(const char *filename)
     char modelFileName[200];
     char animFileName[100];
     char animFilePath[200];
+    animFileName[0] = 0;
+    animFilePath[0] = 0;
+    memset(m_actions, 0, sizeof(m_actions));
 
-    strcpy(modelFileName, filename);
+    strncpy(modelFileName, filename, sizeof(modelFileName) - 1);
+    modelFileName[sizeof(modelFileName) - 1] = 0;
     int pathLength = (int)strlen(modelFileName) + 1;
     int separatorIndex = pathLength - 1;
     if (modelFileName[separatorIndex] != '\\')
@@ -974,18 +1023,29 @@ void ZOMBI::LoadActions(const char *filename)
             --separatorIndex;
         while (separatorIndex >= 0 && modelFileName[separatorIndex] != '\\');
     }
-    strcpy(animFilePath, &modelFileName[separatorIndex + 1]);
+    strncpy(animFilePath, &modelFileName[separatorIndex + 1], sizeof(animFilePath) - 1);
+    animFilePath[sizeof(animFilePath) - 1] = 0;
     strcpy(modelFileName, animFilePath);
 
     if (m_idf.Open("RESOURCE\\WORLDS\\anim_types.idf"))
     {
-        for (int recordIndex = 0; recordIndex <= m_idf.m_recordCount; ++recordIndex)
+        for (int recordIndex = 0; recordIndex < m_idf.m_recordCount; ++recordIndex)
         {
-            if (!_strcmpi(m_idf.FindField(recordIndex, "name"), modelFileName))
+            const char *nameField = m_idf.FindField(recordIndex, "name");
+            if (!nameField)
             {
-                strcpy(animFilePath, "RESOURCE\\WORLDS\\CHARACTERS\\");
-                strcat(animFilePath, m_idf.FindField(recordIndex, "anim_file"));
-                strcpy(animFileName, m_idf.FindField(recordIndex, "anim_file"));
+                continue;
+            }
+            if (!_strcmpi(nameField, modelFileName))
+            {
+                const char *animFileField = m_idf.FindField(recordIndex, "anim_file");
+                if (animFileField)
+                {
+                    _snprintf(animFilePath, sizeof(animFilePath), "RESOURCE\\WORLDS\\CHARACTERS\\%s", animFileField);
+                    animFilePath[sizeof(animFilePath) - 1] = 0;
+                    strncpy(animFileName, animFileField, sizeof(animFileName) - 1);
+                    animFileName[sizeof(animFileName) - 1] = 0;
+                }
                 break;
             }
         }
@@ -996,19 +1056,25 @@ void ZOMBI::LoadActions(const char *filename)
         {
             m_noIdleSound = 1;
         }
-        else if (m_idf.Open(animFilePath))
+        else if (animFilePath[0] && m_idf.Open(animFilePath))
         {
             int recordIndex = 0;
-            memset(m_actions, 0, sizeof(m_actions));
-            while (1)
+            while (recordIndex < m_idf.m_recordCount)
             {
-                if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
+                const char *nameField = m_idf.FindField(recordIndex, "name");
+                if (!nameField)
+                {
                     break;
+                }
+                if (strlen(nameField) == 1)
+                {
+                    break;
+                }
                 int actionIndex = 0;
                 bool matched = false;
-                while (1)
+                while (actionIndex < ZOMBI_ACTION_NAME_ROW_COUNT)
                 {
-                    if (_strcmpi(m_idf.FindField(recordIndex, "name"), actionNames[actionIndex]) == 0)
+                    if (_strcmpi(nameField, actionNames[actionIndex]) == 0)
                     {
                         matched = true;
                         break;
@@ -1022,9 +1088,17 @@ void ZOMBI::LoadActions(const char *filename)
                     ++recordIndex;
                     continue;
                 }
-                sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
-                sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
-                sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
+                sscanf(nameField, "%23s", m_actions[actionIndex].name);
+                const char *startField = m_idf.FindField(recordIndex, "start_action");
+                if (startField)
+                {
+                    sscanf(startField, "%d", &m_actions[actionIndex].start_action);
+                }
+                const char *endField = m_idf.FindField(recordIndex, "end_action");
+                if (endField)
+                {
+                    sscanf(endField, "%d", &m_actions[actionIndex].end_action);
+                }
                 const char *speedField = m_idf.FindField(recordIndex, "speed");
                 if (speedField)
                 {
@@ -1040,21 +1114,22 @@ void ZOMBI::LoadActions(const char *filename)
 void ZOMBI::LoadSounds(const char *name)
 {
     char fileName[80];
-    strcpy(fileName, "RESOURCE\\WORLDS\\locations\\snd\\");
-    strcat(fileName, name);
-    strcat(fileName, ".snd");
+    _snprintf(fileName, sizeof(fileName), "RESOURCE\\WORLDS\\locations\\snd\\%s.snd", name);
+    fileName[sizeof(fileName) - 1] = 0;
     FILE *soundFile = fopen(fileName, "r");
-    fscanf(soundFile, "%s", m_sndNames[0]);
-    fscanf(soundFile, "%s", m_sndNames[1]);
-    fscanf(soundFile, "%s", m_sndNames[2]);
-    fscanf(soundFile, "%s", m_sndNames[3]);
-    fscanf(soundFile, "%s", m_sndNames[4]);
-    fscanf(soundFile, "%s", m_sndNames[5]);
-    fscanf(soundFile, "%s", m_sndNames[6]);
-    fscanf(soundFile, "%s", m_sndNames[7]);
-    fscanf(soundFile, "%s", m_sndNames[8]);
-    fscanf(soundFile, "%s", m_sndNames[9]);
-    fscanf(soundFile, "%s", m_sndNames[10]);
-    fscanf(soundFile, "%s", m_sndNames[11]);
+    if (!soundFile)
+    {
+        return;
+    }
+    char tokenFormat[16];
+    _snprintf(tokenFormat, sizeof(tokenFormat), "%%%ds", ZOMBI_SOUND_NAME_CAPACITY - 1);
+    tokenFormat[sizeof(tokenFormat) - 1] = 0;
+    for (int slotIndex = 0; slotIndex < ZOMBI_SOUND_SLOT_COUNT; ++slotIndex)
+    {
+        if (fscanf(soundFile, tokenFormat, m_sndNames[slotIndex]) != 1)
+        {
+            m_sndNames[slotIndex][0] = 0;
+        }
+    }
     fclose(soundFile);
 }

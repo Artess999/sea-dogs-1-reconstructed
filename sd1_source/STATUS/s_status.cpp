@@ -44,13 +44,15 @@ STATUS::~STATUS()
 BOOL STATUS::Init(void *__api)
 {
     VAPI *api = (VAPI *)__api;
+    if (!api)
+    {
+        return 0;
+    }
     g_log = (LOG *)api->GetLog();
     DeleteFileA("status.err");
     try
     {
         g_api = api;
-        if (!api)
-            return 0;
 
         g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface(-1);
         if (!g_dispatch)

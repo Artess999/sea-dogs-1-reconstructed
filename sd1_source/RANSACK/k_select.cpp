@@ -13,4 +13,5 @@ int RansackTransfer::SelectItem(int index)
             item->m_params[3], item->m_params[4]);
     m_editChars->SetText(Buffer);
     m_redraw = 1;
+    return m_selectedIndex;
 }

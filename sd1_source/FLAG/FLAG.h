@@ -128,12 +128,15 @@ class FLAG : public GAME_ENTITY
 public:
     virtual ~FLAG()
     {
-        FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
-        if (mesh)
+        if (m_handle > 0)
         {
-            delete mesh->faces;
-            delete mesh->vertices;
-            delete mesh;
+            FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
+            if (mesh)
+            {
+                delete[] mesh->faces;
+                delete[] mesh->vertices;
+                delete mesh;
+            }
             m_handle = 0;
         }
     }

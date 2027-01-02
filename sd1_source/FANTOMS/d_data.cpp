@@ -25,9 +25,10 @@ int WORLD_DATA::CheckShips()
     m_shipCount = 0;
     memset(m_ships, 0, sizeof(m_ships));
 
-    while (1)
+    while (m_shipCount < WORLD_SHIP_CAPACITY)
     {
         GAME_SHIP *ship = &m_ships[m_shipCount];
+        memset(ship, 0, sizeof(*ship));
 
         if (!m_idf.FindField(m_shipCount, "class"))
             break;
@@ -78,9 +79,10 @@ int WORLD_DATA::CheckCannons()
 
     m_cannonCount = 0;
 
-    while (1)
+    while (m_cannonCount < WORLD_CANNON_CAPACITY)
     {
         GAME_CANNON *cannon = &m_cannons[m_cannonCount];
+        memset(cannon, 0, sizeof(*cannon));
 
         const char *name = m_idf.FindField(m_cannonCount, "name");
         if (!name)
@@ -88,7 +90,7 @@ int WORLD_DATA::CheckCannons()
 
         SetString(cannon->m_name, name);
         SetString(cannon->m_filename, GetField(m_cannonCount, "filename"));
-        sscanf(GetField(m_cannonCount, "firerange"), "%d", &cannon->m_firerange);
+        sscanf(GetField(m_cannonCount, "firerange"), "%f", &cannon->m_firerange);
         sscanf(GetField(m_cannonCount, "damage"), "%f", &cannon->m_damage);
         sscanf(GetField(m_cannonCount, "reloadtime"), "%d", &cannon->m_reloadtime);
         sscanf(GetField(m_cannonCount, "weight"), "%d", &cannon->m_weight);
@@ -135,15 +137,16 @@ int WORLD_DATA::CheckNations()
 
     m_nationCount = 0;
 
-    while (1)
+    while (m_nationCount < WORLD_NATION_CAPACITY)
     {
         GAME_NATION *nation = &m_nations[m_nationCount];
+        memset(nation, 0, sizeof(*nation));
         const char *name = m_idf.FindField(m_nationCount, "name");
         if (!name || !strlen(name))
             break;
 
         SetString(nation->m_name, name);
-        SetString(nation->m_filename, m_idf.FindField(m_nationCount, "filename"));
+        SetString(nation->m_filename, 0);
         SetString(nation->m_text, m_idf.FindField(m_nationCount, "text"));
         SetString(nation->m_music, m_idf.FindField(m_nationCount, "music"));
         ++m_nationCount;
@@ -178,15 +181,14 @@ int WORLD_DATA::CheckOfficers()
 
     m_officerCount = 0;
 
-    while (1)
+    while (m_officerCount < (int)(WORLD_OFFICER_CAPACITY))
     {
-        GAME_OFFICER *officer = &m_officers[m_officerCount];
-        memset(officer, 0, sizeof(GAME_OFFICER));
-
         const char *name = m_idf.FindField(m_officerCount, "name");
         if (!name)
             break;
 
+        GAME_OFFICER *officer = &m_officers[m_officerCount];
+        memset(officer, 0, sizeof(GAME_OFFICER));
         SetString(officer->m_name, name);
         sscanf(GetField(m_officerCount, "class"), "%d", &officer->m_class);
         sscanf(GetField(m_officerCount, "shipclass"), "%d", &officer->m_shipclass);

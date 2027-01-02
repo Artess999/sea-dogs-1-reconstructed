@@ -34,6 +34,8 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 TWN_FONTOMS::TWN_FONTOMS()
 {
+    memset(m_actions, 0, sizeof(m_actions));
+    m_target = 0;
 }
 
 TWN_FONTOMS::~TWN_FONTOMS()
@@ -99,13 +101,17 @@ long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
     if (head.type == MSG_CHARACTER_CONFIGURE)
     {
+        GAME_ENTITY *target = m_target;
+        if (!target)
+        {
+            return 0;
+        }
         m_contextId = cursor.PeekWord();
         cursor.SkipWords(1);
         m_flag = 1;
         TWN_WORD_FLOAT wordValue;
         wordValue.word = cursor.PeekWord();
         cursor.SkipWords(1);
-        GAME_ENTITY *target = m_target;
         target->m_pos.x = wordValue.value;
         wordValue.word = cursor.PeekWord();
         cursor.SkipWords(1);
@@ -135,27 +141,36 @@ int TWN_FONTOMS::CheckZombi()
         if (id != (int)m_id)
         {
             GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
-            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
-                nearby = 1;
-            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
+            if (target)
             {
-                float dx = target->m_pos.x - m_pos.x;
-                float dz = target->m_pos.z - m_pos.z;
-                const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
-                float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
-                if (fwd > g_zeroF)
+                if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
                 {
-                    if (fabs(side) < g_dist2)
+                    nearby = 1;
+                }
+                if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
+                {
+                    float dx = target->m_pos.x - m_pos.x;
+                    float dz = target->m_pos.z - m_pos.z;
+                    const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
+                    float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
+                    if (fwd > g_zeroF)
                     {
-                        found = 1;
-                        m_targetId = id;
-                    }
-                    else
-                    {
-                        if (side < g_zeroF)
-                            left = 1;
-                        if (side > g_zeroF)
-                            right = 1;
+                        if (fabs(side) < g_dist2)
+                        {
+                            found = 1;
+                            m_targetId = id;
+                        }
+                        else
+                        {
+                            if (side < g_zeroF)
+                            {
+                                left = 1;
+                            }
+                            if (side > g_zeroF)
+                            {
+                                right = 1;
+                            }
+                        }
                     }
                 }
             }
@@ -178,27 +193,36 @@ int TWN_FONTOMS::CheckMan()
         if (id != (int)m_id)
         {
             GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
-            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
-                nearby = 1;
-            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
+            if (target)
             {
-                float dx = target->m_pos.x - m_pos.x;
-                float dz = target->m_pos.z - m_pos.z;
-                const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
-                float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
-                if (fwd > g_zeroF)
+                if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
                 {
-                    if (fabs(side) < g_dist2)
+                    nearby = 1;
+                }
+                if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
+                {
+                    float dx = target->m_pos.x - m_pos.x;
+                    float dz = target->m_pos.z - m_pos.z;
+                    const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
+                    float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
+                    if (fwd > g_zeroF)
                     {
-                        found = 1;
-                        m_targetId = id;
-                    }
-                    else
-                    {
-                        if (side < g_zeroF)
-                            left = 1;
-                        if (side > g_zeroF)
-                            right = 1;
+                        if (fabs(side) < g_dist2)
+                        {
+                            found = 1;
+                            m_targetId = id;
+                        }
+                        else
+                        {
+                            if (side < g_zeroF)
+                            {
+                                left = 1;
+                            }
+                            if (side > g_zeroF)
+                            {
+                                right = 1;
+                            }
+                        }
                     }
                 }
             }
@@ -434,20 +458,27 @@ void TWN_FONTOMS::LoadActions(const char *filename)
 
     int record;
     IDF *file = &m_file;
+    memset(m_actions, 0, sizeof(m_actions));
     if (file->Open(filename))
     {
         record = 0;
-        memset(m_actions, 0, sizeof(m_actions));
         while (1)
         {
-            if (strlen(file->FindField(record, "name")) == 1)
+            const char *nameField = file->FindField(record, "name");
+            if (!nameField)
+            {
                 break;
+            }
+            if (strlen(nameField) == 1)
+            {
+                break;
+            }
 
             int row = 0;
             bool matched = false;
             while (1)
             {
-                if (strcmp(file->FindField(record, "name"), names[row]) == 0)
+                if (strcmp(nameField, names[row]) == 0)
                 {
                     matched = true;
                     break;
@@ -462,9 +493,18 @@ void TWN_FONTOMS::LoadActions(const char *filename)
                 ++record;
                 continue;
             }
-            sscanf(file->FindField(record, "name"), "%s", m_actions[row].name);
-            sscanf(file->FindField(record, "start_action"), "%d", &m_actions[row].start_action);
-            sscanf(file->FindField(record, "end_action"), "%d", &m_actions[row].end_action);
+            _snprintf(m_actions[row].name, sizeof(m_actions[row].name), "%s", nameField);
+            m_actions[row].name[TWN_ACTION_NAME_CAPACITY - 1] = 0;
+            const char *startField = file->FindField(record, "start_action");
+            if (startField)
+            {
+                sscanf(startField, "%d", &m_actions[row].start_action);
+            }
+            const char *endField = file->FindField(record, "end_action");
+            if (endField)
+            {
+                sscanf(endField, "%d", &m_actions[row].end_action);
+            }
             const char *speedField = file->FindField(record, "speed");
             if (speedField)
             {

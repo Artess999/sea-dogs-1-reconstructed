@@ -40,6 +40,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -57,7 +61,16 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 BOOL LINKER::Init(void *api)
 {
     m_api = (VAPI *)api;
+    if (!m_api)
+    {
+        return 0;
+    }
+
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_service)
+    {
+        return 0;
+    }
 
     m_texture = INVALID_TEXTURE;
     m_nodeId = -1;
@@ -71,6 +84,11 @@ BOOL LINKER::Init(void *api)
 
 long LINKER::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);

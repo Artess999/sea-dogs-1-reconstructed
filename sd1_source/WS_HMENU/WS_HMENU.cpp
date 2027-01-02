@@ -22,6 +22,37 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
+WS_HMENU::WS_HMENU()
+{
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    memset(m_pad, 0, sizeof(m_pad));
+    m_api = 0;
+    m_service = 0;
+    m_widget = 0;
+    m_count = 0;
+    m_current = -1;
+    memset(m_rows, 0, sizeof(m_rows));
+    m_top = 0.0f;
+    m_height = 0.0f;
+    memset(unk_Pad2, 0, sizeof(unk_Pad2));
+    m_flags = 0;
+    memset(&m_clip, 0, sizeof(m_clip));
+    m_pressed = 0;
+    m_inside = 0;
+    unk_21D0 = 0;
+    m_ready = 0;
+    m_size[0] = 0;
+    m_size[1] = 0;
+    m_texture = INVALID_TEXTURE;
+    memset(&m_rect, 0, sizeof(m_rect));
+    unk_21F4 = 1;
+    m_target = -1;
+    m_bg = -1;
+    m_handle = 0;
+}
+
 void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
     memset(box, 0, sizeof(*box));
@@ -68,6 +99,15 @@ void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 BOOL WS_HMENU::Init(void *api)
 {
     m_api = (VAPI *)api;
+    m_bg = -1;
+    m_ready = 0;
+    m_flags = 0;
+    m_pressed = 0;
+    m_inside = 0;
+    m_top = 0.0f;
+    m_height = 0.0f;
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_clip, 0, sizeof(m_clip));
 
     if (!api)
         return 0;
@@ -226,8 +266,10 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count + 1 >= (int)(WS_HMENU_ROW_COUNT))
+            if (m_count >= (int)(WS_HMENU_ROW_COUNT))
+            {
                 break;
+            }
 
             long length = cursor.PeekWord();
             cursor.SkipWords(1);

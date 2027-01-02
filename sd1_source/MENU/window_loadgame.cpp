@@ -132,7 +132,9 @@ int LoadGameWindow::RefreshFiles()
             FILE *file = fopen(Buffer, "rb");
             if (file)
             {
-                fread(m_saveFiles[m_count].description, 1, sizeof(m_saveFiles[m_count].description), file);
+                size_t readCount =
+                    fread(m_saveFiles[m_count].description, 1, sizeof(m_saveFiles[m_count].description) - 1, file);
+                m_saveFiles[m_count].description[readCount] = 0;
                 fclose(file);
             }
             ++m_count;
@@ -160,6 +162,7 @@ int LoadGameWindow::RefreshFiles()
         m_scrollBox->SetScrollPos(scroll);
         return (int)FindClose(hFind);
     }
+    return 0;
 }
 
 int LoadGameWindow::DeleteSelectedFile()
@@ -247,7 +250,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
             switch (wParam)
             {
                 case VK_RETURN:
-                    sprintf(Buffer, m_saveFiles[m_selected].name);
+                    sprintf(Buffer, "%s", m_saveFiles[m_selected].name);
                     AppendSaveExtension(Buffer);
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                          strlen(Buffer) + 1, Buffer);
@@ -326,7 +329,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     m_lastClickTick = GetTickCount();
                     if (m_selected == index && elapsed <= 0x190)
                     {
-                        sprintf(Buffer, m_saveFiles[m_selected].name);
+                        sprintf(Buffer, "%s", m_saveFiles[m_selected].name);
                         AppendSaveExtension(Buffer);
                         VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0,
                                                              g_strSaveRequestTag, strlen(Buffer) + 1, Buffer);
@@ -463,7 +466,7 @@ void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window)
                 window->RenderFiles();
                 break;
             case 1:
-                sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
+                sprintf(Buffer, "%s", window->m_saveFiles[window->m_selected].name);
                 AppendSaveExtension(Buffer);
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
@@ -503,7 +506,7 @@ void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
             {
                 g_soundApi->PlaySoundByName("click", 0, 0);
                 char Buffer[256];
-                sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
+                sprintf(Buffer, "%s", window->m_saveFiles[window->m_selected].name);
                 AppendSaveExtension(Buffer);
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
@@ -547,8 +550,18 @@ int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
         Destination[panel->m_lines[line].count] = 0;
         int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
         int y = centerY - panel->m_fontSize / 2;
-        MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                     panel->m_color, Destination);
+        MenuDrawText(
+            g_menuFont,
+            panel->m_fontName,
+            panel->m_fontSize,
+            window->m_screenSurface,
+            x,
+            y,
+            1,
+            1,
+            panel->m_color,
+            "%s",
+            Destination);
     }
 
     if (panel->m_blinkState)
@@ -566,6 +579,7 @@ int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
                                   - g_cursorBlinkOffset * g_uiScaleX),
                             centerY - panel->m_fontSize / 2, 0, 1, panel->m_color, "| ");
     }
+    return 0;
 }
 
 void __fastcall LoadGameDeleteConfirm(int notifyData, int button)

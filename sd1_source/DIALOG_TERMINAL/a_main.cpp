@@ -10,6 +10,26 @@
 
 #define DIALOG_TERMINAL_ENTRY_BUFFER_CAPACITY 260
 
+static void CopyBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t length = strlen(source);
+    if (length >= capacity)
+    {
+        length = capacity - 1;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
 dword g_colorNpcName = 0x005A6464;
 dword g_colorNpcSpeech = 0x00BFF0E1;
 dword g_colorOurSpeechNormal = 0x00FFFFFF;
@@ -78,6 +98,20 @@ void DT_QUAD::Setup(RECT_F rect)
 
 DIALOG_TERMINAL::DIALOG_TERMINAL()
 {
+    m_api = 0;
+    m_event = 0;
+    m_service = 0;
+    m_api2d = 0;
+    m_font = INVALID_FONT;
+    m_fontShadow = INVALID_FONT;
+    m_fontShadowFlag = 0;
+    m_popup = 0;
+    m_savedCursorMode = 0;
+    m_fontSize = 4;
+    m_fontName[0] = 0;
+    m_lineHeight = 0;
+    m_screenW = 0;
+    m_screenH = 0;
     m_dialogId = 0;
     unk_25D74[0] = 0;
     m_dialogName[0] = 0;
@@ -101,12 +135,23 @@ DIALOG_TERMINAL::DIALOG_TERMINAL()
 
 DIALOG_TERMINAL::~DIALOG_TERMINAL()
 {
-    m_api->ReleaseFontPage(m_font);
-    m_api->ReleaseFontPage(m_fontShadow);
-    if (m_popup > 0)
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_ENABLED, m_popup, m_id, "l", 1);
-    m_api->SetupCursor(m_savedCursorMode, 0);
-    m_api->SetWatcherLimit(-1);
+    if (m_api)
+    {
+        if (m_font >= 0)
+        {
+            m_api->ReleaseFontPage(m_font);
+        }
+        if (m_fontShadow >= 0)
+        {
+            m_api->ReleaseFontPage(m_fontShadow);
+        }
+        if (m_popup > 0)
+        {
+            VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_ENABLED, m_popup, m_id, "l", 1);
+        }
+        m_api->SetupCursor(m_savedCursorMode, 0);
+        m_api->SetWatcherLimit(-1);
+    }
     if (g_path)
     {
         delete g_path;
@@ -248,10 +293,10 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     {
         const char *fieldValue = idf.FindField(recordIndex, "background");
         if (fieldValue)
-            strcpy(m_bgTextureName, fieldValue);
+            CopyBoundedText(m_bgTextureName, sizeof(m_bgTextureName), fieldValue);
         fieldValue = idf.FindField(recordIndex, "border");
         if (fieldValue)
-            strcpy(m_borderTextureName, fieldValue);
+            CopyBoundedText(m_borderTextureName, sizeof(m_borderTextureName), fieldValue);
     }
 
     recordIndex = idf.FindRecord("font");
@@ -280,7 +325,8 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
         sscanf(iniValue, "%d,%d,%d", &red, &green, &blue);
         g_colorOurSpeechNormal = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
     }
-    sscanf(fontsPath->GetString("DialogTerminal", "font"), "%d,%d,%s", &m_fontSize, &fontSizeDefault, m_fontName);
+    sscanf(fontsPath->GetString("DialogTerminal", "font"), "%d,%d,%255s", &m_fontSize, &fontSizeDefault, m_fontName);
+    m_fontName[sizeof(m_fontName) - 1] = 0;
     m_fontShadowFlag = 1;
     iniValue = fontsPath->GetString("DialogTerminal", "font_shadow");
     if (iniValue && strlen(iniValue))
@@ -372,16 +418,16 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         {
             dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
-            strcpy(recordName, message);
+            CopyBoundedText(recordName, sizeof(recordName), message);
             message += textOffset;
             dword textLength = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
-            strcpy(fileName, message);
-            strcpy(recordName, message + textLength + 4);
+            CopyBoundedText(fileName, sizeof(fileName), message);
+            CopyBoundedText(recordName, sizeof(recordName), message + textLength + 4);
             return 0;
         }
         case MSG_DIALOG_TERMINAL_SET_TEXT:
-            strcpy(m_messageText, ((MESSAGE_PAYLOAD_STRING *)message)->text);
+            CopyBoundedText(m_messageText, sizeof(m_messageText), ((MESSAGE_PAYLOAD_STRING *)message)->text);
             return 0;
         case MSG_DIALOG_TERMINAL_LOAD_FILE:
             if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
@@ -409,8 +455,12 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             else
             {
                 message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
-                wsprintfA(g_dialogPath, "RESOURCE\\DIALOGS\\%s_%s", m_dialogName, message);
-                g_dialogPath[strlen(g_dialogPath) - 2] = 0;
+                _snprintf(g_dialogPath, sizeof(g_dialogPath), "RESOURCE\\DIALOGS\\%s_%s", m_dialogName, message);
+                g_dialogPath[sizeof(g_dialogPath) - 1] = 0;
+                if (strlen(g_dialogPath) >= 2)
+                {
+                    g_dialogPath[strlen(g_dialogPath) - 2] = 0;
+                }
                 m_text.LoadFile(g_dialogPath);
             }
             return 0;
@@ -418,7 +468,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         {
             dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
-            strcpy(m_dialogName, message);
+            CopyBoundedText(m_dialogName, sizeof(m_dialogName), message);
             MESSAGE_PAYLOAD_STRING *messageItem = reinterpret_cast<MESSAGE_PAYLOAD_STRING *>(&message[textOffset]);
             m_dialogId = messageItem->length;
             return 0;
@@ -427,8 +477,8 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             return 0;
         case MSG_DIALOG_TERMINAL_RELOAD:
         {
-            strcpy(recordName, m_text.m_recordName);
-            strcpy(fileName, m_text.m_filename);
+            CopyBoundedText(recordName, sizeof(recordName), m_text.m_recordName);
+            CopyBoundedText(fileName, sizeof(fileName), m_text.m_filename);
             m_text.LoadFile(fileName);
             LoadDialog(-1, recordName);
             return 0;
@@ -609,23 +659,28 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
         }
     }
 
-    dword surfaceDesc[25];
     const void *surfaceData = m_api->GetCamera(0);
-    double screenHeight = (double)m_screenH;
-    memcpy(surfaceDesc, surfaceData, sizeof(ENGINE_CAMERA_RECORD));
-    double panelInset = screenHeight * 0.24;
-    double panelTopY = screenHeight - panelInset + m_slide;
-    surfaceDesc[0] = 1;
-    surfaceDesc[15] = TruncToDword(panelTopY + 1.0);
-    if (notify)
+    if (surfaceData)
     {
-        int screenSize[2];
-        m_api->GetScreenSize(screenSize);
-        surfaceDesc[15] = (dword)screenSize[1];
+        dword surfaceDesc[25];
+        double screenHeight = (double)m_screenH;
+        memcpy(surfaceDesc, surfaceData, sizeof(ENGINE_CAMERA_RECORD));
+        double panelInset = screenHeight * 0.24;
+        double panelTopY = screenHeight - panelInset + m_slide;
+        surfaceDesc[0] = 1;
+        surfaceDesc[15] = TruncToDword(panelTopY + 1.0);
+        if (notify)
+        {
+            int screenSize[2];
+            m_api->GetScreenSize(screenSize);
+            surfaceDesc[15] = (dword)screenSize[1];
+        }
+        if ((int)surfaceDesc[15] > m_screenH)
+        {
+            surfaceDesc[15] = (dword)m_screenH;
+        }
+        m_api->UpdateCamera(0, surfaceDesc);
     }
-    if ((int)surfaceDesc[15] > m_screenH)
-        surfaceDesc[15] = (dword)m_screenH;
-    m_api->UpdateCamera(0, surfaceDesc);
     Layout(m_slide);
 }
 
@@ -823,21 +878,28 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
     char sourceText[8192];
     line[0] = 0;
     int wrappedLineCount = 0;
-    if (!text || index < 0)
+    if (!text || index < 0 || index >= DIALOG_TERMINAL_LINE_RECORD_COUNT)
+    {
         return 0;
+    }
     memset(sourceText, 0, sizeof(sourceText));
-    strcpy(sourceText, text);
+    strncpy(sourceText, text, sizeof(sourceText) - 1);
+    sourceText[sizeof(sourceText) - 1] = 0;
     char *cursor = sourceText;
     memset(&m_lines[index], 0, sizeof(DT_LINE_RECORD));
-    strncpy(m_lines[index].lines[0], sourceText, sizeof(m_lines[index].lines[0]));
+    strncpy(m_lines[index].lines[0], sourceText, sizeof(m_lines[index].lines[0]) - 1);
     int width = m_textRect.right - m_textRect.left;
     int lineIndex = 0;
     while (1)
     {
+        if (lineIndex >= DIALOG_TERMINAL_LINE_COUNT)
+        {
+            break;
+        }
         int usedWidth = 0;
         line[0] = 0;
         int charCount = 0;
-        while (usedWidth < width)
+        while (usedWidth < width && charCount < DIALOG_TERMINAL_LINE_TEXT_CAPACITY - 1)
         {
             char ch = *cursor;
             if (ch == 13 || ch == 10 || !ch)
@@ -888,12 +950,28 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
         }
         while (strlen(cursor) && *cursor == ' ')
             ++cursor;
-        if (line[strlen(line) - 1] == 13)
+        int lineLength = (int)strlen(line);
+        if (lineLength > 0 && line[lineLength - 1] == 13)
+        {
             --charCount;
-        if (line[strlen(line) - 1] == 10)
+        }
+        if (lineLength > 0 && line[lineLength - 1] == 10)
+        {
             --charCount;
-        strncpy(m_lines[index].lines[lineIndex + 1], cursor, sizeof(m_lines[index].lines[lineIndex + 1]));
-        m_lines[index].lines[lineIndex][charCount] = 0;
+        }
+        if (charCount < 0)
+        {
+            charCount = 0;
+        }
+        if (lineIndex + 1 < DIALOG_TERMINAL_LINE_COUNT)
+        {
+            strncpy(m_lines[index].lines[lineIndex + 1], cursor, sizeof(m_lines[index].lines[lineIndex + 1]) - 1);
+            m_lines[index].lines[lineIndex][charCount] = 0;
+        }
+        else
+        {
+            m_lines[index].lines[lineIndex][charCount] = 0;
+        }
         ++wrappedLineCount;
         ++lineIndex;
         m_lines[index].lineCount++;
@@ -929,9 +1007,14 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
     m_header.m_height = (int)((float)lineCount * m_lineHeight + 3.0f);
     m_contentHeight = m_header.m_height;
     m_header.m_rect = m_textAreaRect;
-    if (m_text.m_linkCount > 0)
+    int linkCount = m_text.m_linkCount;
+    if (linkCount > DIALOG_TERMINAL_LINE_RECORD_COUNT - 1)
     {
-        for (int i = 0; i < m_text.m_linkCount; ++i)
+        linkCount = DIALOG_TERMINAL_LINE_RECORD_COUNT - 1;
+    }
+    if (linkCount > 0)
+    {
+        for (int i = 0; i < linkCount; ++i)
         {
             m_nodes[i].m_text = m_text.m_links[i].m_title;
             if (!m_nodes[i].m_text)
@@ -939,7 +1022,8 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
             if (!m_nodes[i].m_text)
                 return 0;
             char entryBuffer[DIALOG_TERMINAL_ENTRY_BUFFER_CAPACITY];
-            sprintf(entryBuffer, "%d. %s", i + 1, m_nodes[i].m_text);
+            _snprintf(entryBuffer, sizeof(entryBuffer), "%d. %s", i + 1, m_nodes[i].m_text);
+            entryBuffer[sizeof(entryBuffer) - 1] = 0;
             while (strlen(entryBuffer) && entryBuffer[strlen(entryBuffer) - 1] < 32)
                 entryBuffer[strlen(entryBuffer) - 1] = 0;
             m_nodes[i].m_height = WrapText(entryBuffer, i + 1) * m_lineHeight;
@@ -947,7 +1031,7 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
         }
     }
     m_recordId = index;
-    m_nodeCount = m_text.m_linkCount;
+    m_nodeCount = linkCount;
     return 1;
 }
 
@@ -958,7 +1042,7 @@ int DIALOG_TERMINAL::SelectLink(int, int linkIndex)
     int linkFound = m_text.GetLink(linkIndex, &linkActionText);
     if (linkActionText && *linkActionText)
     {
-        strcpy(actionText, linkActionText);
+        CopyBoundedText(actionText, sizeof(actionText), linkActionText);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_LOAD_ACTION, 5, m_id, "s", strlen(actionText) + 1, actionText);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_CHECK_QUESTS, 5, m_id, 0);
     }

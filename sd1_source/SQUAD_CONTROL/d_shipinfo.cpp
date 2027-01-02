@@ -3,10 +3,22 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
+SQC_SHIP_INFO::SQC_SHIP_INFO()
+{
+    m_api = 0;
+    m_service = 0;
+    m_format[0] = 0;
+    m_system = 0;
+    m_texture = 0;
+    m_font = INVALID_FONT;
+}
+
 SQC_SHIP_INFO::~SQC_SHIP_INFO()
 {
-    if (m_font > 0)
+    if (m_api && m_font > 0)
+    {
         m_api->ReleaseFontPage(m_font);
+    }
 }
 
 int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)

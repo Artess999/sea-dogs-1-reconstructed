@@ -25,6 +25,7 @@ struct CINEMASUN_MESSAGE_STATE
 class CINEMASUN : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    CINEMASUN();
     virtual ~CINEMASUN();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

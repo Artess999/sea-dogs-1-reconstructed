@@ -253,7 +253,6 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 
 - `EXPLOSION_X/b_group.cpp`: line endings normalized to CRLF to match the rest of the C++ sources; code/content unchanged.
 
-
 ## P5 named constants
 
 - Touched files: `f_registry.cpp`.
@@ -280,3 +279,10 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
   - reccmp --nolib: 46/46 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 7/7 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #141: Checked new/realloc results when growing groups and manager slots; failed allocations keep the previous buffer/count and failed item construction is not stored.
+- #142: Freed realloc-allocated group and slot buffers with free() and allocated manager slots with malloc().
+- #143: SPARK::Init clears m_active before early returns, Activate only marks group active on successful Init, ITEM constructor initializes spawn/particle state, Realize guards m_sparkState, and Manager::Add discards items whose Init fails.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

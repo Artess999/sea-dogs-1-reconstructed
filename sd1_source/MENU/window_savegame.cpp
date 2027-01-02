@@ -132,6 +132,7 @@ BOOL SaveGameWindow::RefreshFileList()
     {
         do
         {
+            m_files[m_count].lastWrite = findData.ftLastWriteTime;
             strncpy(m_files[m_count].name, findData.cFileName, strlen(findData.cFileName) - (sizeof(".sav") - 1));
             sprintf(Buffer, "..\\SAVES\\%s.tga", m_files[m_count].name);
             m_files[m_count].icon = LoadImageUncached(Buffer, g_savePreviewPrefix);
@@ -139,11 +140,13 @@ BOOL SaveGameWindow::RefreshFileList()
             FILE *file = fopen(Buffer, "rb");
             if (file)
             {
-                fread(m_files[m_count].description, 1, sizeof(m_files[m_count].description), file);
+                size_t readCount =
+                    fread(m_files[m_count].description, 1, sizeof(m_files[m_count].description) - 1, file);
+                m_files[m_count].description[readCount] = 0;
                 fclose(file);
             }
             ++m_count;
-        } while (FindNextFileA(hFind, &findData) && m_count < (int)(MENU_SAVE_FILE_CAPACITY));
+        } while (FindNextFileA(hFind, &findData) && m_count < (int)(MENU_SAVE_FILE_CAPACITY)-1);
     }
 
     for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)
@@ -631,8 +634,18 @@ void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window)
         Destination[panel->m_lines[line].count] = 0;
         int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
         int y = centerY - panel->m_fontSize / 2;
-        MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                     panel->m_color, Destination);
+        MenuDrawText(
+            g_menuFont,
+            panel->m_fontName,
+            panel->m_fontSize,
+            window->m_screenSurface,
+            x,
+            y,
+            1,
+            1,
+            panel->m_color,
+            "%s",
+            Destination);
     }
 
     if (panel->m_blinkState)
@@ -664,8 +677,18 @@ void __fastcall SaveGameFileNameNotify(CEdit *panel, SaveGameWindow *window)
         Destination[panel->m_lines[line].count] = 0;
         int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
         int y = centerY - panel->m_fontSize / 2;
-        MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                     panel->m_color, Destination);
+        MenuDrawText(
+            g_menuFont,
+            panel->m_fontName,
+            panel->m_fontSize,
+            window->m_screenSurface,
+            x,
+            y,
+            1,
+            1,
+            panel->m_color,
+            "%s",
+            Destination);
     }
 
     if (panel->m_blinkState)

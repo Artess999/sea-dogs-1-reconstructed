@@ -43,6 +43,15 @@ struct ENGINE_GDIFONT_UV
     float m_v1;
 };
 
+inline void
+SetGlyphAtlasUv(ENGINE_GDIFONT_UV &uv, float u0, float v0, float u1, float v1, float halfWidth, float halfHeight)
+{
+    uv.m_u0 = u0 + halfWidth;
+    uv.m_v0 = v0 + halfHeight;
+    uv.m_u1 = u1 + halfWidth;
+    uv.m_v1 = v1 + halfHeight;
+}
+
 struct ENGINE_GDIFONT_GLYPH
 {
     ENGINE_GDIFONT_UV m_uv;

@@ -266,7 +266,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `NSEA.h`, `b_nsea.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## Style-rule audit (nsea)
 
 - Tree state: branch `main`, HEAD `16d1b3ce`; only nsea source, `notes/nsea.md` and `docs/style-rules-audit.md` changed for this batch.
@@ -305,7 +304,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - pytest: 177 passed.
 - Open questions/residues: rule 5 reference block layout in `GeneratePatch` and structural `NSEA_LOD` pointer-walk strides are documented compiler tie-breaks; no open questions.
 
-
 ## Review R-017 static closure (2027-01-01)
 
 - `B12-7` (`BuildPatch` capacity 8704) is not an overflow: `BuildQuadtree` leaf/clamp conditions bound `cells` to `{2,4,8,16,32,64}`; exhaustive enumeration of border/side flag combinations gives a maximum of **8704 triangles** (`cells=64, flags=0xF000`) and **4485 vertices** (`65^2 + 4*65`), exactly `NSEA_MESH_TRIANGLE_COUNT`/`NSEA_MESH_VERTEX_COUNT` (`NSEA.h:25-26`). The earlier 8954 estimate was an overcount. See `reviews/R017-suspicions.md` §6.
+
+## Original bug fixes (2027-01-02)
+
+- #128: added `leftNormalZStep` computation from the Z normal difference and use it for the leftNormalZ interpolation instead of the X derivative.
+- #129: NSEA destructor now deletes `m_mesh.m_vertices` and `m_mesh.m_triangles` and clears the pointers.
+- #444: NSEA::Realize checks api/service and GetCamera(0) before dereferencing the view.
+- #523: UpdateTransform checks for zero/NaN determinant and zeroes m_inv instead of dividing 1.0 by it.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

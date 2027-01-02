@@ -116,6 +116,11 @@ class FOUNTAIN : public Entity, public ENTITY_BASE_FIELDS
 public:
     FOUNTAIN()
     {
+        m_api = 0;
+        m_soundService = 0;
+        m_renderer = 0;
+        m_coordinator = 0;
+        m_sea = 0;
         m_particles = 0;
         m_count = FOUNTAIN_INITIAL_PARTICLES;
         m_particles = new FOUNTAIN_PARTICLE[FOUNTAIN_INITIAL_PARTICLES];

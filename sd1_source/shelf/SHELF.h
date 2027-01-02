@@ -58,12 +58,7 @@ class SHELF : public Entity
 public:
     SHELF();
 
-    virtual ~SHELF()
-    {
-        delete[] g_height;
-        delete[] m_mesh.vertices;
-        delete[] m_mesh.triangles;
-    }
+    virtual ~SHELF();
 
     virtual BOOL Init(void *api);
     virtual long Realize(dword, long);

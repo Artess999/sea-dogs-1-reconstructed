@@ -3006,7 +3006,6 @@ verExp empty, 10/10 vtables 100%.
 
 - `RANSACK/i_entity.cpp`: placement-new allocation for `RansackTransfer` and `RansackShipExchange` now uses `sizeof(RansackTransfer)` / `sizeof(RansackShipExchange)` instead of raw `0xFA4C` / `0x14084`; reference pushes those exact sizes (`0x100026cf`, `0x100026fc`), and reccmp rows are unchanged.
 
-
 ## P5 named constants
 
 - Touched files: `0_globals.cpp`, `RANSACK.h`, `RANSACK_ship.h`, `c_win.cpp`, `g_uifw.cpp`, `i_entity.cpp`, `j_ship.cpp`, `k_trans.cpp`.
@@ -3047,3 +3046,20 @@ verExp empty, 10/10 vtables 100%.
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; dead `rdtsc` store in `RansackEntity::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (RANSACK). `RANSACK` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #61: `RansackLoadImage` stores `g_surfacePathCache` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); shared clamp behavior covered by `test/behavior/test_image_cache_path.cpp`. `RANSACK` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #13: `RansackWindowButtonNotify` now returns 1 after updating `m_redraw` instead of falling off the end with an undefined EAX value.
+- #14: `Ransack2D::AttachEditBoxButtons` already has null guards around both `up->SetWidth(60)` and `down->SetWidth(60)` in develop (existing allocation/setup failure paths leave the pointer null and skip the virtual call); verified in source and rebuilt.
+- #37: `RansackPath::ResolveApp` now returns `source` after the normal template-expansion path and returns 0 on the no-token path instead of falling off the end with stale EAX.
+- #44: Added `RansackEntity::RansackEntity` initializing `m_viewId` to `(dword)-1` (and `m_cursorImage` to -1), so the destructor only calls `RemoveCamera` for an assigned slot and never reads an uninitialized slot.
+- #85: all three layout position parsers use rect-center defaults and initialized token values; `RansackLayoutPositions` keeps the reference return contract (`return y` on `yr:`, `return (int)xOut` on fallback); covered by `ransack_layout_positions_use_rect_center_when_tokens_missing` (`yr:20` returns `-80`, fallback returns `(int)&x`).
+- #245: Added deterministic returns: `RansackSwitchScreen` (0 invalid, 1 scheduled, `Activate()` result if active), `RansackDrawText` (0 on failure), `RansackTransfer::SelectItem` (selected index on normal path, lock result preserved), `RansackTransfer::RenderList` (1), and `RansackWindowEditNotify` (1); removed the local C4715 pragmas.
+- #246: `ReadKey`/`GetKeyInto` take the caller buffer capacity and use bounded language expansion/unescaping/NUL termination; `GetRectKey`/`GetIntList` initialize parsed values, check parse results, use a bounded trailing string and copy trailing text only when supplied; `ResolveApp` now uses bounded `destination` appends and `ExpandLanguageTokens(..., sizeof(expanded))` + `CopyBoundedText` for `$` expansion while returning `source`; covered by `ransack_path_bounds_keys_and_handles_malformed_lists` and `ransack_path_resolve_app_returns_source_on_match_and_null_without_token` (899 `$` tokens bounded).
+- #419: `RansackEntity::Init` now checks `GetGameConfig()` for NULL before dereferencing `language`, and the destructor only calls `RemoveCamera` when `g_api` is non-null and `m_viewId` is initialized (not `(dword)-1`).
+- #422: all seven `WORLD_DATA` loaders bound loops by `WORLD_*_CAPACITY`, zero records, close the IDF and return the count at capacity; `group9_ransack_world_loaders_preserve_fraction_and_bounds` covers `LoadCannons` `firerange == 12.5f`, `params`/`unk_54` zeroing, nation filename clearing, `LoadIslands` `map_cell` 10/20/30 and all seven capacity bounds. `RANSACK` (RTM) rebuilt clean.
+- `IDF` and `WORLD_DATA` loaders clean up failures and bound arrays; goods params zeroed before parsing (#420/#62/#65/#313/#345).

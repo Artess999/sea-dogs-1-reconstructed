@@ -610,7 +610,10 @@ int ENGINE::ClipPolygon()
     if (g_clipCounts.plane3 != 0)
     {
         if (!ClipPlane3(this))
+        {
+            m_planeScaleB = -m_planeScaleB;
             return 0;
+        }
     }
 
     m_planeScaleB = -m_planeScaleB;
@@ -650,7 +653,10 @@ int ENGINE::ClipPolygon()
     if (g_clipCounts.plane1 != 0)
     {
         if (!ClipPlane1(this))
+        {
+            m_tanHalfFov = -m_tanHalfFov;
             return 0;
+        }
     }
     m_tanHalfFov = -m_tanHalfFov;
     return 1;

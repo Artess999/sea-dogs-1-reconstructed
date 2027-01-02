@@ -384,3 +384,9 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
 ## Develop cleanup (2027-01-02)
 
 - Bug #56 fixed: `ProcessMessage(SET_TEXT)` uses bounded `CopyMessageText` (`COMMON_H/message_text.h`); legacy overflow constants were removed. Bug #509 fixed: `SetValue` has an explicit `return 0`. Covered by `test/unit` and `test/integration` (real staged DLL).
+
+## Original bug fixes (2027-01-02)
+
+- #233: Initialize rect/fillRect/knob/drag/dragOffset/ready state in the constructor and Init, initialize knob at rect left on SET_RECT, and skip Execute until m_ready.
+- #234: Guard SetValue and TrackPoint against zero range and zero track width, placing the knob at rect left and avoiding float division by zero.
+- #490: Initialize m_api/m_child (and related state) in constructor and guard destructor command send on both m_child and m_api.

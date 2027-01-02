@@ -415,7 +415,7 @@ int __fastcall TWN_LoadImage(const char *name, const char *prefix)
         return -1234;
     dword index = g_trackedSurfaceCount;
     g_trackedSurfaces[index] = (dword)imageIndex;
-    strcpy(g_surfacePathCache[index], path);
+    CopySurfacePath(g_surfacePathCache[index], path);
     g_trackedSurfaceCount++;
     return imageIndex;
 }

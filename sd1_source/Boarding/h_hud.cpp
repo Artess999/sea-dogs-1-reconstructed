@@ -92,6 +92,10 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
 
     sprintf(m_maxCrewText, "%i", m_player->GetStat(6));
     ENGINE_FONT_DATA *fontObj = (ENGINE_FONT_DATA *)m_api->GetFont(m_font);
+    if (!fontObj)
+    {
+        return 0;
+    }
     int width = m_api->MeasureText(m_font, m_maxCrewText);
     float leftOffset = m_isLeft ? 238.0f : 46.0f;
     m_maxCrew = m_player->m_ship.m_crewCur;

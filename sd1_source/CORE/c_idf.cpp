@@ -166,8 +166,10 @@ IDF::IDF()
 
 IDF::~IDF()
 {
-    if (m_hFile)
+    if (m_hFile && m_hFile != INVALID_HANDLE_VALUE)
+    {
         CloseHandle(m_hFile);
+    }
     if (m_offsets)
         free(m_offsets);
     if (m_keys)
@@ -181,30 +183,41 @@ IDF::~IDF()
 
 int IDF::Open(const char *fileName)
 {
+    DWORD read = 0;
+    DWORD headerSize = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);
+    Close();
     m_hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        m_hFile = 0;
         return 0;
+    }
     if (!m_hFile)
         goto fail;
     SetFilePointer(m_hFile, 0, 0, 0);
-    DWORD read;
-    if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &read, 0))
+    if (!ReadFile(m_hFile, &m_header0, headerSize, &read, 0) || read != headerSize)
+    {
         goto fail;
+    }
     if (!LoadIndex())
-        return 0;
-    strcpy(m_filename, fileName);
+        goto fail;
+    strncpy(m_filename, fileName, sizeof(m_filename) - 1);
+    m_filename[sizeof(m_filename) - 1] = 0;
     m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
 fail:
+    Close();
     return 0;
 }
 
 void IDF::Close()
 {
-    if (m_hFile)
+    if (m_hFile && m_hFile != INVALID_HANDLE_VALUE)
+    {
         CloseHandle(m_hFile);
+    }
     if (m_offsets)
         free(m_offsets);
     if (m_keys)
@@ -222,12 +235,22 @@ int IDF::LoadIndex()
         free(m_offsets);
     if (m_keys)
         free(m_keys);
+    m_offsets = 0;
+    m_keys = 0;
+    if (m_recordCount == 0)
+    {
+        return 1;
+    }
     m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
     m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
+    {
+        free(m_offsets);
+        m_offsets = 0;
         return 0;
+    }
 
     SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, 0);
     int recordIndex = 0;
@@ -237,7 +260,7 @@ int IDF::LoadIndex()
         m_offsets[recordIndex] = offset;
         LoadRecord(recordIndex);
         dword fieldCount = m_fieldCount;
-        m_keys[recordIndex] = m_fields[0].id;
+        m_keys[recordIndex] = fieldCount > 0 ? m_fields[0].id : 0;
         offset += sizeof(IDF_FIELD) * fieldCount + sizeof(dword);
         SetFilePointer(m_hFile, offset, 0, 0);
     }
@@ -248,8 +271,10 @@ int IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
-    if (recordIndex >= (int)m_recordCount)
+    if (recordIndex < 0 || recordIndex >= (int)m_recordCount)
+    {
         return 0;
+    }
     if (!m_offsets)
         return 0;
 
@@ -263,6 +288,7 @@ int IDF::LoadRecord(int recordIndex)
                 dword fieldCount = m_cache[i].fieldCount;
                 m_fieldCount = fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * fieldCount);
+                m_currentRecord = recordIndex;
                 return 1;
             }
         }
@@ -386,7 +412,13 @@ void GAME_DATE::Format(char *buffer)
     {
         if (m_time.m_month < 1 || m_time.m_month > 12)
             m_time.m_month = 1;
-        wsprintfA(buffer, "%s %d, %d, %d.%d", g_monthNames[m_time.m_month], m_time.m_day, m_time.m_year, m_time.m_hour,
-                  m_time.m_minute);
+        wsprintfA(
+            buffer,
+            "%s %d, %d, %d.%d",
+            g_monthNames[m_time.m_month - 1],
+            m_time.m_day,
+            m_time.m_year,
+            m_time.m_hour,
+            m_time.m_minute);
     }
 }

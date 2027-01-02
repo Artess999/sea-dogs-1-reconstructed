@@ -264,3 +264,10 @@ scheduling, register choice or stack-slot layout differs.
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #434: `SEA::Realize` returns 0 when `GetCamera(viewportId)` is NULL at both lookups; covered by `test/behavior/test_sea_realize.cpp`. `sea` rebuilt clean.
+- #54: `SEA::GenerateCosTable` now fills the 1024-entry `g_cosTable` (`SEA_COS_TABLE_CAPACITY`) and all lookups use `SEA_COS_TABLE_INDEX_MASK`, leaving `g_sinWave[0]` untouched; covered by `test/behavior/test_sea_cos_table.cpp`. `sea` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #230: `SEA::Execute` and `SEA::ProcessMessage` validate the island entity and allocate the new map before committing `m_islandHandle`/deleting the old map; `SEA::Realize` checks `m_pMap` before indexing it.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- `Init` initializes sun/sky/direct fields and `Execute`/`Realize` guard zero sun length (#229).

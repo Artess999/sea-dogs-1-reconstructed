@@ -316,3 +316,11 @@ CRT range starting at 0x1000294c. Every span inside the module range
   - reccmp --nolib: 19/19 implemented, Accuracy/Progress 99.13% (baseline `BLOOD::Spawn` 90.95 and `BLOOD_ITEM::Update` 92.42 residues unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #33: BLOOD::Spawn now returns 0 on all failure/non-positive early paths instead of leaving an undefined EAX value.
+- #52: replaced unbounded `_strcmpi` on the 4-byte `GeometryGroup::m_name` with `_strnicmp(..., sizeof(group->m_name))`.
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #211: ProcessMessage checks realloc and new results before overwriting m_items or storing a null item.
+- #506: Update tracks whether all vertices fell below ground and sets m_free to 1 only then, allowing busy slots to be reused.

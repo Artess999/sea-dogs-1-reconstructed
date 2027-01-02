@@ -216,12 +216,10 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x100015e0 match SHADER::ProcessMessage:1.0000->SHADER::ProcessMessage:0.8743
 SHADER ProcessMessage uses typed cursor Peek+Skip; remaining diff is load/store scheduling tie-break.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
 - `SHADER::ProcessMessage` restored by the typed cursor header forms; row matches baseline.
-
 
 ## P5 named constants
 
@@ -247,3 +245,10 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17*
   - reccmp --nolib: 17/17 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #147: Constructor and Init initialize all fade fields and ProcessMessage resets level/alpha scales for target == 0.
+- #148: Init rejects a missing sound/material service; constructor and destructor guard m_material and all master-volume uses check it.
+- #494: SHADER::Init checks GetGameConfig() for null before memcpy into g_interface.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

@@ -9,6 +9,7 @@
 CSGoods::CSGoods()
 {
     m_wrapper = 0;
+    m_sampleSpriteId = -1;
 }
 
 CSGoods::~CSGoods()
@@ -115,6 +116,7 @@ void CSGoods::Init()
         m_editShipTovars = STATUS_CreateEdit("SGoods", "EditShipTovars", m_backgroundSurface, 2,
                                              (int)&CSGoods::EditShipTovarCallback, this, m_wrapper);
         m_editShipTovars->SetInputEnabled(0);
+        m_sampleSpriteId = g_textureWhite;
 
         sscanf(g_path->GetString("SGoods", "p_ShipTovarName"), "%d", &m_xTovarName);
         m_xTovarName = (int)(m_xTovarName * g_scaleXBase);
@@ -141,6 +143,7 @@ void CSGoods::Init()
             m_goods[goodIndex].m_image = LoadCachedImage(textureName, (const char *)&g_goodsTexturePrefix);
 
             sscanf(idf.FindField(goodIndex, "type"), "%d", &m_goods[goodIndex].m_type);
+            memset(m_goods[goodIndex].m_params, 0, sizeof(m_goods[goodIndex].m_params));
             sscanf(idf.FindField(goodIndex, "params"), "%d,%d,%d,%d,%d", &m_goods[goodIndex].m_params[0],
                    &m_goods[goodIndex].m_params[1], &m_goods[goodIndex].m_params[2], &m_goods[goodIndex].m_params[3],
                    &m_goods[goodIndex].m_params[4]);

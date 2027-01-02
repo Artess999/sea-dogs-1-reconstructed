@@ -299,7 +299,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - `d_container.cpp`: attempted per-type `SmokeReadDword/Long/Float` payload cursor helpers in `CSmokeContainer::ProcessMessage`; the helper return temporaries changed stack layout and dropped 0.805654 -> 0.678082, so reverted. The message payload stays a byte-buffer boundary. All Smoke rows unchanged vs `baseline-batchH6`.
 
-
 ## P5 named constants
 
 - Touched files: `b_fire.cpp`, `c_smoke.cpp`, `d_container.cpp`.
@@ -325,3 +324,11 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 35/35 implemented, Accuracy/Progress 99.27% (equal baseline; pre-existing `CSmoke::Init` 93.75%, `CSmokeContainer::ProcessMessage` 80.57% unchanged); canonical JSON matches baseline semantically (Smoke rows and diff identical).
   - datacmp: 6 variables / 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #231: CSmokeContainer::Init validates api before calling api->GetLog().
+- #232: CSmokeContainer::Execute returns 0 when m_coord is null.
+- #492: CFireFort guards every g_soundService call (release/play/set-param) and initializes m_invDuration in constructor/Init.
+- #493: CSmoke::Init sets m_invDuration to 0 when duration is zero instead of dividing by zero.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

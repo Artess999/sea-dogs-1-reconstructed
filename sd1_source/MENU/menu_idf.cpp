@@ -30,29 +30,34 @@ IDF::~IDF()
 
 int IDF::Open(const char *filename)
 {
+    Close();
     HANDLE fileHandle =
         CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    m_hFile = fileHandle;
-    if (fileHandle == INVALID_HANDLE_VALUE)
+    if (fileHandle == INVALID_HANDLE_VALUE || !fileHandle)
+    {
+        m_hFile = 0;
         return 0;
-    if (!fileHandle)
-        goto fail;
+    }
+    m_hFile = fileHandle;
 
     SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &bytesRead, 0))
-        goto fail;
-    if (!LoadIndex())
+    {
+        Close();
         return 0;
+    }
+    if (!LoadIndex())
+    {
+        Close();
+        return 0;
+    }
 
     strcpy(m_filename, filename);
     m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
-
-fail:
-    return 0;
 }
 
 void IDF::Close()
@@ -73,9 +78,15 @@ void IDF::Close()
 int IDF::LoadIndex()
 {
     if (m_offsets)
+    {
         free(m_offsets);
+        m_offsets = 0;
+    }
     if (m_keys)
+    {
         free(m_keys);
+        m_keys = 0;
+    }
 
     m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)

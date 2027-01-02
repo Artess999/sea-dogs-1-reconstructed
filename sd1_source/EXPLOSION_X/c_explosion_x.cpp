@@ -54,9 +54,22 @@ long EXPLOSION_X::ProcessMessage(LPBYTE pData)
         {
             if (index >= groupCount)
             {
-                ++m_groupCount;
-                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, m_groupCount * sizeof(EXPLOSION_X_GROUP *));
                 EXPLOSION_X_GROUP *created = new EXPLOSION_X_GROUP;
+                if (!created)
+                {
+                    return 0;
+                }
+
+                EXPLOSION_X_GROUP **grown =
+                    (EXPLOSION_X_GROUP **)realloc(m_groups, (m_groupCount + 1) * sizeof(EXPLOSION_X_GROUP *));
+                if (!grown)
+                {
+                    delete created;
+                    return 0;
+                }
+
+                ++m_groupCount;
+                m_groups = grown;
                 groups = m_groups;
                 groups[index] = created;
                 break;

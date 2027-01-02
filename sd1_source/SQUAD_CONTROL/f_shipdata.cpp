@@ -5,14 +5,23 @@
 
 SQC_SHIP_DATA::SQC_SHIP_DATA()
 {
-    m_selected = 0;
+    m_service = 0;
+    m_api = 0;
     m_ship = 0;
+    m_selected = 0;
+    m_font = INVALID_FONT;
+    m_class[0] = 0;
+    m_redHighlight = 0;
+    m_actionIndex = 0;
+    m_target = 0;
 }
 
 SQC_SHIP_DATA::~SQC_SHIP_DATA()
 {
-    if (m_font > 0)
+    if (m_api && m_font > 0)
+    {
         m_api->ReleaseFontPage(m_font);
+    }
 }
 
 int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
@@ -120,6 +129,10 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
 
 int SQC_SHIP_DATA::Draw(RECT *rect)
 {
+    if (!m_api)
+    {
+        return 0;
+    }
     m_api->SetCurrentFontPage(m_font);
     if (m_ship)
     {
@@ -171,6 +184,7 @@ int SQC_SHIP_DATA::Draw(RECT *rect)
         pos.top += 27.0f;
         return m_api->DrawCurrentPageText(TruncToDword(pos.left), TruncToDword(pos.top), m_class);
     }
+    return 0;
 }
 
 dword SQC_SHIP_DATA::SetSelected(dword selected)

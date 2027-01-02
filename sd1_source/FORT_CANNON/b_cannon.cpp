@@ -232,8 +232,15 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case MSG_FORT_CANNON_GET_SHOTS:
         {
+            if (head.id != 0 && (head.id < sizeof(MESSAGE_HEAD) || head.id - sizeof(MESSAGE_HEAD) < sizeof(dword)))
+            {
+                return 0;
+            }
             FORT_CANNON_SHOT **shotOut = (FORT_CANNON_SHOT **)cursor.PeekPointer();
-            *shotOut = &m_shots[0];
+            if (shotOut)
+            {
+                *shotOut = &m_shots[0];
+            }
             return m_shotCount;
         }
         case MSG_FORT_CANNON_CHECK_ALLY:
@@ -573,9 +580,17 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                         for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
                         {
                             FORT_CANNON_TARGET *target = m_candidates[candidateIndex];
+                            if (!target || !target->entity || !target->entity->m_owner)
+                            {
+                                continue;
+                            }
                             int targetFortIndex = target->entity->m_owner->m_profile.m_nation;
-                            if (targetFortIndex == ownFortIndex
-                                || (marqueStates[ownFortIndex] != 2 && targetFortIndex != 1))
+                            bool keep = targetFortIndex == ownFortIndex;
+                            if (!keep && marqueStates && ownFortIndex >= 0)
+                            {
+                                keep = marqueStates[ownFortIndex] != 2 && targetFortIndex != 1;
+                            }
+                            if (keep)
                             {
                                 FORT_CANNON_TARGET *swapTarget = m_candidates[kept];
                                 m_candidates[kept] = target;
@@ -772,11 +787,18 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                     int randomShotIndex = rand() % m_shotCount;
                     m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s",
                                         sizeof(m_shots[randomShotIndex].pos), (dword)&m_shots[randomShotIndex].pos.x);
-                    float shotYawSin = (float)sin(m_shots[explosionIndex].m_yaw);
-                    float shotYawCos = (float)cos(m_shots[explosionIndex].m_yaw);
-                    m_api->Send_Message(MSG_FORT_FIND_TARGET, sourceId, m_id, "fffff", m_shots[explosionIndex].pos.x,
-                                        m_shots[explosionIndex].pos.y, m_shots[explosionIndex].pos.z, shotYawSin,
-                                        shotYawCos);
+                    float shotYawSin = (float)sin(m_shots[randomShotIndex].m_yaw);
+                    float shotYawCos = (float)cos(m_shots[randomShotIndex].m_yaw);
+                    m_api->Send_Message(
+                        MSG_FORT_FIND_TARGET,
+                        sourceId,
+                        m_id,
+                        "fffff",
+                        m_shots[randomShotIndex].pos.x,
+                        m_shots[randomShotIndex].pos.y,
+                        m_shots[randomShotIndex].pos.z,
+                        shotYawSin,
+                        shotYawCos);
                 }
             }
             m_soundService->PlaySoundByName("killboom", (dword)&pos.x, 0);

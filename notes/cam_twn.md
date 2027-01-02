@@ -468,7 +468,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `c_controls.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `b_cam_twn.cpp`.
@@ -506,3 +505,13 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 21/21 implemented, Accuracy/Progress 98.75% (pre-existing `CheckZombi` effective raw 95.08, `Execute` 87.20%, `ProcessMessage(dword,dword,dword)` 94.08%, `ProcessMessage(BYTE*)` 92.37% residues unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 12 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #375: Avoid probeAngles[6] OOB and return secondPos.x + pi on all-miss path matching reference behavior.
+- #376: Check targetActor/endEntity GetEntity results before use in chaek_free_pos.
+- #377: Skip NULL entities after GetEntity in CheckZombi loops instead of dereferencing.
+- #378: Guard `Execute` man-entity operations with the `m_man` NULL check and reuse the already checked `m_man` (removed the second unchecked `GetEntity` inside `if (!m_positionInitialized)`); covered by `cam_twn_check_zombi_and_execute_handle_missing_entities`.
+- #379: Set/check m_api before calling GetLog, initialize CAM_TWN fields, and guard destructor SetWatcher on m_api.
+- #430: Fail CAM_TWN::Init when renderer or sound service is NULL.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

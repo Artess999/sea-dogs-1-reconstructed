@@ -326,3 +326,7 @@ ICF folded survivor names shifted with the new library members; catalogue marker
   - reccmp --nolib: 14/14 implemented, Accuracy/Progress 99.72% (baseline `SEA_SECTOR::Init` 96.03 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- constructor initializes fields and destructor guards null API (#435).

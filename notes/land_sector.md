@@ -796,3 +796,20 @@ Reccmp --nolib: Accuracy **98.54%**, Progress **98.54%**, Implemented **41/41**;
   - reccmp --nolib: land_sector 41/41 implemented, Accuracy/Progress 98.535183% (reported 98.54%); zombi 42/42, 99.060962% (reported 99.06%); all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: land_sector 29 variables / 0 issues; zombi 2 variables / 0 issues; verexp: empty for both; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none new; open land_sector rows unchanged.
+
+## Original bug fixes (2027-01-02)
+
+- #50: Initialize m_inputTargetId to -1 in LAND_SECTOR constructor so ProcessMessage resolves a safe invalid entity id instead of an arbitrary destination.
+- #94: Add NULL checks after GetEntity in ZOMBI alert, ScanZombies, ScanMen, IsFacing, tracking, Realize land-sector lookup, and LAND_SECTOR Execute scan loop.
+- #354: Verified idNode is initialized to 0 before setzombie and retained safe initialized use in the spawn message path.
+- #355: Guard last-character checks with non-empty name checks before strlen(name)-1 access in message handlers and loader nation parsing.
+- #356: Check FindField/fopen results, read tokens with bounded widths, clamp location count to LAND_SECTOR_LOCATION_COUNT, and validate IDF fields in LoadLocatinFile/LoadLocSound/loadpoint.
+- #357: Validate location index and player pointer before indexing m_locations[location] in Execute.
+- #446: Move GetLog call after _API NULL check in LAND_SECTOR::Init.
+- #447: Initialize LAND_SECTOR destructor-used fields (alpha blender/effect handles, service/api pointers, state) in constructor and guard destructor releases.
+- #448: Fix IDF Open/LoadIndex cleanup, Close invalid handle, bounded filename, header/record validation, negative record rejection, and cache-hit m_currentRecord update.
+- #449: Cap LoadGoodsWeight records at LAND_SECTOR_WEIGHT_COUNT, check FindField before sscanf, bound and NULL-check CheckModelType path/fields.
+- #450: Check alphaBlender, m_owner, and myPlayer results before use in LoadLocation/LoadLocatinFile.
+- #521: Check GetEntity results before dereferencing in LAND_SECTOR Execute scan loop and ZOMBI Realize land-sector lookup.
+- #522: Check FindField(shipRec, "capacity") for NULL before sscanf in LAND_SECTOR ProcessMessage.
+- Formatting-only cleanup in `d_loaders.cpp` (statement/line-break style); no behavior change; `group4` land_sector passes (6 tests/54 checks).

@@ -80,7 +80,12 @@ BOOL DAMAGE::Init(void *_API)
         }
 
         m_handle = (long)&m_render;
-        m_colorRamp = ((LAYER_DATA *)m_service->GetLayerData())->m_alphaRamp;
+        LAYER_DATA *layerData = (LAYER_DATA *)m_service->GetLayerData();
+        if (!layerData)
+        {
+            return 0;
+        }
+        m_colorRamp = layerData->m_alphaRamp;
         return 1;
     }
     catch (int errorValue)
@@ -225,6 +230,10 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
 
         ENGINE_CAMERA_RECORD *viewInfo =
             (ENGINE_CAMERA_RECORD *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
+        if (!viewInfo)
+        {
+            return 0;
+        }
         int i;
         if (!m_entity)
             m_entity = (GAME_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_id));
@@ -464,11 +473,21 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         aSize = (float)sqrt(aSize);
         invA = 1.0f / aSize;
         bProj = (bzDiff * edgeZDiff + byDelta * ayDelta + bxDelta * axDelta) * invA;
-        hgt = (float)sqrt(lenBsq - bProj * bProj);
+        float normalSq = lenBsq - bProj * bProj;
+        if (normalSq < 0.0f)
+        {
+            normalSq = 0.0f;
+        }
+        hgt = (float)sqrt(normalSq);
         tx = (zPos * edgeZDiff + yLoc * ayDelta + xLoc * axDelta) * invA * invA;
         ty = (zPos * bzDiff + yLoc * byDelta + xLoc * bxDelta) / lenBsq;
         aProjection = tx * aSize;
-        perpDistance = (float)sqrt(lenRel2 - aProjection * aProjection);
+        float perpSq = lenRel2 - aProjection * aProjection;
+        if (perpSq < 0.0f)
+        {
+            perpSq = 0.0f;
+        }
+        perpDistance = (float)sqrt(perpSq);
 
         m_vertices[firstVertex + 0].u = 0.5f - aProjection * 30.0f;
         m_vertices[firstVertex + 1].u = (aSize - aProjection) * 30.0f + 0.5f;
@@ -668,9 +687,33 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         aSize = (float)sqrt(aSize);
         invA = 1.0f / aSize;
         bProj = (bzDelta * azDelta + byDelta * ayDelta + bxDelta * axDelta) * invA;
-        hgt = (float)sqrt(lenBsq - bProj * bProj);
+        float normalSq = lenBsq - bProj * bProj;
+        if (normalSq < 0.0f)
+        {
+            normalSq = 0.0f;
+        }
+        hgt = (float)sqrt(normalSq);
         projAResult = aSize * tx;
-        tParam = (1.0f - (aSize * tx - bProj * ty) / (lenBsq * ty / bProj - bProj * ty)) * hgt * ty;
+        tParam = 0.0f;
+        if (ty != 0.0f)
+        {
+            if (bProj != 0.0f)
+            {
+                float denominator = lenBsq * ty / bProj - bProj * ty;
+                if (denominator != 0.0f)
+                {
+                    tParam = (1.0f - (aSize * tx - bProj * ty) / denominator) * hgt * ty;
+                }
+                else
+                {
+                    tParam = hgt * ty;
+                }
+            }
+            else
+            {
+                tParam = hgt * ty;
+            }
+        }
 
         m_vertices[firstVertex + 0].u = 0.5f - projAResult * 30.0f;
         m_vertices[firstVertex + 1].u = (aSize - projAResult) * 30.0f + 0.5f;
@@ -717,10 +760,19 @@ static __inline CVECTOR MakeCross(CVECTOR &left, CVECTOR &right)
 static __inline void Normalize(CVECTOR &vec)
 {
     float magnitude = (float)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
-    float inv = 1.0f / magnitude;
-    vec.x *= inv;
-    vec.y *= inv;
-    vec.z *= inv;
+    if (magnitude > 0.0f)
+    {
+        float inv = 1.0f / magnitude;
+        vec.x *= inv;
+        vec.y *= inv;
+        vec.z *= inv;
+    }
+    else
+    {
+        vec.x = 0.0f;
+        vec.y = 0.0f;
+        vec.z = 0.0f;
+    }
 }
 
 static __inline void AddNormal(TSET_VERTEX *vertex, CVECTOR &normal)

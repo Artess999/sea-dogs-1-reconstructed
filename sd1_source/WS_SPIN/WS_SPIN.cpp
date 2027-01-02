@@ -18,9 +18,60 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
+WS_SPIN::WS_SPIN()
+{
+    m_id = 0;
+    m_serviceId = 0;
+    m_visible = 0;
+    m_handle = 0;
+    m_configId = 0;
+    m_active = 0;
+    unk_1C = 0;
+    m_refId = 0;
+    unk_24 = 0;
+    m_level = 0;
+    memset(pad_02C, 0, sizeof(pad_02C));
+    m_linkId = 0;
+    memset(pad_038, 0, sizeof(pad_038));
+    m_categoryFlags = 0;
+    memset(pad_044, 0, sizeof(pad_044));
+    m_owner = 0;
+    memset(pad_054, 0, sizeof(pad_054));
+    unk_7C = 0;
+    memset(pad_080, 0, sizeof(pad_080));
+    m_api = 0;
+    m_service = 0;
+    m_value = 0;
+    m_min = 0;
+    m_max = 0;
+    m_btnLeft = 0;
+    m_btnRight = 0;
+    m_edit = -1;
+    memset(pad_0A4, 0, sizeof(pad_0A4));
+    m_flags = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
+    unk_CC = 0;
+    unk_D0 = 0;
+    m_ready = 0;
+    m_screenW = 0;
+    m_screenH = 0;
+    m_texture = INVALID_TEXTURE;
+    memset(&m_screenRect, 0, sizeof(m_screenRect));
+    unk_F4 = 0;
+    m_notifyId = -1;
+    m_unusedChild = 0;
+    m_notifyOwner = 0;
+}
+
 BOOL WS_SPIN::Init(void *api)
 {
     m_api = (VAPI *)api;
+    m_btnLeft = 0;
+    m_btnRight = 0;
+    m_edit = -1;
+    m_unusedChild = 0;
+    m_flags = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
 
     if (!api)
         return 0;
@@ -45,13 +96,30 @@ BOOL WS_SPIN::Init(void *api)
 
     m_btnLeft = m_api->CreateEntityDefault("ws_button", 0x80, 0);
     m_btnRight = m_api->CreateEntityDefault("ws_button", 0x80, 0);
+    if ((long)m_btnLeft <= 0 || (long)m_btnRight <= 0)
+    {
+        if ((long)m_btnLeft > 0)
+        {
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_btnLeft, 0);
+        }
+        if ((long)m_btnRight > 0)
+        {
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_btnRight, 0);
+        }
+        m_btnLeft = 0;
+        m_btnRight = 0;
+        return 0;
+    }
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_btnRight, m_id, "ll", m_id, (dword)m_api);
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_unusedChild, -1, "l", 0);
+    if (m_unusedChild)
+    {
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_unusedChild, -1, "l", 0);
+    }
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -107,9 +175,9 @@ void WS_SPIN::Layout()
         buttonRect = m_rect;
         buttonRect.top = buttonRect.bottom - (m_rect.right - m_rect.left);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", sizeof(RECT_F), &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", sizeof("&"), "&");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnRight, m_id, "s", sizeof("&"), "&");
 
-        editRect.bottom = buttonRect.top + 0.00125f;
+        editRect.bottom = buttonRect.top - 0.00125f;
     }
 
     if ((long)m_edit > 0)
@@ -156,6 +224,10 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_SET_STRING:
         {
             long textLength = (long)cursor.PeekWord();
+            if (textLength < 0)
+            {
+                textLength = 0;
+            }
             bool shouldSend = (long)m_edit > 0 && m_notifyOwner;
 
             if (shouldSend)

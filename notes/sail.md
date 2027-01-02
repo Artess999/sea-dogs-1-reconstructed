@@ -353,7 +353,6 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x10001510 match SAIL::ProcessMessage:1.0000->SAIL::ProcessMessage:0.7901
 SAIL ProcessMessage typed cursor reads (`PeekWord/PeekFloat/PeekBytes` + `SkipWords`) replace `MESSAGE_CURSOR_PTR`; `SAIL_EVENT_SET_DATE` copies 8 bytes from `cursor.PeekBytes(sizeof(dword))`.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**; rows vs `baseline-batchG`: no score regression.
@@ -370,7 +369,6 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
 
 - Changed source files: `SAIL.h`, `a_sail.cpp`, `b_mesh.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -408,7 +406,16 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
   - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 9/9 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF except the five LF-only BSS TUs (`c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp`, `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp`, SAIL-02), docs/notes LF.
 - Open questions/residues: none new; one pre-existing open row unchanged.
 
-
 ## Develop cleanup (2027-01-02)
 
 - The slot-count and mask-bit literals were replaced with `PLAYER_SLOT_CAPACITY` and `sizeof(dword) * 8`; `SAIL` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #247: LoadResource now writes each face UV into its vertex u/v pair (uv[0]/uv[1], uv[2]/uv[3], uv[4]/uv[5]) instead of overwriting u only.
+- #248: SAIL_MESH and SAIL_MESH_LOD1 ChangeColors write blocked colours into m_faces8/m_faces2 rather than m_faces32.
+- #249: constructor initializes m_timeObj; Init checks GetCoreInterface(-1) before the dispatch virtual call.
+- #250: added ReleaseSailSections; LoadResource frees previous sections and clears on failure paths; ProcessMessage deletes previous m_cloth before creating a new one.
+- #251: LoadResource rejects negative section counts, allocates only non-negative sizes, validates face vertex indices, cleans partial sections; m_slotIndex is bounded (>=0 and <16) for ProcessMessage, ReleaseCloth, BlockRandom and Execute; BlockRandom guards null cloth.
+- #442: SAIL::ProcessMessage returns 0 on null pData; Realize guards api/renderer and only uses GetCamera(0) when non-null.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

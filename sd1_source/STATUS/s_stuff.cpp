@@ -389,8 +389,7 @@ void CSStuff::DrawSkills()
 void CSStuff::DrawOfficers()
 {
     g_path->GetRectKey("SStuff", "Officer_rect", RectToIntPtr(&m_editOfficer->m_rect), g_scaleXBase, g_scaleYBase);
-    int rowHeight;
-    sscanf(g_path->GetString("SStuff", "dy_officer"), "%d", &rowHeight);
+    int rowHeight = ParseStatusIntOrDefault(g_path->GetString("SStuff", "dy_officer"), 0);
     BlitRect(m_canvasSurface, m_backgroundSurface, &m_officerRect, 0, 0, 0);
     int rowHeightScaled = (int)(rowHeight * g_scaleXBase);
     int left = m_officerRect.left;

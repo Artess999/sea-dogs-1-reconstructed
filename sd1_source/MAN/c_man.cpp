@@ -8,6 +8,28 @@
 
 MAN::MAN()
 {
+    m_api = 0;
+    m_meshService = 0;
+    m_soundService = 0;
+    m_extra = 0;
+    m_gameInfo = 0;
+    m_controls = 0;
+    m_model = 0;
+    m_actionNotifyTargetId = 0;
+    m_actionEventParam = 0;
+    m_actionEventFlag = 0;
+    m_sab1Count = 0;
+    m_sab2Count = 0;
+    m_actionRingIndex = 0;
+    m_modelReady = 0;
+    m_visible = 0;
+    m_modelFileName[0] = 0;
+    m_soundName[0] = 0;
+    m_soundFileName[0] = 0;
+    m_actionsPath[0] = 0;
+    memset(m_actions, 0, sizeof(m_actions));
+    memset(m_sndNames, 0, sizeof(m_sndNames));
+    memset(m_actionRing, 0, sizeof(m_actionRing));
 }
 
 dword MAN::f2(dword delta)
@@ -34,6 +56,10 @@ BOOL MAN::Init(void *api)
         return 0;
 
     m_controls = (KEY_TABLE *)m_extra->Send_Message(MSG_CORE_GET_CONTROLS, 5, 0, 0);
+    if (!m_controls)
+    {
+        return 0;
+    }
 
     m_gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!m_gameInfo)
@@ -51,6 +77,7 @@ BOOL MAN::Init(void *api)
     unk_2247C = 0;
     unk_22430 = 0;
     unk_22480 = 0;
+    memset(m_actions, 0, sizeof(m_actions));
     int actionIndex = MAN_ACTION_STAND_ATTACK;
     m_actionId = (dword)m_actions[actionIndex].start_action;
     m_actionEnd = (dword)m_actions[actionIndex].end_action;
@@ -132,7 +159,10 @@ long MAN::ProcessMessage(LPBYTE pData)
         case MSG_NAVIGATOR_NO_PATH:
             return 1;
         case MSG_ENGINE_DEACTIVATE_INTERFACE:
-            m_model->m_dir.y = m_model->m_dir.y + 3.1415927f;
+            if (m_model)
+            {
+                m_model->m_dir.y = m_model->m_dir.y + 3.1415927f;
+            }
             return 1;
         case MSG_MAN_SET_VISIBLE:
             m_visible = payloadCursor.PeekWord(0);
@@ -142,19 +172,37 @@ long MAN::ProcessMessage(LPBYTE pData)
             dword payloadLength = payloadCursor.PeekWord(0);
             payloadCursor.SkipWords(1);
             m_isFakel2 = 0;
-            memcpy(m_modelFileName, payloadCursor.PeekBytes(), payloadLength);
+            dword modelNameLength = payloadLength;
+            if (modelNameLength >= sizeof(m_modelFileName))
+            {
+                modelNameLength = sizeof(m_modelFileName) - 1;
+            }
+            memcpy(m_modelFileName, payloadCursor.PeekBytes(), modelNameLength);
+            m_modelFileName[modelNameLength] = 0;
             payloadCursor.SkipBytes(payloadLength);
 
-            sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
-            m_actionsPath[strlen(m_actionsPath) - 4] = 0;
-            strcat(m_actionsPath, ".idf");
+            _snprintf(m_actionsPath, sizeof(m_actionsPath), "RESOURCE\\WORLDS\\%s", m_modelFileName);
+            m_actionsPath[sizeof(m_actionsPath) - 1] = 0;
+            size_t actionsPathLength = strlen(m_actionsPath);
+            if (actionsPathLength >= 4)
+            {
+                m_actionsPath[actionsPathLength - 4] = 0;
+            }
+            strncat(m_actionsPath, ".idf", sizeof(m_actionsPath) - strlen(m_actionsPath) - 1);
             LoadActions(m_actionsPath);
 
             payloadLength = payloadCursor.PeekWord(0);
             payloadCursor.SkipWords(1);
-            memcpy(m_soundName, payloadCursor.PeekBytes(), payloadLength);
+            dword soundNameLength = payloadLength;
+            if (soundNameLength >= sizeof(m_soundName))
+            {
+                soundNameLength = sizeof(m_soundName) - 1;
+            }
+            memcpy(m_soundName, payloadCursor.PeekBytes(), soundNameLength);
+            m_soundName[soundNameLength] = 0;
             payloadCursor.SkipBytes(payloadLength);
-            strcpy(m_soundFileName, m_soundName);
+            strncpy(m_soundFileName, m_soundName, sizeof(m_soundFileName) - 1);
+            m_soundFileName[sizeof(m_soundFileName) - 1] = 0;
             LoadSnd(m_soundFileName);
 
             m_modelId = m_api->CreateEntityDefault("model", 2, 0);
@@ -178,7 +226,8 @@ long MAN::ProcessMessage(LPBYTE pData)
                 break;
             }
 
-            if (_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff") == 0)
+            size_t modelFileNameLength = strlen(m_modelFileName);
+            if (modelFileNameLength >= 7 && _strcmpi(m_modelFileName + modelFileNameLength - 7, "_fk.cff") == 0)
             {
                 m_isFakel2 = 1;
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 5, 0);
@@ -196,10 +245,14 @@ long MAN::ProcessMessage(LPBYTE pData)
                 m_currentSegment = segment;
                 memcpy(m_modelFileName, segment->m_name, sizeof(segment->m_name));
                 m_modelFileName[4] = 0;
-                if (strcmp(m_modelFileName, "sab1") == 0)
+                if (strcmp(m_modelFileName, "sab1") == 0 && m_sab1Count < MAN_SABER_GROUP_CAPACITY)
+                {
                     m_sab1[m_sab1Count++] = segment;
-                if (strcmp(m_modelFileName, "sab2") == 0)
+                }
+                if (strcmp(m_modelFileName, "sab2") == 0 && m_sab2Count < MAN_SABER_GROUP_CAPACITY)
+                {
                     m_sab2[m_sab2Count++] = m_currentSegment;
+                }
             }
 
             m_animationHandle = m_modelHandle;
@@ -247,9 +300,12 @@ long MAN::ProcessMessage(LPBYTE pData)
             return 1;
         }
         case MSG_ENGINE_REFRESH_ENTITY:
-            m_model->m_pos.x = m_cachedX;
-            m_model->m_pos.z = m_cachedZ;
-            m_model->m_dir.y = m_cachedAngle;
+            if (m_model)
+            {
+                m_model->m_pos.x = m_cachedX;
+                m_model->m_pos.z = m_cachedZ;
+                m_model->m_dir.y = m_cachedAngle;
+            }
             return 1;
         case MSG_MAN_STOP:
             m_runEnabled = 0;
@@ -258,7 +314,10 @@ long MAN::ProcessMessage(LPBYTE pData)
         case MSG_MAN_ROTATE_TO_ANGLE:
             m_rotationTarget = payloadCursor.PeekWord(0);
             m_rotationStep = 0.0f;
-            m_rotationStartAngle = m_model->m_dir.y;
+            if (m_model)
+            {
+                m_rotationStartAngle = m_model->m_dir.y;
+            }
             m_controlsLocked = 1;
             m_scriptedRotation = 1;
             return 1;
@@ -290,6 +349,10 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
     {
         case WM_KEYDOWN:
         {
+            if (!m_controls)
+            {
+                break;
+            }
             switch (m_controls->Find(MAN_CONTROL_GROUP_MAN, (int)wParam))
             {
                 case MAN_CONTROL_SLOT_ACTION:
@@ -300,13 +363,19 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     m_runEnabled = 1;
                     break;
                 case MAN_CONTROL_SLOT_TURN_LEFT:
-                    m_model->m_dir.y -= 0.062831856f;
+                    if (m_model)
+                    {
+                        m_model->m_dir.y -= 0.062831856f;
+                    }
                     m_idleTime = 0;
                     m_rotateRightKey = 0;
                     m_rotateLeftKey = 1;
                     break;
                 case MAN_CONTROL_SLOT_TURN_RIGHT:
-                    m_model->m_dir.y += 0.062831856f;
+                    if (m_model)
+                    {
+                        m_model->m_dir.y += 0.062831856f;
+                    }
                     m_idleTime = 0;
                     m_rotateLeftKey = 0;
                     m_rotateRightKey = 1;
@@ -330,6 +399,10 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
         }
         case WM_KEYUP:
         {
+            if (!m_controls)
+            {
+                break;
+            }
             switch (m_controls->Find(MAN_CONTROL_GROUP_MAN, (int)wParam))
             {
                 case MAN_CONTROL_SLOT_FORWARD:
@@ -363,13 +436,23 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                 m_lookDeltaX = (m_mouseX - m_cursorX) * 0.0015f;
                 m_lookDeltaY = (m_mouseY - m_cursorY) * 0.0015f;
 
-                if (m_gameInfo->languageMask & 1)
-                    m_lookDeltaX = -m_lookDeltaX;
-                if (m_gameInfo->languageMask & 2)
-                    m_lookDeltaY = -m_lookDeltaY;
+                if (m_gameInfo)
+                {
+                    if (m_gameInfo->languageMask & 1)
+                    {
+                        m_lookDeltaX = -m_lookDeltaX;
+                    }
+                    if (m_gameInfo->languageMask & 2)
+                    {
+                        m_lookDeltaY = -m_lookDeltaY;
+                    }
+                }
 
                 m_lastLookDelta = m_lookDeltaX;
-                m_model->m_dir.y += m_lookDeltaX;
+                if (m_model)
+                {
+                    m_model->m_dir.y += m_lookDeltaX;
+                }
             }
 
             m_rotateLeftKey = 0;

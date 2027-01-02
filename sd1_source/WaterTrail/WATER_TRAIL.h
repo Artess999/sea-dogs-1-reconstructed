@@ -250,6 +250,9 @@ public:
 
     WATER_TRAIL()
     {
+        m_api = 0;
+        m_renderService = 0;
+        m_coordinator = 0;
         shipEntity = 0;
         emitterEntity = 0;
         spawnElapsed = 0;

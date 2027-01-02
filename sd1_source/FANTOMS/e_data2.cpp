@@ -27,13 +27,14 @@ int WORLD_DATA::CheckItems()
 
     m_itemCount = 0;
 
-    while (1)
+    while (itemIndex < WORLD_ITEM_CAPACITY)
     {
         const char *name = m_idf.FindField(itemIndex, "name");
         if (!name)
             break;
 
         GAME_ITEM *item = &m_items[itemIndex];
+        memset(item, 0, sizeof(*item));
         SetString(item->m_name, name);
 
         const char *filename = GetField(itemIndex, "filename");
@@ -62,13 +63,14 @@ int WORLD_DATA::CheckSkills()
 
     m_skillCount = 0;
 
-    while (1)
+    while (skillIndex < WORLD_SKILL_CAPACITY)
     {
         const char *name = m_idf.FindField(skillIndex, "name");
         if (!name)
             break;
 
         GAME_SKILL *skill = &m_skills[skillIndex];
+        memset(skill, 0, sizeof(*skill));
         SetString(skill->m_name, name);
         sscanf(GetField(skillIndex, "filename"), "%s", skill->m_filename);
         sscanf(GetField(skillIndex, "upgrade_per_point"), "%d", &skill->m_upgradePerPoint);
@@ -93,16 +95,17 @@ int WORLD_DATA::CheckIslands()
 
     m_islandCount = 0;
 
-    while (1)
+    while (islandIndex < WORLD_ISLAND_CAPACITY)
     {
         GAME_ISLAND *island = &m_islands[islandIndex];
+        memset(island, 0, sizeof(*island));
         const char *name = m_idf.FindField(islandIndex, "name");
         if (!name)
             break;
 
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(islandIndex, "class"));
-        sscanf(GetField(islandIndex, "map_cell"), "%d", &island->m_mapCell);
+        sscanf(GetField(islandIndex, "map_cell"), "%d,%d,%d", &island->m_mapCell, &island->unk_114, &island->unk_118);
         sscanf(GetField(islandIndex, "type"), "%d,%d,%d", &island->m_type[0], &island->m_type[1], &island->m_type[2]);
         SetString(island->m_tradeName, GetField(islandIndex, "trade_name"));
         SetString(island->m_town, GetField(islandIndex, "town"));

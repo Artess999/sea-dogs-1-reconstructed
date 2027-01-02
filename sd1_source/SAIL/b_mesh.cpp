@@ -407,14 +407,14 @@ void SAIL_MESH::ChangeColors(int blockedColor, int normalColor)
     for (int lowerFaceIndex = 0; lowerFaceIndex < SAIL_MESH_LOD0_FACE8_COUNT; ++lowerFaceIndex)
     {
         if (m_faces8[lowerFaceIndex].color == oldColor)
-            m_faces32[lowerFaceIndex].color = blockedColor;
+            m_faces8[lowerFaceIndex].color = blockedColor;
         else
             m_faces8[lowerFaceIndex].color = normalColor;
     }
     for (int lowestFaceIndex = 0; lowestFaceIndex < SAIL_MESH_LOD0_FACE2_COUNT; ++lowestFaceIndex)
     {
         if (m_faces2[lowestFaceIndex].color == oldColor)
-            m_faces32[lowestFaceIndex].color = blockedColor;
+            m_faces2[lowestFaceIndex].color = blockedColor;
         else
             m_faces2[lowestFaceIndex].color = normalColor;
     }
@@ -1015,12 +1015,12 @@ void SAIL_MESH_LOD1::ChangeColors(int blockedColor, int normalColor)
     for (int remainingLower = 4; remainingLower != 0; --remainingLower, ++upperFacePtr, ++lowerFacePtr)
     {
         if (lowerFacePtr->color == oldColor)
-            upperFacePtr->color = blockedColor;
+            lowerFacePtr->color = blockedColor;
         else
             lowerFacePtr->color = normalColor;
     }
     if (m_faces2[0].color == oldColor)
-        m_faces32[0].color = blockedColor;
+        m_faces2[0].color = blockedColor;
     else
         m_faces2[0].color = normalColor;
     m_normalColor = normalColor;

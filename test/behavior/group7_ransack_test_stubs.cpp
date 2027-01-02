@@ -1,0 +1,64 @@
+#include "sound_api.h"
+
+SOUND_API::~SOUND_API()
+{
+}
+
+long SOUND_API::PlaySoundByName(const char *, dword, dword)
+{
+    return 0;
+}
+
+long SOUND_API::SetSoundParam(dword, dword, dword)
+{
+    return 0;
+}
+
+void SOUND_API::ControlSound(dword, void *)
+{
+}
+
+void SOUND_API::PlayMusic(char *, dword)
+{
+}
+
+void SOUND_API::SetSoundParams(CVECTOR, CVECTOR)
+{
+}
+
+void SOUND_API::ControlMusic(dword)
+{
+}
+
+float SOUND_API::GetMusicProgress(dword)
+{
+    return 0.0f;
+}
+
+void SOUND_API::ReleaseSound(dword)
+{
+}
+
+void SOUND_API::SetMasterVolume(float)
+{
+}
+
+dword SOUND_API::IsMusicEnabled()
+{
+    return 0;
+}
+
+dword SOUND_API::IsSoundEnabled()
+{
+    return 0;
+}
+
+dword SOUND_API::IsSoundPlayingById(dword)
+{
+    return 0;
+}
+
+dword SOUND_API::IsSoundPlaying(char *)
+{
+    return 0;
+}

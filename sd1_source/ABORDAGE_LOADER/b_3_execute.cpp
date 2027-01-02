@@ -5,6 +5,10 @@
 
 long ABORDAGE_LOADER::Execute(dword)
 {
+    if (!m_world.api)
+    {
+        return 0;
+    }
 
     POINT cursorPoint;
     GetCursorPoint(&cursorPoint);
@@ -18,6 +22,18 @@ long ABORDAGE_LOADER::Execute(dword)
     m_world.lastTick = currentTick;
 
     ENGINE_CAMERA_RECORD *node = (ENGINE_CAMERA_RECORD *)m_world.api->GetCamera(0);
+    if (!node)
+    {
+        return 0;
+    }
+    if (!m_world.entity1 || !m_world.entity2)
+    {
+        return 0;
+    }
+    if (!(m_world.travelDuration > 0.0f))
+    {
+        m_world.travelDuration = 1.0f;
+    }
 
     if (m_world.fadeState != 0)
     {

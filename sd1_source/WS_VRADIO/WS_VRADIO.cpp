@@ -8,6 +8,32 @@
 
 static ENGINE_FONT_DATA *g_widget = 0;
 
+WS_VRADIO::WS_VRADIO()
+{
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    memset(m_pad, 0, sizeof(m_pad));
+    m_api = 0;
+    m_service = 0;
+    memset(m_face, 0, sizeof(m_face));
+    m_font = 0;
+    m_fontDim = 0;
+    m_count = 0;
+    m_current = 0;
+    memset(m_data, 0, sizeof(m_data));
+    memset(m_pos, 0, sizeof(m_pos));
+    memset(&m_area, 0, sizeof(m_area));
+    memset(&m_clip, 0, sizeof(m_clip));
+    m_rowHeight = 0.0f;
+    m_bg = 0;
+    m_flags = 0;
+    m_texture = INVALID_TEXTURE;
+    m_lastWidth = 0.0f;
+    m_target = 0;
+    m_handle = 0;
+}
+
 BOOL WS_VRADIO::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -23,6 +49,12 @@ BOOL WS_VRADIO::Init(void *api)
     m_visible = 1;
     m_font = 0;
     m_count = 0;
+    m_current = 0;
+    m_flags = 0;
+    m_lastWidth = 0.0f;
+    memset(&m_area, 0, sizeof(m_area));
+    memset(&m_clip, 0, sizeof(m_clip));
+    memset(m_pos, 0, sizeof(m_pos));
 
     g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
@@ -66,8 +98,6 @@ BOOL WS_VRADIO::Init(void *api)
     m_face[3].b = 0;
     m_face[4].a = 0;
 
-    m_texture = m_service->LoadTextureResource((dword) "cloud843.tf");
-    m_texture = m_service->LoadTextureResource((dword) "sle\\medium_fon.tf");
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
     m_current = 0;

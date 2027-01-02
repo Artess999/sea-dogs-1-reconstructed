@@ -101,6 +101,10 @@ long SKY::Realize(dword, long)
     };
 
     SKY_VIEW_BUFFER viewBuffer;
+    viewBuffer.floatValue[0] = 0.0f;
+    viewBuffer.floatValue[1] = 0.0f;
+    viewBuffer.floatValue[2] = 0.0f;
+    viewBuffer.floatValue[3] = 0.0f;
     m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.dwordValue);
 
     CVECTOR camPos(0.0f, 0.0f, 0.0f);
@@ -240,9 +244,12 @@ long SKY::ProcessMessage(LPBYTE pData)
         m_exponent = cursor.PeekFloat(1);
         m_light.z = cursor.PeekFloat();
 
-        float invLength = 1.0f / (float)sqrt(m_light.x * m_light.x + m_light.y * m_light.y + m_light.z * m_light.z);
-
-        m_light *= invLength;
+        float lengthSquared = m_light.x * m_light.x + m_light.y * m_light.y + m_light.z * m_light.z;
+        if (lengthSquared > 0.0f)
+        {
+            float invLength = 1.0f / (float)sqrt(lengthSquared);
+            m_light *= invLength;
+        }
     }
     return 1;
 }

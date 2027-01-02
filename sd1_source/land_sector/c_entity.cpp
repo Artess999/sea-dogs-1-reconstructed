@@ -19,22 +19,30 @@ LAND_SECTOR::~LAND_SECTOR()
 {
     if (m_path)
         delete m_path;
-    if (m_alphaBlenderId > 0)
+    if (m_api && m_alphaBlenderId > 0)
+    {
         m_api->DeleteEntity(m_alphaBlenderId);
-    if (m_effectIdA >= 0)
+    }
+    if (m_renderService && m_effectIdA >= 0)
+    {
         m_renderService->RemoveLight(m_effectIdA);
-    if (m_effectIdB >= 0)
+    }
+    if (m_renderService && m_effectIdB >= 0)
+    {
         m_renderService->RemoveLight(m_effectIdB);
+    }
 }
 
 BOOL LAND_SECTOR::Init(void *_API)
 {
-    g_logger = (void *)((VAPI *)_API)->GetLog();
     try
     {
         m_api = (VAPI *)_API;
-        if (!_API)
+        if (!m_api)
+        {
             return 0;
+        }
+        g_logger = (void *)m_api->GetLog();
 
         m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
         if (!m_api2d)
@@ -146,12 +154,22 @@ long LAND_SECTOR::Execute(dword DeltaTime)
             return 1;
         if (!m_locationLoaded)
             return 1;
+        if (!m_playerModel)
+        {
+            return 1;
+        }
 
         m_targetEntityId = -1;
         scanId = m_api->FindEntityByName("zombi", 0);
         scanModel = (GAME_ENTITY *)m_api->GetEntity(scanId);
-        while (scanId != -1)
+        while (scanId != (dword)-1)
         {
+            if (!scanModel)
+            {
+                scanId = m_api->SelectNextEntity();
+                scanModel = (GAME_ENTITY *)m_api->GetEntity(scanId);
+                continue;
+            }
             if ((float)sqrt((m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])
                                 * (m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])
                             + (m_playerModel->m_pos.v[0] - scanModel->m_pos.v[0])
@@ -190,18 +208,33 @@ long LAND_SECTOR::Execute(dword DeltaTime)
 
         if (m_displayedTargetId != m_targetEntityId && m_targetEntityId > 0)
         {
-            m_displayedTargetId = m_targetEntityId;
-            g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", sizeof(g_popupParams), &g_popupParams[0],
-                                strlen("gorod_cff") + 1, "gorod_cff");
-            m_api->Send_Message(MSG_CHARACTER_START_TALK, m_targetEntityId, 0, "l", m_api->FindEntityByName("man", 0));
             location = 0;
             while (location < m_locationCount && m_targetEntityId != m_locations[location].entityId)
                 ++location;
-            strcpy(m_selectedName, m_locations[location].player->m_profile.m_title);
-            wsprintfA(g_popupText, "%s", m_selectedName);
-            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
-            m_api->Send_Message(MSG_WSPOPUP_SET_SCROLL, g_popupId, 0, "lll", 0, 300, 300);
+            if (location < m_locationCount && m_locations[location].player)
+            {
+                m_displayedTargetId = m_targetEntityId;
+                g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
+                m_api->Send_Message(
+                    MSG_ENGINE_SET_DATA,
+                    g_popupId,
+                    0,
+                    "ss",
+                    sizeof(g_popupParams),
+                    &g_popupParams[0],
+                    strlen("gorod_cff") + 1,
+                    "gorod_cff");
+                m_api->Send_Message(
+                    MSG_CHARACTER_START_TALK,
+                    m_targetEntityId,
+                    0,
+                    "l",
+                    m_api->FindEntityByName("man", 0));
+                strcpy(m_selectedName, m_locations[location].player->m_profile.m_title);
+                wsprintfA(g_popupText, "%s", m_selectedName);
+                m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
+                m_api->Send_Message(MSG_WSPOPUP_SET_SCROLL, g_popupId, 0, "lll", 0, 300, 300);
+            }
         }
 
         if (m_targetEntityId < 0 && g_popupId > 0)
@@ -444,8 +477,10 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_realizePaused = 0;
                 break;
             case MSG_NAVIGATOR_UPDATE_COMBAT:
-                if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+                if (m_msgB.name[0] != 0 && m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+                {
                     setfantom();
+                }
                 break;
             case MSG_CORE_SET_PREVIOUS_LOCATION:
                 messageCursor.SkipWords(1);
@@ -494,8 +529,10 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     strcpy(m_locationName, "sea");
                     m_msgA.type = PLAYER_LOCATION_TYPE_STREET;
                 }
-                if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+                if (m_msgB.name[0] != 0 && m_msgB.name[strlen(m_msgB.name) - 1] == '_')
+                {
                     m_nationIndex = -1;
+                }
                 break;
             }
             case MSG_LAND_SECTOR_INTERACT:
@@ -532,7 +569,11 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                                 shipRec = recordReader.FindRecord("filename", playerPtr->m_ship.m_model);
                                 if (shipRec >= 0)
                                 {
-                                    sscanf(recordReader.FindField(shipRec, "capacity"), "%d", &m_shipCapacity);
+                                    const char *capacityField = recordReader.FindField(shipRec, "capacity");
+                                    if (capacityField)
+                                    {
+                                        sscanf(capacityField, "%d", &m_shipCapacity);
+                                    }
                                 }
                                 if (m_shipCapacity < capNum)
                                 {
@@ -574,8 +615,10 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
             {
                 if (m_msgC.type == PLAYER_LOCATION_TYPE_SHIP)
                 {
-                    if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
+                    if (m_msgC.name[0] != 0 && m_msgC.name[strlen(m_msgC.name) - 1] == '_')
+                    {
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
+                    }
                 }
                 uiApi = (VAPI *)m_api->GetCoreInterface(-1);
                 uiApi->Send_Message(MSG_CORE_SET_LOCATION, 5, 0, "s", sizeof(m_msgC), m_msgC.name);

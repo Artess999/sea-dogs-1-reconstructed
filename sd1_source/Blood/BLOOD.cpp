@@ -64,6 +64,11 @@ long BLOOD::Realize(dword delta, long)
 
 long BLOOD::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     if (((MESSAGE_CURSOR *)pData)->head.type != MSG_BLOOD_SPAWN)
         return 1;
 
@@ -79,8 +84,19 @@ long BLOOD::ProcessMessage(LPBYTE pData)
         }
     }
 
-    m_items = (BLOOD_ITEM **)realloc(m_items, sizeof(*m_items) * (itemCount + 1));
+    BLOOD_ITEM **grownItems = (BLOOD_ITEM **)realloc(m_items, sizeof(*m_items) * (itemCount + 1));
+    if (!grownItems)
+    {
+        return 0;
+    }
+
+    m_items = grownItems;
     BLOOD_ITEM *item = new BLOOD_ITEM;
+    if (!item)
+    {
+        return 0;
+    }
+
     m_items[m_count] = item;
     Spawn(m_count++, ((MESSAGE_CURSOR *)pData)->head.command);
     return 1;
@@ -119,7 +135,7 @@ dword BLOOD::Spawn(dword index, dword targetId)
                                                                  frameIndex);
                     if (group)
                     {
-                        if (_strcmpi(group->m_name, "sab2") == 0)
+                        if (_strnicmp(group->m_name, "sab2", sizeof(group->m_name)) == 0)
                         {
                             float sum;
                             float product;
@@ -242,4 +258,5 @@ dword BLOOD::Spawn(dword index, dword targetId)
             }
         }
     }
+    return 0;
 }

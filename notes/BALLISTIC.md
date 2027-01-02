@@ -320,7 +320,6 @@ changing module code. `.text` is now `0x5770` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue marker 0x10001070 `?ProcessMessage@Entity` -> `?LoadState@Entity`; reccmp row counts/accuracy and vtable match are restored.
 
-
 - The trail points and local point pointer use the original common
   `CVECTOR` (`COMMON_H/cvector.h`).
 
@@ -343,3 +342,10 @@ ICF folded survivor names shifted with the new library members; catalogue marker
   - reccmp --nolib: 24/24 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #267: `BALLISTIC_TRAIL` constructor now initializes total, previous position, delta, points, and frame parity.
+- #268: `Init` checks layer-2 service for null before dereferencing it and returns failure.
+- #269: `ProcessMessage` guards zero `power * power` before the range formula and yields zero range/speeds instead of inf/NaN.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

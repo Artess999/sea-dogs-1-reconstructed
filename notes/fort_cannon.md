@@ -306,7 +306,6 @@ changing module code. `.text` is now `0x87ce` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue markers 0x10001070 `?f4` -> `?CreateState`, 0x10001080 `?Realize` -> `?LoadState`; reccmp row counts/accuracy and vtable match are restored.
 
-
 - All fort shot, gun and method vectors use the original common `CVECTOR`
   (`COMMON_H/cvector.h`). `FORT_CANNON_MESSAGE_CURSOR` is a union of pointer
   types over the payload, so it holds only scalars (VC6 rejects non-trivial
@@ -316,7 +315,6 @@ ICF folded survivor names shifted with the new library members; catalogue marker
 
 - Changed source files: `b_cannon.cpp`, `c_path.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -344,3 +342,10 @@ ICF folded survivor names shifted with the new library members; catalogue marker
   - reccmp --nolib: 35/35 implemented, Accuracy/Progress 98.70% (4 raw / 3 effective-open rows unchanged; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF (pre-existing LF in untouched `d_gun.cpp` left unchanged).
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #227: Use the selected randomShotIndex consistently for both cloud position and MSG_FORT_FIND_TARGET position/yaw in fort destruction events.
+- #228: Guard NULL m_worldFort/m_pMarqueStates and target owner pointers during candidate filtering.
+- #508: `MSG_FORT_CANNON_GET_SHOTS` validates the output pointer for NULL before writing and rejects nonzero `head.id` shorter than `sizeof(MESSAGE_HEAD) + sizeof(dword)` before `PeekPointer()` (legacy `id == 0` preserved as in #194/FLAG); covered by `fort_cannon_get_shots_validates_output_pointer` (NULL and short `head.id` cases).
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

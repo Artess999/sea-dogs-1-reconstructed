@@ -48,8 +48,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     IDF goodsIdf;
                     goodsIdf.Open("resource\\worlds\\goods.idf");
 
-                    float fireRanges[SHIP_FIRE_RANGE_TIER_COUNT];
-                    float mods[SHIP_FIRE_RANGE_TIER_COUNT];
+                    float fireRanges[SHIP_FIRE_RANGE_TIER_COUNT] = {0};
+                    float mods[SHIP_FIRE_RANGE_TIER_COUNT] = {0};
                     fireRanges[0] = strtod(goodsIdf.FindField(0, "firerange"), 0);
                     fireRanges[1] = strtod(goodsIdf.FindField(1, "firerange"), 0);
                     fireRanges[2] = strtod(goodsIdf.FindField(2, "firerange"), 0);
@@ -67,6 +67,11 @@ long SHIP::ProcessMessage(BYTE *pData)
                         {
                             float firingAngle = 5.8f;
                             float maxRange = mods[modifierIndex] * fireRanges[rangeLoopIndex];
+                            if (!(maxRange > 0.0f))
+                            {
+                                g_avoidRangeTable[rangeLoopIndex][modifierIndex] = 0.0f;
+                                continue;
+                            }
                             float cosAngle = (float)cos(-firingAngle);
                             float sinAngle = (float)sin(-firingAngle);
                             float gravityConst = -4.9f;
@@ -329,7 +334,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                 m_api->CreateEntityDefault("explosion", 40, explosionEffect);
 
                 ownerPlayerRef = (GAME_ENTITY *)m_api->GetEntity(sourceEntityId);
-                ownerCharacter = ownerPlayerRef->m_owner;
+                ownerCharacter = ownerPlayerRef ? ownerPlayerRef->m_owner : 0;
+                int secondEntryId = (m_entries && m_entryCount > 1) ? m_entries[1].m_entityId : -1;
 
                 HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
 
@@ -346,7 +352,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                 }
 
-                if (head.command == (dword)m_modelId || head.command == (dword)m_entries[1].m_entityId)
+                if (head.command == (dword)m_modelId || head.command == (dword)secondEntryId)
                 {
                     if ((hitKind == PROJECTILE_KIND_CANNONBALL || hitKind == PROJECTILE_KIND_BOMB)
                         && CriticalHit(hitPlayer, ownerCharacter, hitPos))
@@ -422,7 +428,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
 
                 int oldHull = hitPlayer->m_ship.m_hullCur;
-                if (head.command == (dword)m_entries[1].m_entityId)
+                if (head.command == (dword)secondEntryId)
                 {
                     float damage = (float)baseDamage * damageFactor;
                     hitPlayer->ApplyDamage((int)damage, SHIP_DAMAGE_HULL);
@@ -630,10 +636,18 @@ long SHIP::ProcessMessage(BYTE *pData)
                 m_waypoints = 0;
 
                 m_waypoints = new CVECTOR[m_waypointCount];
-                memcpy(m_waypoints, msgCursor.PeekBytes(), byteSize);
-
-                for (int waypointIndex = 0; waypointIndex < m_waypointCount; ++waypointIndex)
-                    m_waypoints[waypointIndex].y = 0.0f;
+                if (m_waypoints)
+                {
+                    memcpy(m_waypoints, msgCursor.PeekBytes(), m_waypointCount * sizeof(CVECTOR));
+                    for (int waypointIndex = 0; waypointIndex < m_waypointCount; ++waypointIndex)
+                    {
+                        m_waypoints[waypointIndex].y = 0.0f;
+                    }
+                }
+                else
+                {
+                    m_waypointCount = 0;
+                }
 
                 m_waypointIndex = 0;
                 m_requestNavigator = 1;

@@ -1,9 +1,51 @@
-#include <windows.h>
+#include "QUEST_EDITOR.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "QUEST_EDITOR.h"
+#include <windows.h>
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
+
+static void CopyBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t length = strlen(source);
+    if (length >= capacity)
+    {
+        length = capacity - 1;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
+static void AppendBoundedText(char *destination, size_t capacity, const char *source)
+{
+    if (!destination || capacity == 0 || !source)
+    {
+        return;
+    }
+    size_t used = strlen(destination);
+    if (used >= capacity - 1)
+    {
+        return;
+    }
+    size_t available = capacity - 1 - used;
+    size_t length = strlen(source);
+    if (length > available)
+    {
+        length = available;
+    }
+    memcpy(destination + used, source, length);
+    destination[used + length] = 0;
+}
 
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
@@ -174,9 +216,10 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_questList)
             {
-                strcpy(m_name, MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
+                CopyBoundedText(m_name, sizeof(m_name), MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
                 BuildMenu();
-                wsprintfA(g_textBuffer, "%s.ql", m_name);
+                _snprintf(g_textBuffer, sizeof(g_textBuffer), "%s.ql", m_name);
+                g_textBuffer[sizeof(g_textBuffer) - 1] = 0;
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 return 0;
@@ -189,12 +232,15 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     switch (m_editMode)
                     {
                         case 2:
-                            strcpy(g_record.begin, MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
+                            CopyBoundedText(
+                                g_record.begin,
+                                sizeof(g_record.begin),
+                                MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
                             BuildContent();
                             return 0;
                         case 3:
                             cursor.SkipBytes(4);
-                            strcpy(g_record.complete, cursor.PeekText());
+                            CopyBoundedText(g_record.complete, sizeof(g_record.complete), cursor.PeekText());
                             BuildContent();
                             break;
                         default:
@@ -208,8 +254,11 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         BuildObjects();
                         m_used = 0;
                         m_fieldIndex = 0;
-                        m_buffer[m_used] = (char)selectedIndex;
-                        ++m_used;
+                        if (m_used < (int)sizeof(m_buffer))
+                        {
+                            m_buffer[m_used] = (char)selectedIndex;
+                            ++m_used;
+                        }
                         BuildWizard();
                         break;
                     case 1:
@@ -225,8 +274,11 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                             return 0;
                         }
                         m_selectedType = selectedIndex;
-                        m_buffer[m_used] = (char)selectedIndex;
-                        ++m_used;
+                        if (m_used < (int)sizeof(m_buffer))
+                        {
+                            m_buffer[m_used] = (char)selectedIndex;
+                            ++m_used;
+                        }
                         BuildWizard();
                         m_building = 1;
                         switch (selectedIndex)
@@ -333,7 +385,10 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         {
             if (m_editMode == 0 && head.command == (dword)m_rightList && m_rightMode == -1)
             {
-                strcpy(g_record.name, MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->text);
+                CopyBoundedText(
+                    g_record.name,
+                    sizeof(g_record.name),
+                    MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->text);
                 BuildContent();
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
                 return 0;
@@ -342,12 +397,12 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_nameEdit)
             {
                 cursor.SkipWords(1);
-                strcpy(m_name, cursor.PeekText());
-                strcat(m_name, ".ql");
+                CopyBoundedText(m_name, sizeof(m_name) - strlen(".ql"), cursor.PeekText());
+                AppendBoundedText(m_name, sizeof(m_name), ".ql");
                 g_questFile.Create(m_name);
-                strcpy(m_name, m_name);
                 BuildMenu();
-                wsprintfA(g_textBuffer, "%s.ql", m_name);
+                _snprintf(g_textBuffer, sizeof(g_textBuffer), "%s.ql", m_name);
+                g_textBuffer[sizeof(g_textBuffer) - 1] = 0;
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 BuildMenu();

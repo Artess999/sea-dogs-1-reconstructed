@@ -336,7 +336,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `b_2_init.cpp`, `b_idf.cpp`, `d_path.cpp`, `e_util.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `e_util.cpp`.
@@ -369,3 +368,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 50/50 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 13 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
+
+## Original bug fixes (2027-01-02)
+
+- #258: Init requires non-null render and node services; InitNodes/ReleaseNodes/AllocateNode guard g_nodeApi.
+- #259: added ABORDAGE_LOADER constructor initialization of world pointers/counts/travelDuration; ProcessMessage clears entity/ship pointers on failure and clamps non-positive travelDuration to 1.0f; Execute/Realize guard null entities, ships, path and non-positive travelDuration.
+- #260: Realize substitutes `%d` safely with bounded `%.*s%d%s` formatting (no localized format-string interpretation); ResolveIni bounds all appends to a 256-byte destination.
+- #261: AllocateNode enforces ABORDAGE_HANDLE_CAPACITY, releases the new sprite and returns -1 when full; InitNodes resets g_handleCount.
+- #396: Open resets invalid handle and closes on header/index failure; Close checks INVALID_HANDLE_VALUE; LoadIndex clears/frees pointers and frees offsets on second malloc failure; LoadRecord rejects negative indices and updates m_currentRecord on cache hits; filename copy bounded.
+- #397: all WORLD_DATA Load* loops are bounded by the corresponding WORLD_*_CAPACITY; LoadOfficers checks FindField before zeroing the record.
+- #398: Execute returns 0 when GetCamera(0) is null; Realize guards UpdateCamera node writes when GetCamera(0) is null.
+- constructor/destructor already initialize/guard `m_world.path`; regression test added (#395). Loader records are zeroed and bounded (#62/#65/#313/#345).

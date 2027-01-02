@@ -83,6 +83,36 @@ $targets = @(
         Libs = 'user32.lib gdi32.lib'
     }
     @{
+        Name = 'sea_cos_table'
+        Sources = 'test\behavior\test_sea_cos_table.cpp test\integration\fake_api_stubs.cpp test\unit\test_main.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'core_record_handle'
+        Sources = 'test\behavior\test_core_record_handle.cpp test\unit\test_main.cpp sd1_source\CORE\d_player.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'image_cache_status'
+        Sources = 'test\behavior\test_image_cache_status.cpp test\behavior\fake_api2d_stubs.cpp test\behavior\font_stub_STATUS.cpp test\unit\test_main.cpp sd1_source\STATUS\u_font.cpp'
+        Includes = '/I"sd1_source\STATUS"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'image_cache_path'
+        Sources = 'test\behavior\test_image_cache_path.cpp test\unit\test_main.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'engine_texture_cache'
+        Sources = 'test\behavior\test_engine_texture_cache.cpp test\unit\test_main.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
         Name = 'engine_geometry'
         Sources = 'test\behavior\test_engine_geometry.cpp test\unit\test_main.cpp'
         Includes = ''
@@ -177,4 +207,10 @@ foreach ($target in $targets) {
     $code = $LASTEXITCODE
     $ErrorActionPreference = $previous
     if ($code -ne 0) { throw "behavior test failed: $($target.Name) (exit $code)" }
+}
+
+foreach ($group in 1..9) {
+    $runner = Join-Path $PSScriptRoot ("run_tests_group$group.ps1")
+    Write-Host "=== behavior group $group ==="
+    & $runner
 }

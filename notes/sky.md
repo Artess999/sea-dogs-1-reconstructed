@@ -229,3 +229,8 @@ real starts.
   - reccmp --nolib: 11/11 implemented, Accuracy/Progress 99.34% (equal baseline; pre-existing `SKY::Realize` 92.70% residue/diff unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing Realize residue unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #328: zero-initialized viewBuffer before GetRenderState so missing GetCamera(0) uses defined zero angle/position.
+- #329: skip light normalization when squared length is zero, preventing NaN/inf light vector.

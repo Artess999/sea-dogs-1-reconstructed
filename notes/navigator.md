@@ -2251,7 +2251,6 @@ the RGB accumulators `r, g, b`. With the method isolated in
 **90.91%** without the `UpdateCompass` regression (module **84.81% / 84.81%**).
 Residue is still the backedge loop-temp register/schedule tie only.
 
-
 Naming recheck in the touched methods (2026-12-21): `m_ui.m_showLabels`
 became `m_ui.m_hideInterface` (it hides the HUD while control 21 is held), and
 the compass right-hand value is the coordinator wind speed (`GetFloat(0)`,
@@ -2428,12 +2427,10 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x100037e0 match NAVIGATOR::ProcessMessage(unsigned char *):0.9511->NAVIGATOR::ProcessMessage(unsigned char *):0.9238
 `j_process.cpp` payload `reinterpret_cast<NAV_MSG_* *>` replaced with `MessagePayloadView<T>(payloadCursor)`; `h_mapui.cpp` NaN check uses `reinterpret_cast<const dword &>(*value)`.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**; rows vs `baseline-batchG`: no score regression.
 - `NAVIGATOR::ProcessMessage` restored by keeping the reference `pData += sizeof(MESSAGE_HEAD)` progression and using the typed `MessagePayloadView<T>(const void *)` overload; row matches baseline (0.951103).
-
 
 ## Post-fix2 review cleanup (2026-12-30)
 
@@ -2476,7 +2473,6 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 
 - `h_mapui_reducemip.cpp`: `ReduceMip` reads block pixels with explicit `pixels[(i + column) + col + row * NAVIGATOR_MAP_GRID_SIZE]` indexing instead of a local `pixelPtr` cursor; `NAVIGATOR::ReduceMip` remains 1.0.
 - Residue: `h_mapui.cpp` `BuildMapData` mip-chain `top` pointer cursor is kept; replacing `top[0]`/`top[1]` + `top += 2` with `srcTop[col*2]` regressed 0.950783 -> 0.793757. All NAVIGATOR rows unchanged vs `baseline-batchH6`.
-
 
 ## P5 named constants
 
@@ -2529,3 +2525,25 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
   - annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF, docs/notes LF.
   - scanner after: `%TEMP%\opencode\style-audit-after-navigator.json` NAVIGATOR candidate=9 (all documented above), likely_exempt=140, approved_exception=0; total candidate=840.
 - Open questions/residues: only the documented exceptions remain (three flexible-tail layout/message/event members, four conventional UV-rect coordinate fields, and the shared `FindPath3` second-pass goto/label); no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #11: `DrawMap` normal exit already returns deterministic 0 in current source; added regression test.
+- #42: Guarded left-neighbor access in `NAVIGATOR_MAP::AtTarget` so the first cell no longer reads `m_grid[-1]`.
+- #164: Checked `IDF::Open`, `FindRecord`, and `FindField` results before parsing `firerange_modificator`; missing field uses default 1.0.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- #334: `UpdateTargets` now resolves the current-target index deterministically in both filter modes and guards the pre-loop clear when no current target exists.
+- #335: Coalition child search compares `m_children[k]` instead of `m_children[i]`.
+- #336: `Realize` only calls `RotateCompassUV` when `m_currentIndex` is a valid target index.
+- #337: `MSG_NAVIGATOR_GET_COMBAT_SHIPS` stops adding when `g_combatShips.m_count` reaches `NAVIGATOR_SHIP_CAPACITY`.
+- #338: `UpdateGame` bounds `listA`/`listB` writes with a named capacity constant (128).
+- #339: `UpdateGame` skips missing `GetEntity` results before dereferencing `m_serviceId`.
+- #340: Both `UpdateGame` and `MSG_NAVIGATOR_UPDATE_COMBAT` guard missing `m_coordinator` before reading/writing it.
+- #341: `SendTargetEvent` returns defined 0 on the early/no-plane path.
+- #342: `UpdateGame` has a defined `return 1` epilogue; removed the 4716 suppression pragmas.
+- #343: `InitMapTexture` initializes/resets `m_mapTextureId`, validates the `.dlt` header (positive size/width/height/levels and finite positive scale), reads texture dimensions and `mipCount` from `GetTextureInfo`, validates `header.size` against the overflow-safe full mip-chain capacity (256x256/6 = 174720-byte stock maps pass; capacity+1 rejected), checks exact ReadFile counts, commits map fields on success and closes handle/releases texture slot on every failure path; covered by `navigator_init_map_texture_requires_valid_header` and `navigator_init_map_texture_validates_header_and_capacity`; `NAVIGATOR` (RTM) built clean.
+- #344: NAVIGATOR `IDF` closes/frees on failure, normalizes invalid handles, bounds filename copy, rejects negative indices, updates `m_currentRecord` on cache hits, and frees partial index allocations.
+- #346: Added `NAVIGATOR_POINT_CAPACITY` checks in `FindPath2`/`FindPath3` before appending to `m_path`, returning failure without overflow.
+- #347: Guarded `AtTarget` next-cell access at the end of the grid so the final cell does not read past `m_grid`.
+- #370: Officer loaders check the record/name before zeroing and bound loops to `WORLD_OFFICER_CAPACITY`, so the terminating lookup no longer zeroes an extra record or `m_officerCount`/following fields.
+- `Realize` flushes texture alpha in hidden-HUD mode, destructor and constructor initialize and guard fields, controls/current ship checks, `WORLD_DATA` bounds/fractional fields/nation filename (#1/#62/#65/#313/#345/#431/#432).

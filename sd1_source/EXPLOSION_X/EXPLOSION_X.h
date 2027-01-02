@@ -92,6 +92,8 @@ class EXPLOSION_X : public GAME_ENTITY
 public:
     EXPLOSION_X()
     {
+        m_api = 0;
+        m_service = 0;
         m_groups = 0;
         m_groupCount = 0;
     }
@@ -105,7 +107,7 @@ public:
                 if (m_groups[i])
                     delete m_groups[i];
             }
-            operator delete(m_groups);
+            free(m_groups);
         }
     }
 

@@ -207,9 +207,15 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 dword sunId = m_api->FindEntityByName(sunEntityName, 0);
                 m_api->Send_Message(MSG_ENGINE_SET_DATA, sunId, -1, eventFormatFfl, (double)hourValue, 1.0, -1);
             }
-            int coordinatorValue0 = (int)m_map.m_coordinator->GetInt(0);
-            float coordinatorValue3 = m_map.m_coordinator->GetFloat(3);
-            float coordinatorValue7 = m_map.m_coordinator->GetFloat(7);
+            int coordinatorValue0 = 0;
+            float coordinatorValue3 = 0.0f;
+            float coordinatorValue7 = 0.0f;
+            if (m_map.m_coordinator)
+            {
+                coordinatorValue0 = (int)m_map.m_coordinator->GetInt(0);
+                coordinatorValue3 = m_map.m_coordinator->GetFloat(3);
+                coordinatorValue7 = m_map.m_coordinator->GetFloat(7);
+            }
             strcpy(m_world.m_statusText, "Freesailing");
             if (coordinatorValue0 > 64)
             {
@@ -398,7 +404,8 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     if (targetShip)
                     {
                         PLAYER *ship = ((PLAYER *)targetShip->m_owner);
-                        if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_AI)
+                        if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_AI
+                            && g_combatShips.m_count < (int)(NAVIGATOR_SHIP_CAPACITY))
                         {
                             g_combatShips.m_ships[g_combatShips.m_count] = ship;
                             ++g_combatShips.m_count;

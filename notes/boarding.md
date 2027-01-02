@@ -547,7 +547,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `b_actor.cpp`, `e_boarding.cpp`, `e_init.cpp`, `g_idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `b_actor.cpp`, `d_fighter.cpp`, `h_hud.cpp`.
@@ -584,7 +583,19 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - datacmp: 19 variables, 0 issues; verexp: empty; reccmp-vtable: 12/12 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; two pre-existing open rows unchanged.
 
-
 ## Develop cleanup (2027-01-02)
 
 - The `#pragma optimize` directives and dead trailing guard/unreachable returns (B08-Boarding-M2) were removed; `CBoarding::LoadMan` `goto send` was rewritten with an equivalent match flag; path helper `FindMarker` delegates to `COMMON_H/token_search.h`. `Boarding` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #38: removed the dead `unk_18 == 1.0f` comparison and identical arms; the flicker block now sets `unk_18 = 0.0f` once.
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #294: memset the ENGINE_CAMERA_RECORD and set m_entityB = -1 before AddCamera so no stack garbage entity handle is resolved.
+- #295: StartAction returns 0 for an unknown action id (index < 0) after stopping the previous action, without indexing m_actions[-1].
+- #296: both EndBoarding location suffix appends check remaining capacity before writing '_' and NUL.
+- #297: LoadMan deletes the created model entity on IDF-open, nation, missing-field and exception error paths.
+- #298: CBOARDING_HUD::Setup returns 0 when GetFont returns null before using fontObj.
+- #299: LoadActionFile checks realloc results, preserves old pointer on failure, frees on zero actions, and returns 1 on successful load.
+- #425: Boarding IDF Open closes on failure and resets invalid handle; Close guards invalid handle; LoadIndex clears/frees pointers and cleans up on allocation failure; LoadRecord rejects negative indices and updates m_currentRecord on cache hits; NextField rejects negative records; filename copy bounded.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

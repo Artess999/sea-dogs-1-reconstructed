@@ -7,6 +7,7 @@ GAME_ENTITY::GAME_ENTITY()
     memset(&m_matrix, 0, sizeof(m_matrix));
     memset(m_angles.v, 0, sizeof(m_angles.v));
     memset(&m_pos, 0, sizeof(m_pos) + sizeof(m_dir));
+    m_flags = 0;
     m_active = 1;
     m_handle = -1;
 }
@@ -30,6 +31,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }

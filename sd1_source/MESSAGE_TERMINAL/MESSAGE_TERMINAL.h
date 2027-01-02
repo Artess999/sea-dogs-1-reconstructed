@@ -20,6 +20,7 @@ class PLAYER;
 class MESSAGE_TERMINAL : public Entity
 {
 public:
+    MESSAGE_TERMINAL();
     virtual ~MESSAGE_TERMINAL();
 
     virtual BOOL Init(void *_API);

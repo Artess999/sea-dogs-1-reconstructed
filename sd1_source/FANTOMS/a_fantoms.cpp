@@ -43,25 +43,25 @@ void FANTOMS::LoadShipNames()
             FILE *file = fopen(filePath, "r");
             if (file)
             {
-                while (!feof(file))
+                while (m_data.m_nameCounts[nationIndex] < FANTOMS_NAME_ROWS)
                 {
-                    if (m_data.m_nameCounts[nationIndex] >= 639)
-                        break;
-                    m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name[0] = 0;
-                    fgets(m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name, FANTOMS_NAME_CAPACITY,
-                          file);
-                    char *entryName = m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name;
-                    while (strlen(entryName) > 0 && entryName[strlen(entryName) - 1] < ' ')
+                    int nameRow = m_data.m_nameCounts[nationIndex];
+                    m_data.m_names[nationIndex][nameRow].name[0] = 0;
+                    if (!fgets(m_data.m_names[nationIndex][nameRow].name, FANTOMS_NAME_CAPACITY, file))
                     {
-                        entryName[strlen(entryName) - 1] = 0;
+                        break;
                     }
-                    m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].used = 0;
+                    char *entryName = m_data.m_names[nationIndex][nameRow].name;
+                    while (strlen(entryName) > 0 && entryName[strlen(entryName) - 1] < ' ')
+                        entryName[strlen(entryName) - 1] = 0;
+                    if (!entryName[0])
+                    {
+                        continue;
+                    }
+                    m_data.m_names[nationIndex][nameRow].used = 0;
                     ++m_data.m_nameCounts[nationIndex];
                 }
                 fclose(file);
-                --m_data.m_nameCounts[nationIndex];
-                if (m_data.m_nameCounts[nationIndex] < 0)
-                    m_data.m_nameCounts[nationIndex] = 0;
             }
         }
         ++nationIndex;
@@ -72,7 +72,7 @@ dword FANTOMS::GetShipName(int nation, char *shipName)
 {
     if (shipName)
     {
-        if (!(nation >= 0 || nation < FANTOMS_NATION_LIMIT) || m_data.m_nameCounts[nation] <= 0)
+        if (nation < 0 || nation >= FANTOMS_NATION_LIMIT || m_data.m_nameCounts[nation] <= 0)
         {
             *shipName = 0;
             return (dword)shipName;
@@ -87,14 +87,20 @@ dword FANTOMS::GetShipName(int nation, char *shipName)
                 int attempt = attempts++;
                 if (attempt < 1024)
                     continue;
-                strcpy(shipName, m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
+                strncpy(
+                    shipName,
+                    m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name,
+                    FANTOMS_CHECK_NAME_CAPACITY - 1);
+                shipName[FANTOMS_CHECK_NAME_CAPACITY - 1] = 0;
                 return 0;
             }
             m_data.m_names[nation][nameIndex].used = 1;
-            strcpy(shipName, m_data.m_names[nation][nameIndex].name);
-            break;
+            strncpy(shipName, m_data.m_names[nation][nameIndex].name, FANTOMS_CHECK_NAME_CAPACITY - 1);
+            shipName[FANTOMS_CHECK_NAME_CAPACITY - 1] = 0;
+            return 1;
         }
     }
+    return 0;
 }
 
 void FANTOMS::LoadGoods()
@@ -104,7 +110,7 @@ void FANTOMS::LoadGoods()
     IDF idf;
     if (!idf.Open("resource\\worlds\\goods.idf"))
         return;
-    for (int recordIndex = 0; recordIndex < idf.m_recordCount; ++recordIndex)
+    for (int recordIndex = 0; recordIndex < idf.m_recordCount && recordIndex < FANTOMS_GOODS_LIMIT; ++recordIndex)
     {
         if (!idf.FindField(recordIndex, "name"))
             break;
@@ -148,22 +154,34 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
 
     PLAYER *owner = (PLAYER *)*cursor++;
     dword eventSize = *cursor++;
-    if (eventSize != 232)
-        MessageBoxA(NULL, "MapEvent size dismatch in fantoms", "ERROR", 0);
-    memcpy(&m_event, cursor, eventSize);
+    if (eventSize != sizeof(m_event))
+    {
+        return 0;
+    }
+    memcpy(&m_event, cursor, sizeof(m_event));
     if (!owner)
         return 0;
 
+    m_shipIndex = 0;
     for (int group = 0; group < (int)(FANTOMS_EVENT_GROUP_COUNT); ++group)
     {
-        if (m_event.m_nation[group] >= 0)
+        if (m_event.m_nation[group] >= 0 && m_event.m_nation[group] < FANTOMS_NATION_LIMIT)
         {
             for (int slot = 23; slot >= 0; --slot)
             {
                 if (m_event.m_ships[group][slot] >= 0)
                 {
+                    if (m_shipIndex >= FANTOMS_ACTIVE_SHIP_CAPACITY)
+                    {
+                        continue;
+                    }
+                    int recordIndex = m_event.m_ships[group][slot];
+                    if (recordIndex >= m_data.m_shipCount)
+                    {
+                        continue;
+                    }
                     BOOL isLarge = slot < 12;
-                    char shipName[64];
+                    char shipName[FANTOMS_CHECK_NAME_CAPACITY];
                     GetShipName(m_event.m_nation[group], shipName);
                     m_ships[m_shipIndex] = new PLAYER;
                     if (m_ships[m_shipIndex])
@@ -175,8 +193,11 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         char nameBuffer[FANTOMS_PATH_CAPACITY];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
-                        int recordIndex = m_event.m_ships[group][slot];
-                        strcpy(m_ships[m_shipIndex]->m_ship.m_model, m_data.m_ships[recordIndex].m_filename);
+                        strncpy(
+                            m_ships[m_shipIndex]->m_ship.m_model,
+                            m_data.m_ships[recordIndex].m_filename,
+                            sizeof(m_ships[m_shipIndex]->m_ship.m_model) - 1);
+                        m_ships[m_shipIndex]->m_ship.m_model[sizeof(m_ships[m_shipIndex]->m_ship.m_model) - 1] = 0;
                         int shipClass = m_data.m_ships[recordIndex].m_class;
                         if (shipClass)
                         {
@@ -184,10 +205,18 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             {
                                 char prefixedName[FANTOMS_PATH_CAPACITY];
                                 sprintf(prefixedName, "HMS %s", shipName);
-                                strcpy(shipName, prefixedName);
+                                strncpy(shipName, prefixedName, sizeof(shipName) - 1);
+                                shipName[sizeof(shipName) - 1] = 0;
                             }
                             if (shipClass != SHIP_CLASS_BOAT)
-                                strcpy(m_ships[m_shipIndex]->m_ship.m_shipName, shipName);
+                            {
+                                strncpy(
+                                    m_ships[m_shipIndex]->m_ship.m_shipName,
+                                    shipName,
+                                    sizeof(m_ships[m_shipIndex]->m_ship.m_shipName) - 1);
+                                m_ships[m_shipIndex]
+                                    ->m_ship.m_shipName[sizeof(m_ships[m_shipIndex]->m_ship.m_shipName) - 1] = 0;
+                            }
                             m_maxWeight = m_data.m_ships[recordIndex].m_capacity;
                             m_ships[m_shipIndex]->m_ship.m_shipClass = shipClass;
                             int maxHp = m_data.m_ships[recordIndex].m_hitpoint;
@@ -361,6 +390,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                                                           m_ships[m_shipIndex]);
                         }
                     }
+                    ++m_shipIndex;
                 }
             }
         }

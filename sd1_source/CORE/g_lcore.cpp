@@ -1,10 +1,11 @@
-#include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 #include "CORE.h"
 #include "camera.h"
 #include "log.h"
+#include "quest_record.h"
 
 static int CoreStrLen(const char *text)
 {
@@ -355,8 +356,10 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         int resultNodeHandle = (int)VAPI_SEND_MESSAGE_OF(coreInterface)(
             coreInterface, MSG_CORE_SPAWN_PLAYER_ENTITY, coreInterface->GetSelectedEntityId(), 0, "l", sub_PTR);
         coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(resultNodeHandle);
-        if (coreNode)
+        if (coreNode && m_selectedPlayer >= 0)
+        {
             coreNode->m_owner = m_players[m_selectedPlayer];
+        }
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_LOADING, 2, 0, "l", 0);
@@ -783,12 +786,24 @@ void LCORE::CheckQuests()
             if (!script->m_isOpen)
                 continue;
             const unsigned char *cursor = (const unsigned char *)script->m_recData;
+            if (!cursor)
+            {
+                continue;
+            }
+            const unsigned char *recordEnd = cursor + script->m_recLength;
+            unsigned char type;
             unsigned char sub;
-            unsigned char type = *cursor++;
+            if (!ReadQuestRecordBytes(cursor, recordEnd, &type, sizeof(type)))
+            {
+                continue;
+            }
             if (type != cmd)
                 continue;
             CORE_Trace(this, "Story line: %s Quest: %s", script->m_fileName, script->m_recName);
-            sub = *cursor++;
+            if (!ReadQuestRecordBytes(cursor, recordEnd, &sub, sizeof(sub)))
+            {
+                continue;
+            }
             if (type == CORE_STORY_CHECK_OBTAIN)
             {
                 switch (sub)
@@ -797,8 +812,10 @@ void LCORE::CheckQuests()
                     {
                         CORE_Trace(this, "OBTAIN Rank:");
                         dword requiredRank;
-                        memcpy(&requiredRank, cursor, sizeof(requiredRank));
-                        cursor += sizeof(requiredRank);
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &requiredRank, sizeof(requiredRank)))
+                        {
+                            continue;
+                        }
                         PLAYER *cur = m_players[m_selectedPlayer];
                         if (cur->m_profile.m_rankNum >= (int)requiredRank)
                             AdvanceStoryLine(scriptIdx);
@@ -807,10 +824,10 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_PERSON:
                     {
                         CORE_Trace(this, "OBTAIN Person:");
-                        dword length;
-                        cursor += sizeof(length);
-                        memcpy(&length, cursor - sizeof(length), sizeof(length));
-                        memcpy(name, cursor, length);
+                        if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                        {
+                            continue;
+                        }
                         int playerCount = m_playerCount;
                         PLAYER **players = m_players;
                         int playerIndex = -1;
@@ -831,8 +848,10 @@ void LCORE::CheckQuests()
                     {
                         CORE_Trace(this, "OBTAIN Officer:");
                         int slot;
-                        memcpy(&slot, cursor, sizeof(slot));
-                        cursor += sizeof(slot);
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &slot, sizeof(slot)))
+                        {
+                            continue;
+                        }
                         PLAYER *cur = m_players[m_selectedPlayer];
                         if (slot >= 0 && slot < PLAYER_SLOT_CAPACITY && cur->m_slotBlock.m_slots[slot])
                             AdvanceStoryLine(scriptIdx);
@@ -842,8 +861,10 @@ void LCORE::CheckQuests()
                     {
                         CORE_Trace(this, "OBTAIN Reputation:");
                         dword requiredReputation;
-                        memcpy(&requiredReputation, cursor, sizeof(requiredReputation));
-                        cursor += sizeof(requiredReputation);
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &requiredReputation, sizeof(requiredReputation)))
+                        {
+                            continue;
+                        }
                         PLAYER *cur = m_players[m_selectedPlayer];
                         if (cur->m_profile.m_reputation >= (int)requiredReputation)
                             AdvanceStoryLine(scriptIdx);
@@ -852,15 +873,16 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_ITEM:
                     {
                         CORE_Trace(this, "OBTAIN Item:");
-                        dword length;
-                        memcpy(&length, cursor, sizeof(length));
-                        cursor += sizeof(length);
-                        memcpy(name, cursor, length);
-                        cursor += length;
+                        if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                        {
+                            continue;
+                        }
                         PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
-                        memcpy(&need, cursor, sizeof(need));
-                        cursor += sizeof(need);
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &need, sizeof(need)))
+                        {
+                            continue;
+                        }
                         int have = cur->GetItem(name);
                         if (have >= need && have)
                             AdvanceStoryLine(scriptIdx);
@@ -869,15 +891,16 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_GOODS:
                     {
                         CORE_Trace(this, "OBTAIN Goods:");
-                        dword length;
-                        memcpy(&length, cursor, sizeof(length));
-                        cursor += sizeof(length);
-                        memcpy(name, cursor, length);
-                        cursor += length;
+                        if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                        {
+                            continue;
+                        }
                         PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
-                        memcpy(&need, cursor, sizeof(need));
-                        cursor += sizeof(need);
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &need, sizeof(need)))
+                        {
+                            continue;
+                        }
                         int have = cur->GetGoods(name);
                         if (have >= need && have)
                             AdvanceStoryLine(scriptIdx);
@@ -892,10 +915,10 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, "KILL Person:");
-                    dword length;
-                    cursor += sizeof(length);
-                    memcpy(&length, cursor - sizeof(length), sizeof(length));
-                    memcpy(name, cursor, length);
+                    if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                    {
+                        continue;
+                    }
                     int playerCount = m_playerCount;
                     PLAYER **players = m_players;
                     int playerIndex = -1;
@@ -920,11 +943,10 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, "ESCORT Person:");
-                    dword length;
-                    memcpy(&length, cursor, sizeof(length));
-                    cursor += sizeof(length);
-                    memcpy(name, cursor, length);
-                    cursor += length;
+                    if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                    {
+                        continue;
+                    }
                     int playerIndex = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
@@ -936,9 +958,17 @@ void LCORE::CheckQuests()
                     }
                     if (playerIndex >= 0)
                     {
-                        cursor++;
-                        if (cursor[-1] == CORE_ACTION_ARG_LOCATION)
+                        unsigned char tag;
+                        if (!ReadQuestRecordBytes(cursor, recordEnd, &tag, sizeof(tag)))
                         {
+                            continue;
+                        }
+                        if (tag == CORE_ACTION_ARG_LOCATION)
+                        {
+                            if (!QuestRecordHasBytes(cursor, recordEnd, sizeof(dword) + sizeof(dataBuffer)))
+                            {
+                                continue;
+                            }
                             cursor += sizeof(dword);
                             memcpy(dataBuffer, cursor, sizeof(dataBuffer));
                             PLAYER *player = m_players[playerIndex];
@@ -952,25 +982,32 @@ void LCORE::CheckQuests()
             else if (type == CORE_STORY_CHECK_MATCH && sub == CORE_ACTION_ARG_PLAYSIDE)
             {
                 CORE_Trace(this, "MATCH:");
-                dword length;
-                memcpy(&length, cursor, sizeof(length));
-                cursor += sizeof(length);
-                memcpy(name, cursor, length);
-                cursor += length;
+                if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                {
+                    continue;
+                }
                 idf.Open("resource\\worlds\\nations.idf");
                 int found = idf.FindRecord("name", name);
                 idf.Close();
                 if (found < 0)
                     found = 0;
-                unsigned char tag = *cursor++;
+                unsigned char tag;
+                if (!ReadQuestRecordBytes(cursor, recordEnd, &tag, sizeof(tag)))
+                {
+                    continue;
+                }
                 if (tag)
                 {
                     if (tag == CORE_ACTION_ARG_LOCATION)
                     {
+                        if (!QuestRecordHasBytes(cursor, recordEnd, sizeof(dword) + sizeof(dataBuffer)))
+                        {
+                            continue;
+                        }
                         memcpy(dataBuffer, cursor + sizeof(dword), sizeof(dataBuffer));
                         for (int nationIdx = 0; nationIdx < (int)g_worldTable.count; ++nationIdx)
                         {
-                            if (!strcmp(dataBuffer, dataBuffer))
+                            if (!strcmp(g_worldTable.islands[nationIdx].name, dataBuffer))
                             {
                                 if (g_worldTable.islands[nationIdx].nation == found)
                                     AdvanceStoryLine(scriptIdx);
@@ -981,9 +1018,10 @@ void LCORE::CheckQuests()
                 }
                 else
                 {
-                    memcpy(&length, cursor, sizeof(length));
-                    cursor += sizeof(length);
-                    memcpy(name, cursor, length);
+                    if (!ReadQuestRecordString(cursor, recordEnd, name, sizeof(name)))
+                    {
+                        continue;
+                    }
                     int playerIndex = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {

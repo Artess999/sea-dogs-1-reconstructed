@@ -1,13 +1,14 @@
 #ifndef _WS_SLIDER_H_
 #define _WS_SLIDER_H_
 
+#include <string.h>
 #include <windows.h>
 #include "d_types.h"
-#include "face.h"
 #include "entity.h"
+#include "face.h"
 #include "message.h"
-#include "vapi.h"
 #include "service.h"
+#include "vapi.h"
 
 #define WS_SLIDER_TEXT_CAPACITY 256
 
@@ -16,10 +17,26 @@ class PLAYER;
 class WS_SLIDER : public Entity
 {
 public:
+    WS_SLIDER()
+    {
+        m_api = 0;
+        m_service = 0;
+        m_drag = -1;
+        m_knobX = 0;
+        m_dragOffset = 0;
+        m_ready = 0;
+        memset(&m_rect, 0, sizeof(m_rect));
+        memset(&m_fillRect, 0, sizeof(m_fillRect));
+        m_child = 0;
+        m_notifyOwner = 0;
+    }
+
     virtual ~WS_SLIDER()
     {
-        if ((long)m_child > 0)
+        if ((long)m_child > 0 && m_api)
+        {
             (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_child, 0);
+        }
     }
 
     virtual BOOL Init(void *api);

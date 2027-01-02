@@ -37,6 +37,9 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 COORDINATOR::COORDINATOR()
 {
+    m_api = 0;
+    m_service = 0;
+    m_texbuf = 0;
     m_cheatTimeout = 0;
     m_cheatCursor = 0;
     m_cheatIndex = -1;
@@ -66,6 +69,11 @@ BOOL COORDINATOR::Init(void *api)
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
+
+    if (!m_texbuf)
+    {
+        return 0;
+    }
 
     m_flags = 1;
     m_dirty = 0;
@@ -99,6 +107,11 @@ long COORDINATOR::Execute(dword delta)
     if (m_dirty)
     {
         LAYER_DATA *paletteState = (LAYER_DATA *)m_service->GetLayerData();
+        if (!paletteState || !m_texbuf)
+        {
+            m_dirty = 0;
+            return 1;
+        }
         byte *paletteBytes = m_texbuf;
         double level = 255.0;
         double decay;
@@ -128,16 +141,19 @@ long COORDINATOR::Execute(dword delta)
         if (m_nodeHandle >= 0)
         {
             RENDER_NODE *node = (RENDER_NODE *)m_service->GetLight(m_nodeHandle);
-            CVECTOR nodePos;
+            if (node)
+            {
+                CVECTOR nodePos;
 
-            node->kind = 1;
-            node->m_exponent = 0;
-            nodePos.x = m_vecs[1].x * 300.0f;
-            nodePos.y = m_vecs[1].y * 300.0f;
-            nodePos.z = m_vecs[1].z * 300.0f;
-            node->pos = nodePos;
-            node->m_scale = m_floats[4].asFloat;
-            node->color = m_vecs[0];
+                node->kind = 1;
+                node->m_exponent = 0;
+                nodePos.x = m_vecs[1].x * 300.0f;
+                nodePos.y = m_vecs[1].y * 300.0f;
+                nodePos.z = m_vecs[1].z * 300.0f;
+                node->pos = nodePos;
+                node->m_scale = m_floats[4].asFloat;
+                node->color = m_vecs[0];
+            }
         }
 
         m_dirty = 0;
@@ -267,7 +283,7 @@ dword COORDINATOR::GetValue(dword type, int index, dword *out)
             *out = m_floats[index].asDword;
             return 1;
         case 2:
-            memcpy(out, &m_ints[index], sizeof(CVECTOR));
+            memcpy(out, &m_vecs[index], sizeof(CVECTOR));
             return 1;
     }
 
@@ -288,7 +304,7 @@ dword COORDINATOR::SetValue(dword type, int index, dword *in)
             m_floats[index].asDword = *in;
             return 1;
         case 2:
-            memcpy(&m_ints[index], in, sizeof(CVECTOR));
+            memcpy(&m_vecs[index], in, sizeof(CVECTOR));
             return 1;
     }
 
@@ -340,8 +356,10 @@ dword COORDINATOR::SetInt(int index, dword value)
 
 dword COORDINATOR::GetVec3(int index, CVECTOR *out)
 {
-    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT || !out)
+    {
         return 0;
+    }
 
     *out = m_vecs[index];
     return 1;
@@ -349,8 +367,10 @@ dword COORDINATOR::GetVec3(int index, CVECTOR *out)
 
 dword COORDINATOR::SetVec3(int index, const CVECTOR *in)
 {
-    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT || !in)
+    {
         return 0;
+    }
 
     m_vecs[index] = *in;
 

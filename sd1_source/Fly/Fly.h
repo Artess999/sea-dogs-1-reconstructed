@@ -24,10 +24,13 @@ struct FLY_PARTICLE
 class FLY : public GAME_ENTITY
 {
 public:
+    FLY();
     virtual ~FLY()
     {
-        if (m_count > 0)
+        if (m_count > 0 && m_particleService)
+        {
             m_particleService->ControlSound((dword)m_count, 0);
+        }
     }
 
     virtual BOOL Init(void *api);

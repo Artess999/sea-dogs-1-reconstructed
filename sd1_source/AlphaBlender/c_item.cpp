@@ -28,11 +28,28 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_records = 0;
     m_matrix = 0;
     m_geoId = -1;
+    m_boundsValid = 0;
+    m_centerX = 0.0f;
+    m_centerY = 0.0f;
+    m_centerZ = 0.0f;
+    m_radius = 0.0f;
 }
 
 int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword recordCount, dword id)
 {
-    m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + recordCount));
+    int oldCount = m_count;
+    if (!recordCount)
+    {
+        return oldCount;
+    }
+
+    ALPHABLENDER_RECORD *records =
+        (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + recordCount));
+    if (!records)
+    {
+        return -1;
+    }
+    m_records = records;
 
     for (dword i = 0; i < recordCount; ++i)
     {
@@ -52,7 +69,6 @@ int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword re
         m_records[m_count + i].m_matrixB = 0;
     }
 
-    int oldCount = m_count;
     m_boundsValid = 0;
     m_count += recordCount;
     return oldCount;
@@ -66,15 +82,26 @@ int ALPHABLENDER_ITEM::Add(dword geoID, dword index)
 
 void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 {
+    if (!g_service)
+    {
+        return;
+    }
+
     void *vertices = 0;
     void *indices = 0;
     GeometryGroup *segment = (GeometryGroup *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, index);
+    if (!segment)
+    {
+        return;
+    }
 
     if (checkGeometry)
     {
         ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_unk_04);
-        if (!model || !model->m_geometry)
+        if (!model || !model->m_geometry || !model->m_geometry->m_vtable)
+        {
             return;
+        }
 
         ALPHABLENDER_QUERY query;
         memset(&query, 0, sizeof(query));
@@ -88,8 +115,14 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
             return;
     }
 
-    m_records =
-        (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + segment->m_triangleCount));
+    dword addedCount = segment->m_triangleCount;
+    ALPHABLENDER_RECORD *records =
+        (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + addedCount));
+    if (!records)
+    {
+        return;
+    }
+    m_records = records;
 
     for (int i = 0; i < segment->m_triangleCount; ++i)
     {
@@ -116,6 +149,10 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 int ALPHABLENDER_ITEM::Load(dword geoID)
 {
     int oldCount = m_count;
+    if (!g_service)
+    {
+        return oldCount;
+    }
 
     g_service->SetAnimIndex(geoID, 0);
     int count = (int)g_service->GetFrameCount(geoID);
@@ -137,8 +174,12 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
                 ALPHABLENDER_QUERY query;
                 GeometryGroup *segment =
                     (GeometryGroup *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, (dword)j);
+                if (!segment)
+                {
+                    continue;
+                }
                 ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_unk_04);
-                if (model)
+                if (model && model->m_geometry && model->m_geometry->m_vtable)
                 {
                     memset(&query, 0, sizeof(query));
                     query.m_size = 0x7C;
@@ -195,6 +236,16 @@ void ALPHABLENDER_ITEM::SetMatrix(GAME_MATRIX *matrix)
 
 void ALPHABLENDER_ITEM::ComputeBounds()
 {
+    if (!m_records || m_count == 0)
+    {
+        m_boundsValid = 0;
+        m_centerX = 0.0f;
+        m_centerY = 0.0f;
+        m_centerZ = 0.0f;
+        m_radius = 0.0f;
+        return;
+    }
+
     float minX = m_records[0].m_origin[0].x;
     float maxX = m_records[0].m_origin[0].x;
     float minY = m_records[0].m_origin[0].y;

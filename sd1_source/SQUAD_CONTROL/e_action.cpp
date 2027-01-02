@@ -70,14 +70,21 @@ void SQC_ACTION_ICON::Draw(RECT *rect)
 
 SQC_COMMAND::SQC_COMMAND()
 {
+    m_api = 0;
+    m_service = 0;
     m_visible = 0;
+    m_texture = 0;
     m_font = INVALID_FONT;
+    m_textWidth = 0;
+    m_text[0] = 0;
 }
 
 SQC_COMMAND::~SQC_COMMAND()
 {
-    if (m_font > 0)
+    if (m_api && m_font > 0)
+    {
         m_api->ReleaseFontPage(m_font);
+    }
 }
 
 int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
@@ -112,9 +119,20 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
 
 dword SQC_COMMAND::SetText(const char *text)
 {
-    strcpy(m_text, text);
-    m_api->SetCurrentFontPage(m_font);
-    m_textWidth = m_api->MeasureCurrentText(m_text);
+    if (text)
+    {
+        strncpy(m_text, text, SQUAD_CONTROL_TEXT_CAPACITY - 1);
+        m_text[SQUAD_CONTROL_TEXT_CAPACITY - 1] = 0;
+    }
+    else
+    {
+        m_text[0] = 0;
+    }
+    if (m_api)
+    {
+        m_api->SetCurrentFontPage(m_font);
+        m_textWidth = m_api->MeasureCurrentText(m_text);
+    }
     return m_textWidth;
 }
 

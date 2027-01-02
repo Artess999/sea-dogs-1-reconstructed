@@ -33,6 +33,10 @@ BOOL ABORDAGE_LOADER::Init(void *api)
 
     m_world.service = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
     m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
+    if (!m_world.service || !m_world.nodeApi)
+    {
+        return 0;
+    }
     InitNodes(m_world.nodeApi);
 
     m_world.api->SetWatcher(1, m_id, 0);

@@ -229,9 +229,6 @@ void UI_DIALOG_WINDOW::OpenDialog(int image, char *source, int callbackData, int
     m_callback = (UI_WINDOW_CALLBACK)callback;
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 int __fastcall RansackWindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win)
 {
     int state = button->m_state;
@@ -281,12 +278,8 @@ int __fastcall RansackWindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win)
         }
     }
     win->m_redraw = 1;
+    return 1;
 }
-
-#pragma warning(pop)
-
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
 {
@@ -310,9 +303,8 @@ int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
                             edit->m_color, "%s", text);
         }
     }
+    return 1;
 }
-
-#pragma warning(pop)
 
 int PLAYER::AddShip(void *shipPtr)
 {

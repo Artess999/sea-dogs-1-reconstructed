@@ -3,6 +3,16 @@
 #include "ITEM.h"
 #include "message_cursor.h"
 
+ITEM::ITEM()
+{
+    m_itemIndex = 0;
+    m_itemAmount = 0;
+    m_elapsedTime = 0.0f;
+    m_fallHandle = -1;
+    m_api = 0;
+    m_service = 0;
+}
+
 BOOL ITEM::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -31,25 +41,26 @@ long ITEM::ProcessMessage(LPBYTE pData)
 
     MESSAGE_PAYLOAD_CURSOR cursor;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
-    const char *names[19] = {"inv_gold.cff",
-                             0,
-                             0,
-                             0,
-                             0,
-                             0,
-                             0,
-                             "inv_box.cff",
-                             "inv_box.cff",
-                             "inv_bochka.cff",
-                             "inv_linen.cff",
-                             "inv_bochka.cff",
-                             "inv_box.cff",
-                             "inv_linen.cff",
-                             "inv_box.cff",
-                             "inv_linen.cff",
-                             "inv_box.cff",
-                             "inv_linen.cff",
-                             "inv_box.cff"};
+    const char *names[ITEM_SPRITE_NAME_COUNT] = {
+        "inv_gold.cff",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "inv_box.cff",
+        "inv_box.cff",
+        "inv_bochka.cff",
+        "inv_linen.cff",
+        "inv_bochka.cff",
+        "inv_box.cff",
+        "inv_linen.cff",
+        "inv_box.cff",
+        "inv_linen.cff",
+        "inv_box.cff",
+        "inv_linen.cff",
+        "inv_box.cff"};
 
     switch (((MESSAGE_CURSOR *)pData)->head.type)
     {
@@ -75,6 +86,12 @@ long ITEM::ProcessMessage(LPBYTE pData)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, node->m_id, 0, "lfffffff", 2, cursor.PeekFloat(0),
                                           cursor.PeekFloat(1), cursor.PeekFloat(2), cursor.PeekFloat(3),
                                           cursor.PeekFloat(4), cursor.PeekFloat(5), 0.5);
+
+            if (m_itemIndex >= ITEM_SPRITE_NAME_COUNT || !names[m_itemIndex])
+            {
+                m_handle = -1;
+                return 1;
+            }
 
             m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)names[m_itemIndex]);
             if (m_handle == -1)

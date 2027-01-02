@@ -6,10 +6,45 @@
 
 WS_LIST::WS_LIST()
 {
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    m_api = 0;
+    m_service = 0;
+    m_texGray = INVALID_TEXTURE;
+    m_selected = -1;
+    memset(m_faceNormal, 0, sizeof(m_faceNormal));
+    memset(m_faceSelected, 0, sizeof(m_faceSelected));
+    memset(m_arrowUpFace, 0, sizeof(m_arrowUpFace));
+    memset(m_arrowDnFace, 0, sizeof(m_arrowDnFace));
+    m_font = 0;
+    m_fontDim = 0;
     m_count = 0;
-    m_owner = 0;
+    m_hover = -1;
+    m_visibleRows = 0;
+    m_first = 0;
+    memset(m_items, 0, sizeof(m_items));
+    memset(m_rowRects, 0, sizeof(m_rowRects));
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_normRect, 0, sizeof(m_normRect));
+    m_rowHeight = 0.0f;
     m_bg = -1;
+    m_flags = 0;
+    m_texNormal = INVALID_TEXTURE;
+    unk_25C = 0;
+    m_notifyId = 0;
+    m_owner = 0;
+    m_texArrowUp = INVALID_TEXTURE;
+    m_texArrowDn = INVALID_TEXTURE;
+    memset(&m_upRect, 0, sizeof(m_upRect));
+    memset(&m_downRect, 0, sizeof(m_downRect));
+    m_scrollUpPressed = 0;
+    m_scrollDnPressed = 0;
+    m_repeatCounter = 0;
+    m_delayCounter = 0;
+    m_inside = 0;
     m_enabled = 1;
+    m_widget = 0;
     m_bgChild = 0;
 }
 
@@ -40,6 +75,14 @@ BOOL WS_LIST::Init(void *api)
     m_scrollUpPressed = 0;
     m_scrollDnPressed = 0;
     m_selected = -1;
+    m_flags = 0;
+    m_hover = -1;
+    m_visibleRows = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_normRect, 0, sizeof(m_normRect));
+    memset(&m_upRect, 0, sizeof(m_upRect));
+    memset(&m_downRect, 0, sizeof(m_downRect));
+    memset(m_rowRects, 0, sizeof(m_rowRects));
 
     long size[XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(size);
@@ -48,7 +91,12 @@ BOOL WS_LIST::Init(void *api)
     m_api->SetWatcher(1, m_id, 0);
 
     m_bgChild = new WS_BACKGROUND;
-    m_bgChild->Init(m_api);
+    if (!m_bgChild || !m_bgChild->Init(m_api))
+    {
+        delete m_bgChild;
+        m_bgChild = 0;
+        return 0;
+    }
 
     m_fontDim = 1;
     m_font = 0;
@@ -288,7 +336,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             m_selected = (long)cursor.PeekWord();
 
-            if (m_hover >= 0 && m_owner)
+            if (m_selected >= 0 && m_selected < m_count && m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_selected];
                 (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "lls",
@@ -362,8 +410,14 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             char text[UI_WIDGET_TEXT_CAPACITY];
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
-            if (length >= (long)sizeof(text))
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= (long)sizeof(text))
+            {
                 length = (long)sizeof(text) - 1;
+            }
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), length);
 
@@ -380,8 +434,14 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
                 long length = (long)cursor.PeekWord();
                 cursor.SkipWords(1);
                 memset(m_items[m_count], 0, sizeof(m_items[m_count]));
-                if (length >= (long)sizeof(m_items[0]))
+                if (length < 0)
+                {
+                    length = 0;
+                }
+                else if (length >= (long)sizeof(m_items[0]))
+                {
                     length = (long)sizeof(m_items[0]) - 1;
+                }
                 memcpy(m_items[m_count], cursor.PeekText(), length);
                 ++m_count;
                 UpdateHoverFace(m_hover);

@@ -42,11 +42,20 @@ BOOL SHADOW::Init(void *api)
 
 long SHADOW::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
         VAPI *api = m_api;
+        if (!api)
+        {
+            return 0;
+        }
 
         m_target = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
         if (!api->GetEntity(m_target))
@@ -60,13 +69,28 @@ long SHADOW::Realize(dword, long viewContext)
 {
     SHADOW_FACE corners[4];
 
-    m_palette = ((LAYER_DATA *)m_service->GetLayerData())->m_alphaRamp;
+    if (!m_api || !m_service)
+    {
+        return 0;
+    }
+
+    LAYER_DATA *layerData = (LAYER_DATA *)m_service->GetLayerData();
+    if (!layerData || !layerData->m_alphaRamp)
+    {
+        return 0;
+    }
+
+    m_palette = layerData->m_alphaRamp;
 
     GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_target);
     if (!node)
         return 0;
 
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewContext));
+    if (!view)
+    {
+        return 0;
+    }
 
     float dz = view->m_vecA.z - node->m_pos.z;
     float dx = view->m_vecA.x - node->m_pos.x;

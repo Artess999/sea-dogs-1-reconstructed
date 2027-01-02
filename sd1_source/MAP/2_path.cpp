@@ -220,5 +220,5 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
     char *localizedKey = GetKey(app, key);
     sscanf(localizedKey, "%d,%d", &out[0], &out[1]);
     out[0] = (int)((float)out[0] * scaleX);
-    out[1] = (int)((float)out[1] * scaleX);
+    out[1] = (int)((float)out[1] * scaleY);
 }

@@ -13,6 +13,15 @@ __declspec(dllexport) Entity *CreateEntity()
     return new CANCLOUDS;
 }
 
+CANCLOUDS::CANCLOUDS()
+{
+    m_api = 0;
+    m_renderer = 0;
+    m_node = 0;
+    m_windX = 0.0f;
+    m_windZ = 0.0f;
+}
+
 BOOL CANCLOUDS::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -23,6 +32,7 @@ BOOL CANCLOUDS::Init(void *api)
     if (!m_renderer)
         return 0;
 
+    m_node = 0;
     long id = m_api->FindEntityByName("coordinator", "coordinator");
     if (id >= 0)
         m_node = (COORDINATOR *)m_api->GetEntity(id);

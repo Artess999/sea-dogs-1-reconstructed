@@ -360,4 +360,5 @@ long __cdecl RansackDrawText(FONT *font, char *face, int size, int surface, int 
             }
         }
     }
+    return 0;
 }

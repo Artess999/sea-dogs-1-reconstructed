@@ -385,3 +385,10 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 
 - Changed source files: `SUN.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #106: Bound first-line/header buffers, key and value token buffers, empty-value NUL handling, texture name appends; validate period/preset indices before indexing presets; clamp `m_count`; stopped unknown/indented lines from looping forever and handled missing weather.ini safely. Also guarded zero sun-direction length in SUN::Realize.
+- #265: Removed the `(PLAYER *)pData` fallback when GetCoreInterface(-1) is missing; player remains null and time is left unchanged.
+- #266: Guard sun/moon shade calculations when m_sunSize or m_moonSize is zero; avoid division by zero before __ftol.
+- #491: On unknown keys or leading-whitespace lines advance to end of line before continuing instead of rewinding forever; same skip added in CinemaSun loader.

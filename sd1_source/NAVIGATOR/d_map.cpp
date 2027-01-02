@@ -10,6 +10,8 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
     m_width = 0;
     m_height = 0;
     m_valid = 0;
+    m_mapTextureId = INVALID_TEXTURE;
+    m_font = INVALID_FONT;
 }
 
 int NAVIGATOR_MAP::InitMap(byte *grid, int width, int height)
@@ -266,7 +268,7 @@ int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
     int inside = 0;
     int col = 0;
     int cellIndex = 0;
-    int offset = 0;
+    int cellCount = m_width * m_height;
     if (y > 0)
     {
         do
@@ -279,13 +281,19 @@ int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
                 {
                     if (!inside)
                     {
-                        if (m_grid[offset + col - 1] == (byte)edgeValue && m_grid[cellIndex] == (byte)targetValue)
+                        if (cellIndex > 0 && m_grid[cellIndex - 1] == (byte)edgeValue
+                            && m_grid[cellIndex] == (byte)targetValue)
+                        {
                             inside = 1;
+                        }
                     }
                     if (inside)
                     {
-                        if (m_grid[cellIndex] == (byte)edgeValue && !m_grid[cellIndex + 1])
+                        if (m_grid[cellIndex] == (byte)edgeValue
+                            && (cellIndex + 1 >= cellCount || !m_grid[cellIndex + 1]))
+                        {
                             inside = !inside;
+                        }
                         if (inside)
                             m_grid[cellIndex] = (byte)newValue;
                     }
@@ -293,7 +301,6 @@ int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
                     ++cellIndex;
                 } while (col < m_width);
             }
-            offset += m_width;
             --y;
         } while (y);
     }
@@ -628,6 +635,10 @@ int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
             goto fail;
     }
     pathIndex = m_pathCount;
+    if (pathIndex >= NAVIGATOR_POINT_CAPACITY)
+    {
+        goto fail;
+    }
     lastPoint.x = destX;
     lastPoint.y = destY;
     m_path[pathIndex] = lastPoint;
@@ -699,6 +710,11 @@ int NAVIGATOR_MAP::FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away,
     firstEnd = next;
     bestCost = abs(targetY - next.y) + m_tempCount + abs(targetX - next.x);
     firstPathCount = m_tempCount;
+    if (m_pathCount + firstPathCount > NAVIGATOR_POINT_CAPACITY)
+    {
+        *stuckFlag = 1;
+        return 0;
+    }
     {
         for (int i = 0; i < m_tempCount; ++i)
         {
@@ -736,6 +752,11 @@ second_pass:
     {
         if (abs(targetY - next.y) + secondTempCount + abs(targetX - next.x) < bestCost)
         {
+            if (m_pathCount + secondTempCount > NAVIGATOR_POINT_CAPACITY)
+            {
+                *stuckFlag = 1;
+                return 0;
+            }
             for (int i = 0; i < secondTempCount; ++i)
             {
                 m_path[m_pathCount + i] = m_temp[i];
@@ -755,6 +776,11 @@ second_pass:
     }
     else
     {
+        if (m_pathCount + secondTempCount > NAVIGATOR_POINT_CAPACITY)
+        {
+            *stuckFlag = 1;
+            return 0;
+        }
         for (int i = 0; i < secondTempCount; ++i)
         {
             m_path[m_pathCount + i] = m_temp[i];

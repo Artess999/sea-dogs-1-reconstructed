@@ -363,4 +363,5 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
             }
         }
     }
+    return 0;
 }

@@ -18,8 +18,12 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!addressMaker)
         return 0;
 
+    addressMaker->m_api = 0;
+    addressMaker->m_specialApi = 0;
+    addressMaker->m_listHandle = -1;
     addressMaker->m_addressType = -1;
     addressMaker->m_xwindowsHandle = -1;
+    addressMaker->m_echoEnabled = 0;
 
     return addressMaker;
 }
@@ -131,7 +135,8 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
                     break;
 
                 case ADDRESS_MAKER_LIST_ISLAND:
-                    strcpy(m_data.name, ((MESSAGE_STRING_PACKET *)pData)->text);
+                    strncpy(m_data.name, ((MESSAGE_STRING_PACKET *)pData)->text, sizeof(m_data.name) - 1);
+                    m_data.name[sizeof(m_data.name) - 1] = 0;
                     UpdateAddress();
                     return 0;
             }

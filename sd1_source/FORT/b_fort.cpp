@@ -17,16 +17,30 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new FORT;
 }
 
+FORT::FORT()
+{
+    m_api = 0;
+    m_meshService = 0;
+    m_soundService = 0;
+    m_damageHandle = -1;
+    m_smokeHandle = -1;
+    for (int recordIndex = 0; recordIndex < (int)(FORT_RECORD_CAPACITY); ++recordIndex)
+    {
+        m_records[recordIndex].id = -1;
+    }
+}
+
 BOOL FORT::Init(void *_API)
 {
-    g_log = (void *)((VAPI *)_API)->GetLog();
+    m_api = (VAPI *)_API;
+    if (!m_api)
+    {
+        return 0;
+    }
+    g_log = (void *)m_api->GetLog();
 
     try
     {
-        m_api = (VAPI *)_API;
-        if (!m_api)
-            return 0;
-
         m_meshService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_meshService)
             return 0;

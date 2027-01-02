@@ -212,3 +212,9 @@ ours; imports are unchanged.
 ## Develop cleanup (2027-01-02)
 
 - Type table loop uses `ADDRESS_MAKER_TYPE_COUNT` (9) and typed indexing; `ADDRESS_MAKER` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #145: island name message copy is bounded with strncpy to sizeof(m_data.name)-1 and explicit NUL termination.
+- #467: CreateEntity initializes m_api/m_specialApi/m_listHandle/m_echoEnabled; destructor returns early when m_api is null and only releases a valid list handle.
+- #471: ADDRESS_MAKER IDF Open closes on failure, Close guards invalid handle, LoadIndex clears/frees pointers and cleans up on allocation failure, LoadRecord rejects negative indices and updates m_currentRecord on cache hits, filename copy bounded.

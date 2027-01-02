@@ -338,7 +338,6 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x10002520 match MAN::Update:1.0000->MAN::Update:0.9476
 `OffsetStorage` union replaced by two semantic float locals (`forwardOffset`, `originOffsetZ`); ProcessMessage uses typed cursor reads with Peek+Skip.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**; rows vs `baseline-batchG`: no score regression.
@@ -386,3 +385,14 @@ Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**;
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #55/#64: `MAN::LoadActions` clears `sizeof(m_actions)` and checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_man_actions.cpp`. `MAN` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #48: Initialize m_actionNotifyTargetId and m_actionEventParam (and related action-notify state) in MAN constructor so action notifications are disabled instead of using garbage targets/payloads.
+- #87: MAN `MSG_CHARACTER_CONFIGURE` clamps `m_modelFileName`/`m_soundName` to destination capacity minus one and NUL-terminates, builds `m_actionsPath`/`m_soundFileName` with bounded copies and guards the `_fk.cff` suffix check with `strlen >= 7`; tracked with #503 (module tests: `test/behavior/group4_test_man.cpp`).
+- #90: Build sound paths with bounded _snprintf, check fopen for NULL, and read tokens with width-limited fscanf formats derived from the sound-name capacity.
+- #256: Zero-initialize m_actions in MAN constructor and before the initial m_actions[0] read in Init.
+- #257: Reject NULL m_controls in Init and guard m_controls/m_model/m_gameInfo dereferences in messages, Update, CheckCollision, and Execute.
+- #502: Fix MAN IDF failure cleanup, Close invalid handle, bounded filename, header/record validation, negative record rejection, and cache-hit m_currentRecord update.
+- #503: Clear m_actions before Open attempt, bound action record loop, NULL-check IDF fields, bound sscanf name, and cap sab arrays.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

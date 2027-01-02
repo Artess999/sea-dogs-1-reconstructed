@@ -364,4 +364,5 @@ int __fastcall TWN_SwitchScreen(int index)
         if (g_activeScreen >= 0)
             return g_screenWindows[g_activeScreen]->Activate();
     }
+    return 0;
 }

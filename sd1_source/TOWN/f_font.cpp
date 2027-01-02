@@ -271,7 +271,8 @@ long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, 
     va_start(va, fmt);
     xAligned = 0;
     height = 0;
-    vsprintf(chText, fmt, va);
+    _vsnprintf(chText, sizeof(chText), fmt, va);
+    chText[sizeof(chText) - 1] = 0;
     fontId = font->GetFont(face, size);
     if (fontId >= 0)
     {

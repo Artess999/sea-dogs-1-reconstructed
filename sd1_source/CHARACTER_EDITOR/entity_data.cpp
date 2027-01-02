@@ -160,7 +160,7 @@ int PLAYER::DeserializeData(void *serializedData)
     AdvanceDwordCursor(cursor, sizeof(m_slotBlock));
 
     int nextExperience = 3000;
-    int experience = 0;
+    int experience = 3000;
     for (int i = 0; i < m_profile.m_rankNum + 1; ++i)
     {
         if (i == 0)

@@ -6,8 +6,10 @@
 
 void IDF::Close()
 {
-    if (m_hFile)
+    if (m_hFile && m_hFile != INVALID_HANDLE_VALUE)
+    {
         CloseHandle(m_hFile);
+    }
     if (m_offsets)
         free(m_offsets);
     if (m_keys)
@@ -150,6 +152,7 @@ void CMainMap::LoadFlags()
         for (int i = 0; i < MAP_FLAG_TYPE_COUNT; ++i)
         {
             g_flagCounts[i] = 0;
+            g_flagMissing[i] = MAP_FLAG_FRAME_COUNT;
             for (int j = 0; j < MAP_FLAG_FRAME_COUNT; ++j)
             {
                 sprintf(buffer, "flags\\gerb%d-%d.tga", i, j);
@@ -384,7 +387,7 @@ void CMainMap::LoadIslands()
         memset(m_islands, 0, sizeof(m_islands));
         flagsStr = mapPath->GetKey("Islands", "islands");
         position = 0;
-        while (true)
+        while (position < MAP_ISLAND_CAPACITY)
         {
             namePtr = m_idf.FindField(position, "name");
             if (!namePtr)
@@ -396,10 +399,34 @@ void CMainMap::LoadIslands()
                 sscanf(flagsStr, "%d", &m_islands[position].active);
                 flagsStr = MapFindToken(flagsStr, ",");
             }
-            sscanf(m_idf.FindField(position, "map_cell"), "%d,%d,%d", &m_islands[position].mapCell,
-                   &m_islands[position].flagX, &m_islands[position].flagY);
-            strcpy(m_islands[position].className, m_idf.FindField(position, "class"));
-            strcpy(m_islands[position].town, m_idf.FindField(position, "town"));
+            const char *mapCellField = m_idf.FindField(position, "map_cell");
+            if (mapCellField)
+            {
+                sscanf(
+                    mapCellField,
+                    "%d,%d,%d",
+                    &m_islands[position].mapCell,
+                    &m_islands[position].flagX,
+                    &m_islands[position].flagY);
+            }
+            const char *classField = m_idf.FindField(position, "class");
+            if (classField)
+            {
+                strcpy(m_islands[position].className, classField);
+            }
+            else
+            {
+                m_islands[position].className[0] = 0;
+            }
+            const char *townField = m_idf.FindField(position, "town");
+            if (townField)
+            {
+                strcpy(m_islands[position].town, townField);
+            }
+            else
+            {
+                m_islands[position].town[0] = 0;
+            }
             m_islands[position].nation = -1;
             worldTable = (MAP_PLAYER_ISLAND_ENTRY *)g_player->m_pointers.m_pWorldTable;
             if (worldTable)
@@ -416,8 +443,14 @@ void CMainMap::LoadIslands()
                 }
             }
             if (m_islands[position].nation < 0)
-                sscanf(m_idf.FindField(position, "nation"), "%d", &m_islands[position].nation);
-            if (m_islands[position].active != 0)
+            {
+                const char *nationField = m_idf.FindField(position, "nation");
+                if (nationField)
+                {
+                    sscanf(nationField, "%d", &m_islands[position].nation);
+                }
+            }
+            if (m_islands[position].active != 0 && m_visibleIslandCount < MAP_ISLAND_CAPACITY)
             {
                 m_visibleIslands[m_visibleIslandCount] = position;
                 ++m_visibleIslandCount;
@@ -432,6 +465,7 @@ void CMainMap::LoadIslands()
         }
         m_islandCount = position;
         m_scroll->SetScrollRange(0, 0, m_visibleIslandCount);
+        m_idf.Close();
         delete mapPath;
     }
     catch (int exceptionCode)
@@ -456,7 +490,16 @@ void CMainMap::LoadAnchors()
     try
     {
         LOCALIZED_PATH *path = new LOCALIZED_PATH("RESOURCE\\INI\\mapparam.ini", g_emptyDirs[5], g_gameInfo->language);
+        m_anchorCount = 0;
         sscanf(path->GetKey("Anchors", "numanchors"), "%d", &m_anchorCount);
+        if (m_anchorCount > MAP_ANCHOR_CAPACITY)
+        {
+            m_anchorCount = MAP_ANCHOR_CAPACITY;
+        }
+        if (m_anchorCount < 0)
+        {
+            m_anchorCount = 0;
+        }
         for (anchorReadIndex = 0; anchorReadIndex < m_anchorCount; ++anchorReadIndex)
         {
             sprintf(key, "anchor%d", anchorReadIndex);

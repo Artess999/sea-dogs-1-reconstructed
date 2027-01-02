@@ -325,8 +325,6 @@ all five vtables are 100%.
 
 The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`), and the stale `GLOBAL: SHIP 0x1001d854` marker was removed because `0x1001d854` is CRT `_holdrand`, not a module symbol; with both sides resolving the operand as `<OFFSET1>`, `_srand` is now 100%. `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress **81.67%**, 5/5 vtables 100%, `.text` parity `0x164ba`. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
 
-
-
 ## Live save-load fixes (2026-12-21)
 
 Two logic mismatches in the sea-save load path were fixed and verified against
@@ -344,7 +342,6 @@ the original `backup/MODULES/SHIP.dll` with the live game:
    `CANNON::m_preserveReload` so reload progress restored from the save is kept
    instead of reloading all guns and consuming 9/28/28 cannonballs on load
    (`291 -> 282`, `251 -> 223`, `262 -> 234`).
-
 
 Naming recheck in `SHIP::LoadDef` (2026-12-21): the local passed as the last
 long of the `lsslff` cannon link event and read as `cannonType` by CANNON was
@@ -424,7 +421,6 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 - 0x10009400 match SHIP::ProcessMessage(unsigned char *):0.7083->SHIP::ProcessMessage(unsigned char *):0.6935
 MSG_SHIP_SET_DATE payload uses single typed `MESSAGE_DATE_PAYLOAD` (`SHIP/SHIP.h`) over the `m_skyEvent.m_name` pointer (reserved + minute/hour/day/month/year matching reference +4..+0x14); `SHIP::ProcessMessage` 0.6306 -> 0.6935 (baseline 0.7083) with Peek+Skip cursor reads, residual stack frame 0x44a20 vs reference 0x44a3c. `SHIP::Execute` uses `ShipDateValue(const GAME_DATE*)` with `&m_mainPlayer->m_date`; 0.9751 is address-encoding residue vs the old m_milliseconds view.
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**; rows vs `baseline-batchG`: no score regression.
@@ -460,7 +456,6 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 - `SHIP/c_ship.cpp`: goods-name file read uses `sizeof(m_goodsNames[goodsIndex])` (128-byte `char[128]` row; reference `0x10004059` pushes `0x80`); date event payload uses `sizeof(deadline)` (8-byte `double`).
 - `SHIP/z_process.cpp`: date event payload uses `sizeof(m_lastDate)` (8-byte `double` member of `SHIP_ENTITY`).
 - `SHIP/a_core.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries, same as reference).
-
 
 ## P5 named constants
 
@@ -502,3 +497,16 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
   - reccmp --nolib: 59/59 implemented, Accuracy/Progress 96.223783% (reported 96.22%), all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 26 variables, 0 issues; verexp: empty; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none new; open SHIP rows are unchanged compiler residues.
+
+## Original bug fixes (2027-01-02)
+
+- #45: SHIP constructor initializes `m_soundHandle` to -1 so the destructor does not pass uninitialized memory to ControlSound.
+- #348: fireRanges/mods are zero-initialized and avoidance rows with non-positive maxRange (including tier 3) are written as 0 instead of using an uninitialized range.
+- #349: LoadDef checks the first ReadFile and count, closes the handle and frees entries/records on all failure paths, and clears m_entryCount instead of leaving stale or leaked data.
+- #350: `MSG_NAVIGATOR_SET_PATH` copies only `m_waypointCount * sizeof(CVECTOR)` bytes and guards the `new[]` result; `ship_waypoints_copy_only_whole_vectors` uses overridden `new/delete` with a canary after the block and verifies byteSize=13 does not write past `CVECTOR[1]`.
+- #351: factor and baseDamage are zero-initialized before both hitKind switches, so unknown hit kinds apply zero damage instead of uninitialized values.
+- #352: ownerPlayerRef is null-checked before reading m_owner; secondEntryId is read only when m_entries is non-null and m_entryCount > 1.
+- #353: UpdateSails checks m_owner in the flag lookup, falls back from null flag/sail fields to defaults, and closes m_idf before returning.
+- #440: SHIP IDF Open/Close/LoadIndex/LoadRecord fixed for invalid handle, failure cleanup, stale pointers, negative indices, cache-hit current record and bounded filename; destructor checks invalid handle; UpdateSails closes m_idf.
+- #441: SHIP::Init checks and stores m_api before calling GetLog/getting services.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

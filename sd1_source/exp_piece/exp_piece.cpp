@@ -72,8 +72,16 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
         if (rand() & 1)
         {
             m_fireHandle = m_api->CreateEntityDefault("fire", 40, 0);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_fireHandle, 0, "lfff", m_id, (double)m_value[0],
-                                          (double)m_value[0], (double)m_value[0]);
+            (VAPI_SEND_MESSAGE_OF(m_api))(
+                m_api,
+                MSG_ENGINE_SET_DATA,
+                m_fireHandle,
+                0,
+                "lfff",
+                m_id,
+                (double)m_value[0],
+                (double)m_value[1],
+                (double)m_value[2]);
 
             if (m_fireHandle != -1)
             {
@@ -133,7 +141,7 @@ long EXP_PIECE::Execute(dword delta)
     info[1] = -1;
 
     float probe;
-    float out[4];
+    float out[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     float frac = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&probe, (dword)&probe, (dword)&probe,
                                        (dword)out, 0x18, (dword)info);
     float fraction = frac;

@@ -16,22 +16,42 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 WSPOPUP::WSPOPUP()
 {
+    m_api = 0;
+    m_service = 0;
+    m_api2d = 0;
+    unk_90 = 0;
+    m_ready = 0;
+    unk_98 = 0;
+    m_screenW = 0;
+    m_screenH = 0;
     unk_A4 = -1;
     memset(&m_rect, 0, sizeof(m_rect));
     memset(m_items, 0, sizeof(m_items));
 
+    unk_4184 = -1;
+    unk_4188 = 0;
     m_scrollNotify = 0;
     m_countdown = 0;
     m_countdownEnabled = 0;
+    m_enabled = 1;
+    m_windowScale = 0;
+    m_color = 0;
+    m_lineHeight = 0;
     m_count = 0;
     m_scrollY = 0.0f;
     m_scrollX = 0.0f;
+    m_velX = 0.0f;
+    m_velY = 0.0f;
     m_scrollState = 0;
-    m_enabled = 1;
     m_scrollMode = -1;
+    m_timeNeg = 0;
+    m_timePos = 0;
+    m_panelTexture = INVALID_TEXTURE;
     m_fontHeight = 17;
+    m_fontName[0] = 0;
     strcpy(m_fontName, "arial");
     m_font = INVALID_FONT;
+    m_fontObj = 0;
 }
 
 dword WSPOPUP::InitResources()
@@ -123,6 +143,10 @@ BOOL WSPOPUP::Init(void *api)
 void WSPOPUP::Draw()
 {
     ENGINE_CAMERA_RECORD *cameraView = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+    if (!cameraView)
+    {
+        return;
+    }
 
     RECT_F textRect = m_rect;
     textRect.top += m_scrollY;
@@ -340,9 +364,9 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
                     const char *fieldValue = idfFile.FindField(recordIndex, "font");
                     if (fieldValue)
                     {
-                        sscanf(fieldValue, "%d,%s", &m_fontHeight, m_fontName);
+                        sscanf(fieldValue, "%d,%255s", &m_fontHeight, m_fontName);
                         m_fontHeight = (long)((float)m_fontHeight * 800.0f / (float)m_screenW);
-                        strcpy(m_fontName, "times new roman");
+                        m_fontName[WSPOPUP_FONT_NAME_CAPACITY - 1] = 0;
                     }
 
                     fieldValue = idfFile.FindField(recordIndex, "font_rgb");
@@ -371,8 +395,14 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
                 long textLength = (long)messageCursor.PeekWord();
                 messageCursor.SkipWords(1);
                 memset(m_items[m_count], 0, sizeof(m_items[m_count]));
-                if (textLength >= WSPOPUP_ITEM_TEXT_CAPACITY)
+                if (textLength < 0)
+                {
+                    textLength = 0;
+                }
+                else if (textLength >= WSPOPUP_ITEM_TEXT_CAPACITY)
+                {
                     textLength = WSPOPUP_ITEM_TEXT_CAPACITY - 1;
+                }
                 memcpy(m_items[m_count], messageCursor.PeekBytes(), (size_t)textLength);
                 ++m_count;
             }

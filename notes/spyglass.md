@@ -241,3 +241,8 @@ structure-only starts, 1 outside-IDA start (CRT). `structure_audit`: every span
 in the module range `0x10001000..0x10001a4b` is padding/data; the reported
 unexplained spans and the single code span start above `0x10001a50` (CRT
 range). All 18 module bodies carry markers on their real starts.
+
+## Original bug fixes (2027-01-02)
+
+- #410: Added `SPYGLASS` constructor initializing `m_api`/`m_service` to null and `m_viewId` to -1 (plus other fields), set `m_viewId = -1` at the start of `Init`, and guarded the inline destructor with `if (m_api && m_service)` before calling `SetWatcher`/`RemoveCamera`.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

@@ -48,8 +48,14 @@ struct FORT_POINT
 class FORT : public GAME_ENTITY
 {
 public:
+    FORT();
+
     virtual ~FORT()
     {
+        if (!m_api)
+        {
+            return;
+        }
         if (m_damageHandle != -1)
             m_api->DeleteEntity((dword)m_damageHandle);
         if (m_smokeHandle != -1)

@@ -318,8 +318,21 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
 
-
 ## Review R-017 static closure (2027-01-01)
 
 - `B10-n1.3` (`CINEMA_FRAME::OpenFile`) is unreachable as a repeated call: `OpenFile` has only the three call sites in `CreateFrameA/B/C` (`CINEMA.cpp:559,601,640`), each immediately after `new CINEMA_FRAME`; the module exports only `CreateEntity`.
 - `B10-n1.7` (`CINEMA::Load`/frame reuse) is unreachable in the shipped flow: `Load` is only reached from `ProcessMessage(LPBYTE)` on `MSG_ENGINE_SET_DATA`; every CORE transition into menu `cinema` sets `m_forceInterfaceReload=1` so `LCORE::LoadInterface` recreates the core/entity (the reuse branch is not taken), and the finish path sends `MSG_ENGINE_DELETE_ENTITY`. All 70 shipped `RESOURCE\DESC\*.ani` were parsed: 11 cutscene scripts have at most one `LOAD_MODEL` and one `CREATE_FRAME_B`; frame C uses increasing `m_frameCount`, and `CLEANUP_FRAMES` deletes/resets frames. Duplicate events exist only in custom/malformed data or external repeated messages. See `reviews/R017-suspicions.md` §6.
+
+## Original bug fixes (2027-01-02)
+
+- #171: INIT_SEA keeps the existing cinemasun entity id instead of collapsing it to a boolean; creates only when absent.
+- #172: CINEMA_FRAME::Init initializes m_modelIdA to -1 and flicker Execute guards the GetEntity(m_modelIdA) result.
+- #173: `OpenFile` validates trackCount/dataEnd and retains the `m_trackCount > 0`/`m_tracks` non-null guard before reading `m_tracks[0]`; `cinema_frame_open_file_handles_malformed_and_empty_records` asserts `m_tracks == 0` and untouched model position/rotation for `trackCount == 0`.
+- #174: CINEMA::ProcessMessage checks pData, zero-fills the stack path and NUL-terminates it after copying count bytes.
+- #175: CLEANUP_FRAMES selects existing frame 0, SET_FRAME_1 requires frame 1, NEXT/PREV/ADVANCE bounds-check frame indices and Execute/StartEffect guard frame lookups.
+- #176: `LoadModel` requires `nameLength >= 2` before checking the `_a` suffix; `cinema_frame_load_model_handles_short_basename_and_null_alpha` uses a valid model handle/entity and checks the non-variant path (`m_modelIdA == -1`, `m_modelTexB`, flags `0x402`) and the `_a` variant path.
+- #177: LoadModel checks the ALPHABLENDER_CREATE_ITEM result before calling Load/SetMatrix in both variant branches.
+- #178: OpenFile validates file size, header offsets/dataEnd, track allocation bounds and event count; ParseRecords validates each record header/payload against dataSize and clamps counts.
+- #512: ParseRecords handles eventCount == 0/empty data by leaving m_records null, m_nextTime = -1 and m_startTime = 0 without dereferencing an empty allocation.
+- #513: OpenFile checks the new[] result before memset and sets m_trackCount = 0 on allocation failure.
+- `Init` removes actual camera slot IDs via `GetCameraSlotByIndex` until empty (#514).

@@ -25,9 +25,16 @@ public:
 
     virtual ~COORDINATOR()
     {
-        m_service->RemoveLight(m_nodeHandle);
-        m_api->SetWatcher(0, m_id, 0);
+        if (m_service && m_nodeHandle >= 0)
+        {
+            m_service->RemoveLight(m_nodeHandle);
+        }
+        if (m_api)
+        {
+            m_api->SetWatcher(0, m_id, 0);
+        }
         delete[] m_texbuf;
+        m_texbuf = 0;
     }
 
     virtual BOOL Init(void *api);

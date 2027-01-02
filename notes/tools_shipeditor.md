@@ -265,3 +265,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 53/53 implemented, Accuracy/Progress 100.00%, all report rows equal baseline (0 matching/diff/recomp differences).
   - datacmp: 16 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #310: Clamp `m_ship.m_goods[itemIndex]` instead of `m_profile.m_items[itemIndex]` after adding goods count.
+- #311: Bounded edit-text copy into m_shipName/model, bounded path formatting in SaveShip/LoadShip, and bounded m_currentShipName copy; overlong paths abort save/load instead of overflowing.
+- #312: ReadShip blocks via zero-filling ReadFileBlock helper and check fread results; short stock/truncated files leave deterministic zeroed tail without stale data.
+- #457: Apply the same IDF handle/offset lifecycle, filename, negative-index, cache m_currentRecord and FindField load fixes as TOOLS_TACTIC IDF.
+- #458: Cap goods/items table loops at PLAYER_GOODS_CAPACITY and bounded-copy names into 32-byte rows.
+- #459: Check FindField results for filename/type/weight before formatting/scanf; default missing numeric fields and bound icon paths.
+- #460: Range-check shipTypeSpin value against g_world.m_shipCount and initialize textBuffer so out-of-range weapon indices send a defined empty string; guard world ship indexing in UpdateFromControls.
+- #461: Bound ProcessMessage list-activate path formatting; skip DeleteFileA when the formatted path would truncate.
+- `WORLD_DATA` loaders bounded, records zeroed, fractional `firerange` and full `map_cell` parsed (#62/#65/#313/#345).

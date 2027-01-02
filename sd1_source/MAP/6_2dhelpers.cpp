@@ -173,7 +173,7 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
     if (imageIndex < 0)
         return -1234;
     g_surfaceHandles[g_surfaceCount] = imageIndex;
-    strcpy(g_surfaceNames[g_surfaceCount], path);
+    CopySurfacePath(g_surfaceNames[g_surfaceCount], path);
     g_surfaceCount = g_surfaceCount + 1;
     return imageIndex;
 }

@@ -175,3 +175,11 @@ helper). `structure_audit.py` in the module range finds no `code` or
 ## Develop cleanup (2027-01-02)
 
 - `SET_TEXT`/`SET_STRING` use bounded message-text handling (bug #56 sibling negative-length clamp fixed; positive `SET_STRING` keeps `strncpy` semantics with capacity-1 clamp). Opaque layout fields were renamed `unk_Pad2`/`unk_21D0`/`unk_21F4` with constants; verified by `test/integration`.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #381: SET_STRING clamps negative and oversized lengths before strncpy and terminator write; test covers negative and 300-byte payloads.
+- #382: row insertion condition changed to m_count >= WS_HMENU_ROW_COUNT, allowing all 32 rows.
+- #488: constructor initializes API/bg and widget state, Init sets m_bg sentinel early and resets geometry, destructor guards m_api.
+- #511: constructors and Init zero-initialize rects/clip/area/m_visibleRows/m_hover/row rects before SET_RECT or first mouse/string messages.

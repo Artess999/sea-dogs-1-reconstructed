@@ -11,8 +11,15 @@ enum
 EXPLOSION_X_MANAGER::EXPLOSION_X_MANAGER()
 {
     m_capacity = EXPLOSION_X_SLOT_CHUNK;
-    m_slots = (EXPLOSION_X_ITEM **)operator new(m_capacity * sizeof(EXPLOSION_X_ITEM *));
-    memset(m_slots, 0, m_capacity * sizeof(EXPLOSION_X_ITEM *));
+    m_slots = (EXPLOSION_X_ITEM **)malloc(m_capacity * sizeof(EXPLOSION_X_ITEM *));
+    if (m_slots)
+    {
+        memset(m_slots, 0, m_capacity * sizeof(EXPLOSION_X_ITEM *));
+    }
+    else
+    {
+        m_capacity = 0;
+    }
     memset(m_matrix, 0, sizeof(m_matrix));
     m_matrix[15] = 1.0f;
     m_matrix[10] = 1.0f;
@@ -27,7 +34,7 @@ EXPLOSION_X_MANAGER::~EXPLOSION_X_MANAGER()
         if (m_slots[i])
             delete m_slots[i];
     }
-    operator delete(m_slots);
+    free(m_slots);
 }
 
 void EXPLOSION_X_MANAGER::Add(VAPI *api, void *sparkState)
@@ -40,14 +47,28 @@ void EXPLOSION_X_MANAGER::Add(VAPI *api, void *sparkState)
     }
     if (index >= m_capacity)
     {
-        m_capacity += EXPLOSION_X_SLOT_CHUNK;
-        m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots, m_capacity * sizeof(EXPLOSION_X_ITEM *));
-        memset(&m_slots[index], 0, EXPLOSION_X_SLOT_CHUNK * sizeof(EXPLOSION_X_ITEM *));
+        int grownCapacity = m_capacity + EXPLOSION_X_SLOT_CHUNK;
+        EXPLOSION_X_ITEM **grown = (EXPLOSION_X_ITEM **)realloc(m_slots, grownCapacity * sizeof(EXPLOSION_X_ITEM *));
+        if (!grown)
+        {
+            return;
+        }
+        m_slots = grown;
+        memset(&m_slots[m_capacity], 0, EXPLOSION_X_SLOT_CHUNK * sizeof(EXPLOSION_X_ITEM *));
+        m_capacity = grownCapacity;
     }
 
     EXPLOSION_X_ITEM *item = new EXPLOSION_X_ITEM(this);
+    if (!item)
+    {
+        return;
+    }
     m_slots[index] = item;
-    item->Init(api, sparkState);
+    if (!item->Init(api, sparkState))
+    {
+        m_slots[index] = 0;
+        delete item;
+    }
 }
 
 void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM *item)

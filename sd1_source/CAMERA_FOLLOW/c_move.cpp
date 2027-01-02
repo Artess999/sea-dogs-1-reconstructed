@@ -59,6 +59,10 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 CVECTOR nextPos;
 
                 hitEntity = (GAME_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
+                if (!hitEntity)
+                {
+                    continue;
+                }
                 oldState = (dword)m_renderService->SetAnimIndex(hitEntity->m_handle, 0);
                 mesh = (GeometryGroup *)m_renderService->GetTrack((dword)&points, (dword)&triList, hitEntity->m_handle,
                                                                   hitList[hitIndex].packedInfo >> 16);

@@ -15,10 +15,13 @@ class PLAYER;
 class WS_PROGRESS : public Entity
 {
 public:
+    WS_PROGRESS();
     virtual ~WS_PROGRESS()
     {
-        if ((long)m_child > 0)
+        if (m_api && (long)m_child > 0)
+        {
             (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_child, 0);
+        }
     }
 
     virtual BOOL Init(void *api);

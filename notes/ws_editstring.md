@@ -219,3 +219,13 @@ Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**;
 ## Develop cleanup (2027-01-02)
 
 - Visible-text buffer uses `WS_EDITSTRING_VISIBLE_TEXT_CAPACITY` (512); `m_unused08` became `unk_08`; `WS_EDITSTRING` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #201: clamped visibleText copy length to [0, WS_EDITSTRING_VISIBLE_TEXT_CAPACITY-1] in Realize and AdjustScroll.
+- #202: clamped SET_STRING length to m_text capacity (and negative to zero) before strncpy/terminator; SPIN now clamps negative forwarded length.
+- #203: clamped m_limit above WS_EDITSTRING_TEXT_CAPACITY in SET_PARAMETER and enforced effective capacity in InsertChar.
+- #204: verified Layout only reads g_widget under null checks, including flags bit 4; test initializes with GetFont(0)==NULL and lays out flags 0x84.
+- #481: constructor initializes API/bg/widget fields, Init sets m_bg sentinel early, destructor guards m_api.
+- #482: constructor and Init zero-initialize m_rect, m_clip and m_caretOn before Layout can publish them.

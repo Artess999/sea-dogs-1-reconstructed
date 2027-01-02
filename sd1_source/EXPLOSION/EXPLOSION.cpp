@@ -122,8 +122,17 @@ long EXPLOSION::Realize(dword, long)
 
             velocityLength = EXPLOSION_LENGTH(velocity);
 
-            normalizedVelocity = velocity / velocityLength;
-            position = normalizedVelocity * speed;
+            if (velocityLength > 0.0f)
+            {
+                normalizedVelocity = velocity / velocityLength;
+                position = normalizedVelocity * speed;
+            }
+            else
+            {
+                position.x = 0.0f;
+                position.y = 0.0f;
+                position.z = 0.0f;
+            }
             m_particle[particleIndex].pos = position;
 
             scale = (1.0f - m_particle[particleIndex].ratio) * 0.15f;

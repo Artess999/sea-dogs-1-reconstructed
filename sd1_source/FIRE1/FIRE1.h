@@ -14,14 +14,21 @@
 class FIRE1 : public GAME_ENTITY
 {
 public:
+    FIRE1();
     virtual ~FIRE1()
     {
-        if (m_soundHandle >= 0)
+        if (m_soundService && m_soundHandle >= 0)
+        {
             m_soundService->ControlSound(m_soundHandle, 0);
-        if (m_firstNodeHandle >= 0)
+        }
+        if (m_renderer && m_firstNodeHandle >= 0)
+        {
             m_renderer->RemoveLight(m_firstNodeHandle);
-        if (m_secondNodeHandle >= 0)
+        }
+        if (m_renderer && m_secondNodeHandle >= 0)
+        {
             m_renderer->RemoveLight(m_secondNodeHandle);
+        }
     }
 
     virtual BOOL Init(void *api);

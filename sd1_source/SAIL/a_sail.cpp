@@ -110,6 +110,10 @@ long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -125,6 +129,27 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
     return 1;
 }
 
+static void ReleaseSailSections(SAIL_SECTION *sections, int sectionCount)
+{
+    if (!sections)
+    {
+        return;
+    }
+
+    for (int sectionIndex = 0; sectionIndex < sectionCount; ++sectionIndex)
+    {
+        if (sections[sectionIndex].m_verts)
+        {
+            operator delete(sections[sectionIndex].m_verts);
+        }
+        if (sections[sectionIndex].m_faces)
+        {
+            operator delete(sections[sectionIndex].m_faces);
+        }
+    }
+    operator delete(sections);
+}
+
 SAIL::SAIL()
 {
     m_ownerHandle = -1;
@@ -134,11 +159,14 @@ SAIL::SAIL()
     m_renderService = 0;
     m_soundService = 0;
     m_coordinator = 0;
+    m_timeObj = 0;
     m_cloth = 0;
     unk_1D8 = 0;
     m_windTimer = 0;
     m_active = 0;
     m_sections = 0;
+    m_sectionCount = 0;
+    m_slotIndex = 0;
     m_clothReleased = 0;
     m_wearAccum = 0.0;
     m_lastDate = 0.0;
@@ -158,17 +186,9 @@ SAIL::~SAIL()
 {
     if (m_cloth)
         operator delete(m_cloth);
-    if (m_sections)
-    {
-        for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
-        {
-            if (m_sections[sectionIndex].m_verts)
-                operator delete(m_sections[sectionIndex].m_verts);
-            if (m_sections[sectionIndex].m_faces)
-                operator delete(m_sections[sectionIndex].m_faces);
-        }
-    }
-    operator delete(m_sections);
+    ReleaseSailSections(m_sections, m_sectionCount);
+    m_sections = 0;
+    m_sectionCount = 0;
 }
 
 BOOL SAIL::Init(void *api)
@@ -186,7 +206,11 @@ BOOL SAIL::Init(void *api)
     if ((int)coordinatorId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
-    m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, MSG_CORE_GET_PLAYER, 0, -1, 0);
+    m_timeObj = 0;
+    if (dispatch)
+    {
+        m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, MSG_CORE_GET_PLAYER, 0, -1, 0);
+    }
     return 1;
 }
 
@@ -211,14 +235,27 @@ char SAIL::LoadResource(const char *name, int key)
         {
             if (m_desc.m_sectionCount > 0)
             {
+                ReleaseSailSections(m_sections, m_sectionCount);
+                m_sections = 0;
+                m_sectionCount = 0;
                 m_sectionCount = m_desc.m_sectionCount;
                 m_sections = (SAIL_SECTION *)operator new(sizeof(SAIL_SECTION) * m_desc.m_sectionCount);
                 if (!m_sections)
+                {
+                    m_sectionCount = 0;
                     return 0;
+                }
                 memset(m_sections, 0, sizeof(SAIL_SECTION) * m_sectionCount);
                 for (int sectionIndex = 0; sectionIndex < m_desc.m_sectionCount; ++sectionIndex)
                 {
                     file.read((char *)&secRec, sizeof(secRec));
+                    if (secRec.m_vertCount < 0 || secRec.m_faceCount < 0)
+                    {
+                        ReleaseSailSections(m_sections, m_sectionCount);
+                        m_sections = 0;
+                        m_sectionCount = 0;
+                        return 0;
+                    }
                     m_sections[sectionIndex].unk_14 = 0;
                     m_sections[sectionIndex].unk_18 = -1;
                     m_sections[sectionIndex].m_flags = 0;
@@ -228,14 +265,9 @@ char SAIL::LoadResource(const char *name, int key)
                     m_sections[sectionIndex].m_faces = new SAIL_DESC_FACE[secRec.m_faceCount];
                     if (!m_sections[sectionIndex].m_verts || !m_sections[sectionIndex].m_faces)
                     {
-                        for (int cleanupSection = 0; cleanupSection < m_sectionCount; ++cleanupSection)
-                        {
-                            if (m_sections[cleanupSection].m_verts)
-                                operator delete(m_sections[cleanupSection].m_verts);
-                            if (m_sections[cleanupSection].m_faces)
-                                operator delete(m_sections[cleanupSection].m_faces);
-                        }
-                        operator delete(m_sections);
+                        ReleaseSailSections(m_sections, m_sectionCount);
+                        m_sections = 0;
+                        m_sectionCount = 0;
                         return 0;
                     }
                     material = m_renderService->LoadTextureResource((dword)secRec.m_name);
@@ -254,16 +286,24 @@ char SAIL::LoadResource(const char *name, int key)
                     for (int faceIndex = 0; faceIndex < secRec.m_faceCount; ++faceIndex)
                     {
                         file.read((char *)&faceRec, sizeof(faceRec));
+                        if ((int)faceRec.m_i0 >= secRec.m_vertCount || (int)faceRec.m_i1 >= secRec.m_vertCount
+                            || (int)faceRec.m_i2 >= secRec.m_vertCount)
+                        {
+                            ReleaseSailSections(m_sections, m_sectionCount);
+                            m_sections = 0;
+                            m_sectionCount = 0;
+                            return 0;
+                        }
                         m_sections[sectionIndex].m_faces[faceIndex].m_i0 = faceRec.m_i0;
                         m_sections[sectionIndex].m_faces[faceIndex].m_i1 = faceRec.m_i1;
                         m_sections[sectionIndex].m_faces[faceIndex].m_i2 = faceRec.m_i2;
                         m_sections[sectionIndex].m_faces[faceIndex].m_tex = material;
                         m_sections[sectionIndex].m_verts[faceRec.m_i0].u = faceRec.m_uv[0];
-                        m_sections[sectionIndex].m_verts[faceRec.m_i0].u = faceRec.m_uv[1];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i0].v = faceRec.m_uv[1];
                         m_sections[sectionIndex].m_verts[faceRec.m_i1].u = faceRec.m_uv[2];
-                        m_sections[sectionIndex].m_verts[faceRec.m_i1].u = faceRec.m_uv[3];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i1].v = faceRec.m_uv[3];
                         m_sections[sectionIndex].m_verts[faceRec.m_i2].u = faceRec.m_uv[4];
-                        m_sections[sectionIndex].m_verts[faceRec.m_i2].u = faceRec.m_uv[5];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i2].v = faceRec.m_uv[5];
                     }
                 }
             }
@@ -331,7 +371,7 @@ void SAIL::ReleaseCloth()
         if (newRig < 0.0f)
             player->m_rig.m_curRig = 0.0f;
         player->m_rig.m_rigRatio = player->m_rig.m_curRig / (float)player->m_rig.m_maxRig;
-        if (m_cloth)
+        if (m_cloth && m_slotIndex >= 0 && m_slotIndex < PLAYER_RIG_DAMAGE_COUNT)
         {
             player->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
         }
@@ -345,6 +385,10 @@ void SAIL::ReleaseCloth()
 
 float SAIL::BlockRandom(int index)
 {
+    if (!m_cloth)
+    {
+        return 0.0f;
+    }
     float beforeValue;
     if (m_cloth && !m_clothReleased)
     {
@@ -392,7 +436,10 @@ float SAIL::BlockRandom(int index)
         if (m_owner->m_rig.m_curRig < 0.0f)
             m_owner->m_rig.m_curRig = 0.0f;
         m_owner->m_rig.m_rigRatio = m_owner->m_rig.m_curRig / (float)m_owner->m_rig.m_maxRig;
-        m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+        if (m_slotIndex >= 0 && m_slotIndex < PLAYER_RIG_DAMAGE_COUNT)
+        {
+            m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+        }
     }
     return afterValue;
 }
@@ -407,6 +454,11 @@ static __inline float SailEdgeLengthSquared(const float *from, const float *to)
 
 long SAIL::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
@@ -427,6 +479,11 @@ long SAIL::ProcessMessage(LPBYTE pData)
             m_slotIndex = cursor.PeekWord(1);
             if (!LoadResource(name, key))
                 return 0;
+            if (m_cloth)
+            {
+                operator delete(m_cloth);
+                m_cloth = 0;
+            }
             m_cloth = CreateCloth((char)createFlag, (char)startExpandedFlag);
             if (!m_cloth)
                 return 0;
@@ -436,7 +493,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
             if (playerObj)
             {
                 int slotIndex = m_slotIndex;
-                if (slotIndex < PLAYER_RIG_DAMAGE_COUNT)
+                if (slotIndex >= 0 && slotIndex < PLAYER_RIG_DAMAGE_COUNT)
                 {
                     dword savedMask = playerObj->m_rig.m_rigDamage[slotIndex];
                     unsigned int faceIndex = 0;
@@ -620,6 +677,11 @@ long SAIL::ProcessMessage(LPBYTE pData)
 
 long SAIL::Realize(dword delta, long viewIndex)
 {
+    if (!m_api || !m_renderService)
+    {
+        return 0;
+    }
+
     int viewportId = (int)m_api->GetCameraSlotByIndex(viewIndex);
     if (m_cloth)
     {
@@ -635,15 +697,24 @@ long SAIL::Realize(dword delta, long viewIndex)
             if (m_lodTimer == 0)
             {
                 ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
-                float dz = view->m_vecA.z - m_matrix.m[14];
-                float dx = view->m_vecA.x - m_matrix.m[12];
-                float dist = (dx * dx + dz * dz) * view->m_width / view->m_tan;
-                if (dist < 100000.0f)
-                    m_cloth->UpdateLevel(0);
-                else if (dist < 1000000.0f)
-                    m_cloth->UpdateLevel(1);
-                else
-                    m_cloth->UpdateLevel(2);
+                if (view)
+                {
+                    float dz = view->m_vecA.z - m_matrix.m[14];
+                    float dx = view->m_vecA.x - m_matrix.m[12];
+                    float dist = (dx * dx + dz * dz) * view->m_width / view->m_tan;
+                    if (dist < 100000.0f)
+                    {
+                        m_cloth->UpdateLevel(0);
+                    }
+                    else if (dist < 1000000.0f)
+                    {
+                        m_cloth->UpdateLevel(1);
+                    }
+                    else
+                    {
+                        m_cloth->UpdateLevel(2);
+                    }
+                }
             }
         }
         else
@@ -815,7 +886,10 @@ long SAIL::Execute(dword delta)
                         }
                         m_owner->m_rig.m_curRig += after - before;
                         m_owner->m_rig.m_rigRatio = m_owner->m_rig.m_curRig / (float)m_owner->m_rig.m_maxRig;
-                        m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+                        if (m_slotIndex >= 0 && m_slotIndex < PLAYER_RIG_DAMAGE_COUNT)
+                        {
+                            m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+                        }
                         m_owner->ConsumeItem("Sailcloth", 1);
                     }
                     m_wearAccum -= 1.0;

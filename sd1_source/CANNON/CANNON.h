@@ -108,6 +108,7 @@ struct CANNON_WEAPON_TYPE
 class CANNON : public GAME_ENTITY
 {
 public:
+    CANNON();
     virtual ~CANNON()
     {
         UnloadCannons();

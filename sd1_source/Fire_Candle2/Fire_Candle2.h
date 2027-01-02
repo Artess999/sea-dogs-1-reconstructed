@@ -35,6 +35,7 @@ struct FIRE_CANDLE2_OBJ
 class FIRE_CANDLE2 : public GAME_ENTITY
 {
 public:
+    FIRE_CANDLE2();
     virtual ~FIRE_CANDLE2();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

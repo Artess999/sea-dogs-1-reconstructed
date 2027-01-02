@@ -47,9 +47,14 @@ extern const char g_funcTraceName[];
 class Camera : public GAME_ENTITY
 {
 public:
+    Camera();
+
     virtual ~Camera()
     {
-        m_api->SetWatcher(0, m_id, 0);
+        if (m_api)
+        {
+            m_api->SetWatcher(0, m_id, 0);
+        }
     }
 
     virtual BOOL Init(void *apiPtr);

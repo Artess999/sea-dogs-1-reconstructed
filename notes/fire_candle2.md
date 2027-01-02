@@ -172,3 +172,9 @@ vector form, so `??_G` fails to match and the row drops out of the report).
 - Retained exceptions: none.
 - Original-engine bug references: #115/#116 preserved; GOG patches: none.
 - No code/data-form exceptions remain; acceptance stays 18/18 at 100.00%.
+
+## Original bug fixes (2027-01-02)
+
+- #115: added constructor initialization of API/renderer/handles; Init validates API and renderer and resets node handles before texture loading; destructor checks the renderer before RemoveLight.
+- #116: ProcessMessage checks renderer, skips null GetTrack results, and guards GetLight node writes.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

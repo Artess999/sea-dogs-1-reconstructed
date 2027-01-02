@@ -4,6 +4,7 @@
 
 FISH_UNIT::FISH_UNIT()
 {
+    m_visible = false;
     m_z = 0.0f;
     m_y = 0.0f;
     m_x = 0.0f;
@@ -53,8 +54,6 @@ void FISH_UNIT::Update(float delta)
 
     if (m_y > 0.0f)
         m_y = 0.0f;
-
-    m_visible = 0;
 }
 
 void FISH_UNIT::MakeMatrix(float *matrix)

@@ -4,6 +4,26 @@
 #include <stdio.h>
 #include "DIALOG_TERMINAL.h"
 
+static void CopyDataText(char *destination, size_t capacity, const char *source, size_t available)
+{
+    if (!destination || capacity == 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        destination[0] = 0;
+        return;
+    }
+    size_t length = 0;
+    while (length < available && length < capacity - 1 && source[length])
+    {
+        ++length;
+    }
+    memcpy(destination, source, length);
+    destination[length] = 0;
+}
+
 void RECT_F::Offset(float dx, float dy)
 {
     left = left + dx;
@@ -33,7 +53,8 @@ int DT_TEXT::LoadFile(char *name)
 {
     if (!name)
         return 0;
-    strcpy(m_filename, name);
+    strncpy(m_filename, name, sizeof(m_filename) - 1);
+    m_filename[sizeof(m_filename) - 1] = 0;
     HANDLE fileHandle =
         CreateFileA(m_filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (fileHandle == INVALID_HANDLE_VALUE)
@@ -161,6 +182,10 @@ int DT_TEXT::SelectRecord(char *name)
                     return 1;
                 if (IsLinkOne(tagPos))
                 {
+                    if (m_linkCount >= DIALOG_TERMINAL_NODE_COUNT)
+                    {
+                        return 1;
+                    }
                     m_links[m_linkCount].m_name = name;
                     m_links[m_linkCount].m_tag = (dword)tagPos;
                     if (FindTextTag(tagPos + 1, &name) >= 0)
@@ -219,7 +244,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                 {
                     int length = 0;
                     int done = 0;
-                    while (!done)
+                    while (!done && scanPos + 2 + length < dataSize)
                     {
                         char ch = tokenStart[length];
                         int sepIndex = 0;
@@ -254,7 +279,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                 {
                     int length = 0;
                     int done = 0;
-                    while (!done)
+                    while (!done && scanPos + 2 + length < dataSize)
                     {
                         char ch = tokenStart[length];
                         int sepIndex = 0;
@@ -311,11 +336,27 @@ int DT_TEXT::GetLink(int index, const char **out)
         return 0;
     }
     char targetName[256];
-    strcpy(targetName, m_textData + scanPos + 1);
+    size_t targetOffset = (size_t)(scanPos + 1);
+    if (targetOffset < m_fileSize)
+    {
+        CopyDataText(targetName, sizeof(targetName), m_textData + targetOffset, m_fileSize - targetOffset);
+    }
+    else
+    {
+        targetName[0] = 0;
+    }
     char *actionField;
     if (FindActionTag(tagPos + 1, &actionField) >= 0)
     {
-        strcpy(g_linkText, actionField);
+        size_t actionOffset = (size_t)(actionField - m_textData);
+        if (actionOffset < m_fileSize)
+        {
+            CopyDataText(g_linkText, sizeof(g_linkText), actionField, m_fileSize - actionOffset);
+        }
+        else
+        {
+            g_linkText[0] = 0;
+        }
         *out = g_linkText;
     }
     else

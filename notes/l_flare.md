@@ -265,12 +265,10 @@ Reccmp --nolib: l_flare: acc 98.01->97.83 (d=-0.18) rows=20->20 fc=17->17 change
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001bb0 match L_FLARE::ProcessMessage:1.0000->L_FLARE::ProcessMessage:0.9697
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **98.01%**, Progress **98.01%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
 - `L_FLARE::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.
-
 
 ## P5 named constants
 
@@ -298,3 +296,9 @@ Reccmp --nolib: Accuracy **98.01%**, Progress **98.01%**, Implemented **17/17**;
   - reccmp --nolib: 17/17 implemented, Accuracy/Progress 98.01% (baseline `L_FLARE::Realize` 66.16 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #326: constructor initializes m_sun, m_lastCenter, m_screenCenter, m_sunOffset and m_sunValid; Realize returns 0 until a sun is valid.
+- #327: constructor initializes m_view/renderer pointers; Realize and DrawQuad return early when m_view or renderer is null.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

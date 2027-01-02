@@ -220,13 +220,17 @@ Reccmp --nolib: FALL: acc 97.11->96.92 (d=-0.19) rows=18->18 fc=15->15 changed=1
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10002500 match FALL::ProcessMessage:1.0000->FALL::ProcessMessage:0.9714
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **97.11%**, Progress **97.11%**, Implemented **15/15**; rows vs `baseline-batchG`: no score regression.
 - `FALL::ProcessMessage` restored by the typed cursor pointer/index IR forms; row matches baseline.
 
-
 ## Develop cleanup (2027-01-02)
 
 - Scratch arrays now use `FALL_CHAIN_ID_CAPACITY` (256) and `FALL_COLLISION_TARGET_COUNT` (4); `FALL` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #274: initialized scanOut.count, bounded chain memcpy/loop to FALL_CHAIN_ID_CAPACITY, defaulted missing ids[1] target to -1, and null-checked GetEntity in the sinking branch.
+- #507: added FALL constructor initializing state/mass/velocities/API pointers; Execute guards uninitialized API/service and null GetTrack group/points.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

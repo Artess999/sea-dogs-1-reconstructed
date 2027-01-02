@@ -244,3 +244,11 @@ is marked `LIBRARY` `_srand` and verified 100% in the full report.
   - reccmp --nolib: 20/20 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #205: Use m_rect.left/m_rect.top (not swapped top/left) for second flash triangle third vertex.
+- #206: Clamp the quad point index to the last valid m_points entry and handle zero point count instead of reading m_points[progress+2] out of bounds.
+- #207: Add LIGHTNING constructor initializing handle/service/view/sound/state and guard destructor RemoveLight with m_service check.
+- #208: Check GetLight result before writing quad fields.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

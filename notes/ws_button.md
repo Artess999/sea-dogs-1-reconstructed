@@ -551,3 +551,10 @@ nolib report as designed.
 ## Develop cleanup (2027-01-02)
 
 - Opaque fields were renamed `unk_08`/`unk_Pad2`/`unk_10C0`/`unk_10E4` and the state gap uses `WS_BUTTON_STATE_GAP_BYTES`; `WS_BUTTON` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #235: SET_STRING clamps negative/oversized lengths to m_data capacity; SET_TEXT negative length clamped to zero.
+- #236: constructor and Init initialize m_rect/m_repeatStep; Execute returns early until m_ready is set.
+- #480: constructor initializes m_api/m_bg and widget state; destructor checks m_api before sending delete.

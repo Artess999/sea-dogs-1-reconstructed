@@ -39,6 +39,11 @@ long MARKER::ProcessMessage(LPBYTE pData)
 {
     int entryIndex;
 
+    if (!pData)
+    {
+        return 0;
+    }
+
     if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         pData = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;

@@ -26,10 +26,13 @@ struct WS_ROW
 class WS_HMENU : public Entity
 {
 public:
+    WS_HMENU();
     virtual ~WS_HMENU()
     {
-        if (m_bg > 0)
+        if (m_bg > 0 && m_api)
+        {
             (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (dword)m_bg, 0);
+        }
     }
 
     virtual BOOL Init(void *api);

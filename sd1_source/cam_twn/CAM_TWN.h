@@ -18,10 +18,23 @@
 class CAM_TWN : public GAME_ENTITY
 {
 public:
+    CAM_TWN()
+    {
+        m_api = 0;
+        m_renderService = 0;
+        m_soundService = 0;
+        m_man = 0;
+        m_entity = 0;
+        m_active = 0;
+    }
+
     virtual ~CAM_TWN()
     {
         m_active = 0;
-        m_api->SetWatcher(0, m_id, 0);
+        if (m_api)
+        {
+            m_api->SetWatcher(0, m_id, 0);
+        }
     }
 
     virtual BOOL Init(void *_API);

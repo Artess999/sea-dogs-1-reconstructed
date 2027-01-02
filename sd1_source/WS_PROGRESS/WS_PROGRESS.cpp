@@ -9,6 +9,16 @@
 static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
 
+WS_PROGRESS::WS_PROGRESS()
+{
+    m_api = 0;
+    m_service = 0;
+    m_child = 0;
+    m_texture = INVALID_TEXTURE;
+    m_notifyOwner = -1;
+    m_text[0] = 0;
+}
+
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
 
@@ -148,7 +158,8 @@ void WS_PROGRESS::Draw()
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     char text[WS_PROGRESS_TEXT_CAPACITY];
-    strcpy(text, m_text);
+    strncpy(text, m_text, sizeof(text) - 1);
+    text[sizeof(text) - 1] = 0;
 
     RECT_F captionRect = m_rect;
 
@@ -232,9 +243,20 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
             break;
 
         case MSG_ENGINE_SET_PARAMETER:
+        {
             m_value = cursor.PeekFloat(0);
-            strcpy(m_text, cursor.PeekText(8));
+            const char *parameterText = cursor.PeekText(8);
+            if (parameterText)
+            {
+                strncpy(m_text, parameterText, sizeof(m_text) - 1);
+                m_text[sizeof(m_text) - 1] = 0;
+            }
+            else
+            {
+                m_text[0] = 0;
+            }
             break;
+        }
 
         case MSG_XWINDOWS_SET_RECT:
             m_fillRect = cursor.PeekPayloadRect();

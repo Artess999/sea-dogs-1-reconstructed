@@ -25,6 +25,11 @@ public:
     SHADOW()
     {
         m_target = -1;
+        m_api = 0;
+        m_service = 0;
+        m_node = 0;
+        m_offset = 0.0f;
+        m_palette = 0;
     }
 
     virtual BOOL Init(void *api);

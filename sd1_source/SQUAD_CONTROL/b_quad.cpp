@@ -7,6 +7,9 @@ SQC_QUAD::SQC_QUAD()
     m_service = 0;
     m_texture = 0;
     memset(&m_rect, 0, sizeof(m_rect));
+    memset(&m_texRect, 0, sizeof(m_texRect));
+    memset(&m_srcRect, 0, sizeof(m_srcRect));
+    memset(m_faces, 0, sizeof(m_faces));
 }
 
 void SQC_QUAD::SetColor(dword color)
@@ -23,7 +26,10 @@ int SQC_QUAD::Setup(int texture, RECT rect, SERVICE *service)
 
     m_texture = texture;
     if (texture < 0)
+    {
+        memset(m_faces, 0, sizeof(m_faces));
         return 0;
+    }
 
     m_rect = rect;
 

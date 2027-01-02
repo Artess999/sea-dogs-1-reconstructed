@@ -314,12 +314,10 @@ Reccmp --nolib: DAMAGE: acc 100.00->99.57 (d=-0.43) rows=28->28 fc=25->25 change
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001370 match DAMAGE::ProcessMessage:1.0000->DAMAGE::ProcessMessage:0.8914
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25**; rows vs `baseline-batchG`: no score regression.
 - `DAMAGE::ProcessMessage` restored by reference-returning `PeekWord` and the typed cursor pointer forms; the 4-byte temporary EH spill disappears. Row matches baseline.
-
 
 ## P5 named constants
 
@@ -356,3 +354,10 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25*
   - reccmp --nolib: 25/25 implemented, Accuracy/Progress 100.00%, all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; module remains closed at 100.00%.
+
+## Original bug fixes (2027-01-02)
+
+- #139: Guard RestoreStain `tParam` division when `ty`, `bProj` or denominator is degenerate, and clamp negative sqrt radicands; no NaN/inf stain coordinates.
+- #140: Check `GetLayerData()` in Init and `GetCamera(...)` in Realize for null before dereferencing.
+- #466: Guard Normalize against zero magnitude so degenerate damage triangles keep finite vertices/normals.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

@@ -195,3 +195,12 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - #6: `BuildStrip` debugger trap removed; the degenerate zero-length edge branch now takes its fallback path. `WaterTrail` rebuilt clean.
 - #58: `WATER_TRAIL_CORE::Update` first-spawn branch selects the first inactive `m_points` slot instead of indexing 128; covered by `test/behavior/test_watertrail_core.cpp`. `WaterTrail` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #120: every listed ProcessMessage guards NULL pData before dereferencing it; Shadow also guards missing api, Tornado guards missing coordinator/smoke, FOUNTAIN guards missing sound service.
+- #130: ResetTrail returns immediately when shipEntity is null, so reset before first Execute is safe.
+- #131: Execute requires both shipEntity and emitterEntity; Realize requires both plus service/api; UpdateTrail guards both pointers consistently.
+- #451: WATER_TRAIL constructor initializes m_coordinator (and api/renderer pointers); Init clears coordinator before lookup.
+- #452: WATER_TRAIL::Realize returns 0 when GetCamera(viewId) returns null before using view fields.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

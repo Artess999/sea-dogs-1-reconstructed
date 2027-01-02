@@ -164,3 +164,12 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
 
 - Changed source files: `FAKEL2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #112: Initialize handles/service pointers in constructors and guard destructor releases against NULL services.
+- #113: Initialize the sound-position CVECTOR from m_pos before message dispatch so non-SET_DATA messages do not use stack garbage.
+- #117: Check m_target after GetEntity and track lookup result before use; skip frame scan when target is missing.
+- #118: Check GetLight result before writing light node fields.
+- #517: Remove existing m_spawnHandle light before allocating a new one on repeated SET_DATA; clear m_node on replacement/failure.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

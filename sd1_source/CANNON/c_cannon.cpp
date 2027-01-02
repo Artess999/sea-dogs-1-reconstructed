@@ -38,6 +38,26 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CANNON;
 }
 
+CANNON::CANNON()
+{
+    m_api = 0;
+    m_dispatch = 0;
+    m_dispatch2 = 0;
+    m_soundService = 0;
+    m_renderService = 0;
+    m_ship = 0;
+    m_flagship = 0;
+    m_fortShots = 0;
+    m_bortsLoaded = 0;
+    m_cannonCount = 0;
+    m_ready = 0;
+    m_soundHandle = -1;
+    m_teamFlags = 0;
+    m_fireRangeMod = 1.0f;
+    m_targetCount = 0;
+    m_aimTargetId = -1;
+}
+
 BOOL CANNON::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -180,7 +200,8 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                     if (idf.Open("resource\\worlds\\goods.idf"))
                     {
                         int recordIndex = idf.FindRecord("name", payloadIterator.PeekText());
-                        m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, "firerange_modificator"), 0);
+                        const char *rangeModifier = idf.FindField(recordIndex, "firerange_modificator");
+                        m_fireRangeMod = rangeModifier ? (float)strtod(rangeModifier, 0) : 1.0f;
                         idf.Close();
                         if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                             m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f",
@@ -236,6 +257,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                         Del_Object((long)msgValue);
                         break;
                 }
+                break;
             }
             case MSG_CANNON_SYNC_STATE:
                 msgValue = payloadIterator.PeekWord();
@@ -352,6 +374,11 @@ long CANNON::Execute(dword dtime)
             int bort = GetBortFromAngle(NormalizeAngleF(camera->m_angles.y - m_angles.y));
             if (!CheckAngleX(bort, camera->m_angles.x))
                 camUsable = 0;
+            int gunIndex = GetFirstCannonIdxFromBort(bort);
+            if (gunIndex < 0)
+            {
+                camUsable = 0;
+            }
             m_api->Send_Message(MSG_CAMERA_SET_AIM_STATE, m_cameraId, -1, "l", bort >= 0 && camUsable);
             if (camUsable)
             {
@@ -377,7 +404,7 @@ long CANNON::Execute(dword dtime)
                 maxRange = m_borts[bort].m_fireRange * m_fireRangeMod;
                 cosComponent = (float)cos(-firingArc);
                 sinValue = (float)sin(-firingArc);
-                gunMuzzle = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+                gunMuzzle = m_guns[gunIndex].m_localPosition;
                 gravity = -4.9f;
                 gunPosHeight = gunMuzzle.x * m_matrix.m[1] + gunMuzzle.y * m_matrix.m[5] + gunMuzzle.z * m_matrix.m[9]
                                + m_matrix.m[13];

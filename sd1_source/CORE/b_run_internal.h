@@ -1,4 +1,4 @@
-static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
+static inline bool ParseQuotedValue(char **cursor, int *remain, char *out, int outCapacity)
 {
     char *token = *cursor;
     int index = 0;
@@ -18,7 +18,17 @@ static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
     }
     token[index] = 0;
     *cursor = &token[index + 1];
-    strcpy(out, quotedValue);
+    if (outCapacity > 0)
+    {
+        int copyLimit = outCapacity - 1;
+        int valueLength = 0;
+        while (quotedValue[valueLength] && valueLength < copyLimit)
+        {
+            ++valueLength;
+        }
+        memcpy(out, quotedValue, valueLength);
+        out[valueLength] = 0;
+    }
     *remain += -1 - index;
     return true;
 }

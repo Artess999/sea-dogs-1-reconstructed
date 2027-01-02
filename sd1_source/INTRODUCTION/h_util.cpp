@@ -28,13 +28,20 @@ BOOL __fastcall GetCursorPoint(LPPOINT point)
 
 void ReleaseSurfaces()
 {
-    for (int i = 0; i < g_surfaceCount; ++i)
+    if (g_api2dGlobal)
     {
-        if ((int)g_surfaces[i] >= 0)
-            g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
+        for (int i = 0; i < g_surfaceCount; ++i)
+        {
+            if ((int)g_surfaces[i] >= 0)
+            {
+                g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
+            }
+        }
+        if ((int)g_surfaceDefault >= 0)
+        {
+            g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
+        }
     }
-    if ((int)g_surfaceDefault >= 0)
-        g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
     g_surfaceCount = 0;
 }
 
@@ -43,6 +50,11 @@ dword __fastcall CreateManagedSurface(RECT *rect)
     dword surfaceIndex = g_api2dGlobal->CreateSprite(rect);
     if ((int)surfaceIndex >= 0)
     {
+        if (g_surfaceCount >= UI_SURFACE_CAPACITY)
+        {
+            g_api2dGlobal->ReleaseSprite(surfaceIndex);
+            return (dword)-1;
+        }
         g_surfaces[g_surfaceCount++] = surfaceIndex;
     }
     return surfaceIndex;
@@ -106,6 +118,7 @@ int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx
         ClipRects(&srcRect, &dstRect, clipRect);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcImage, &dstRect, &srcRect, flags);
     }
+    return 0;
 }
 
 int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags)
@@ -121,15 +134,20 @@ int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dwor
         ClipRects(&srcRect, &dstRect, &surfaceBounds);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcSurface, &dstRect, &srcRect, flags);
     }
+    return 0;
 }
 
 int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[255];
+    const int tagSize = (int)sizeof(g_cacheTag);
     memcpy(key, &g_cacheTag, sizeof(g_cacheTag));
-    memset(&key[2], 0, sizeof(key) - sizeof(g_cacheTag));
-    strcat(key, prefix);
-    strcat(key, name);
+    strncpy(key + tagSize, prefix ? prefix : "", sizeof(key) - 1 - tagSize);
+    key[sizeof(key) - 1] = 0;
+    if (name)
+    {
+        strncat(key, name, sizeof(key) - 1 - strlen(key));
+    }
     if (!strlen(key))
         return -1;
 
@@ -142,8 +160,13 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
     int handle = (int)g_api2dGlobal->LoadSprite(key);
     if (handle < 0)
         return -1234;
+    if (g_surfaceCount >= UI_SURFACE_CAPACITY)
+    {
+        g_api2dGlobal->ReleaseSprite((dword)handle);
+        return -1234;
+    }
     g_surfaces[g_surfaceCount] = (dword)handle;
-    strcpy(g_cacheNames[g_surfaceCount], key);
+    CopySurfacePath(g_cacheNames[g_surfaceCount], key);
     g_surfaceCount++;
     return handle;
 }
@@ -192,4 +215,5 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
         ClipScreenRects(&src, rect);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)blendFlags);
     }
+    return 0;
 }

@@ -63,8 +63,6 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    FONT_ENTRY *fe = &m_font->m_fonts[fontId];
-    FONT_GLYPH *glyphs = fe->glyphs;
 
     while (1)
     {
@@ -80,7 +78,7 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
                 ++text;
                 break;
             }
-            lineWidth += glyphs[(unsigned char)*text++].cx;
+            lineWidth += (int)m_font->GetGlyphWidth(fontId, (unsigned char)*text++);
         }
 
         const char *breakScan = text;
@@ -99,7 +97,7 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
                     if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                         break;
                 }
-                lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                lineWidth -= (int)m_font->GetGlyphWidth(fontId, prevChar);
                 --breakScan;
                 if (--breakCount <= 0)
                     break;
@@ -113,7 +111,7 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
             {
                 while (charCount && lineWidth > maxWidth)
                 {
-                    lineWidth -= glyphs[(unsigned char)*text].cx;
+                    lineWidth -= (int)m_font->GetGlyphWidth(fontId, (unsigned char)*(text - 1));
                     --charCount;
                     --text;
                 }

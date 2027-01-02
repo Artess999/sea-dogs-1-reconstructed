@@ -24,15 +24,20 @@ extern dword g_eventData;
 class MAKE_LIGHT : public GAME_ENTITY
 {
 public:
+    MAKE_LIGHT();
     virtual ~MAKE_LIGHT()
     {
         for (int i = 0; i < (int)(MAKE_LIGHT_ENTRY_CAPACITY); ++i)
         {
-            if (m_entries[i].light >= 0)
+            if (m_entries[i].light >= 0 && m_renderService)
+            {
                 m_renderService->RemoveLight(m_entries[i].light);
-            if (m_entries[i].effect >= 0)
-                VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_entries[i].effect,
-                                            (char *)&g_eventData);
+            }
+            if (m_entries[i].effect >= 0 && m_api)
+            {
+                VAPI_SEND_MESSAGE_OF(
+                    m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_entries[i].effect, (char *)&g_eventData);
+            }
         }
     }
 

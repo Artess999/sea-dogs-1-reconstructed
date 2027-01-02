@@ -22,6 +22,13 @@ struct ACTION_MESSAGE_AREA
 class ACTION_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    ACTION_EDITOR()
+    {
+        m_api = 0;
+        m_building = 0;
+        m_used = 0;
+    }
+
     virtual ~ACTION_EDITOR()
     {
     }
@@ -52,6 +59,26 @@ public:
     int DeleteActionRecord(int recordIndex);
     long CreateEdit(long oldHandle, RECT_F editRect);
     int FindFieldOffset(char *buffer, int bufferLength, byte targetType);
+
+    void AppendDword(dword value)
+    {
+        if (m_used < 0 || m_used + (int)sizeof(value) > (int)sizeof(m_buffer))
+        {
+            return;
+        }
+        memcpy(m_buffer + m_used, &value, sizeof(value));
+        m_used += (int)sizeof(value);
+    }
+
+    void AppendBytes(const void *sourceBytes, dword length)
+    {
+        if (!sourceBytes || m_used < 0 || length > (dword)(sizeof(m_buffer) - (size_t)m_used))
+        {
+            return;
+        }
+        memcpy(m_buffer + m_used, sourceBytes, length);
+        m_used += (int)length;
+    }
 
     VAPI *m_api;
     void *m_eventApi;

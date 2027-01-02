@@ -120,7 +120,7 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
     if (imageIndex < 0)
         return -1234;
     g_trackedSurfaces[g_trackedSurfaceCount] = (dword)imageIndex;
-    strcpy(g_surfacePathCache[g_trackedSurfaceCount], path);
+    CopySurfacePath(g_surfacePathCache[g_trackedSurfaceCount], path);
     g_trackedSurfaceCount++;
     return imageIndex;
 }

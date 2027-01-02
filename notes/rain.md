@@ -239,3 +239,9 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #5: `RAIN::Init` checks `m_sound` after the context-3 lookup and initializes `originDrop` to zero before filling the initial drops; covered by `test/behavior/test_rain_init.cpp`. `Rain` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #210: Keep the compaction index on removed drops/splashes so the element moved from the end is tested in the same frame.
+- #244: `GAME_VECTOR_COMPONENT_COUNT` (3) and `GAME_ENTITY_VALUE_COUNT` (6) constants added; all `GAME_ENTITY::SetValue` implementations reject out-of-range indices returning 0; `ENGINE_API_OBJECT::SetValue` bounds camera params.
+- `Init` rejects missing/null sea, `Execute`/`Realize` guard missing view/service/sea (#209).

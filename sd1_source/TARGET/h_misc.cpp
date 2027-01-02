@@ -3,13 +3,19 @@
 
 TARGET::~TARGET()
 {
-    if (m_font > 0)
+    if (m_font > 0 && m_api)
+    {
         m_api->ReleaseFontPage(m_font);
+    }
 
-    m_api->SetWatcher(0, m_id, 0);
+    if (m_api)
+    {
+        m_api->SetWatcher(0, m_id, 0);
+    }
 
     if (m_path)
         delete m_path;
+    m_path = 0;
 }
 
 TARGET_DEFAULT Default;

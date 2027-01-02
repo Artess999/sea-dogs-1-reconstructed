@@ -107,6 +107,11 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     m_buffer = (unsigned char *)GlobalLock(m_hMem);
     if (m_buffer == 0)
     {
+        if (m_hMem)
+        {
+            GlobalFree(m_hMem);
+            m_hMem = 0;
+        }
         AVIStreamRelease(m_stream);
         if (m_compress)
             AVIStreamRelease(m_compressed);

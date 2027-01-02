@@ -46,6 +46,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -60,14 +64,43 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FIREPLACE2;
 }
 
+FIREPLACE2::FIREPLACE2()
+{
+    m_textureHandle = -1;
+    m_frame = 0;
+    m_firstNodeHandle = -1;
+    m_secondNodeHandle = -1;
+    m_soundHandle = -1;
+    m_time = 0;
+    m_fadeFrames = 0;
+    m_remainingX = 0.0f;
+    m_remainingZ = 0.0f;
+    m_ready = 0;
+    m_realizeToggle = 0;
+    m_textureOffsetX = 0.0f;
+    m_textureOffsetY = 0.0f;
+    m_radius = 0.0f;
+    m_height = 0.0f;
+    m_node = 0;
+    m_api = 0;
+    m_renderer = 0;
+    m_soundService = 0;
+}
+
 FIREPLACE2::~FIREPLACE2()
 {
-    if (m_soundHandle >= 0)
+    if (m_soundHandle >= 0 && m_soundService)
+    {
         m_soundService->ControlSound(m_soundHandle, 0);
-    if (m_firstNodeHandle >= 0)
-        m_renderer->RemoveLight(m_firstNodeHandle);
-    if (m_secondNodeHandle >= 0)
-        m_renderer->RemoveLight(m_secondNodeHandle);
+    }
+    if (m_firstNodeHandle >= 0 && m_renderer)
+    {
+        m_renderer->RemoveLight((dword)m_firstNodeHandle);
+    }
+    if (m_secondNodeHandle >= 0 && m_renderer)
+    {
+        m_renderer->RemoveLight((dword)m_secondNodeHandle);
+    }
 }
 
 
@@ -266,18 +299,27 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
             state->m_depthAlphaScale = 0.0f;
             state->m_lightScale = 0.33f;
             state->m_lightColor = CVECTOR(1.0f, 1.0f, 1.0f);
+            if (m_secondNodeHandle >= 0)
+            {
+                m_renderer->RemoveLight((dword)m_secondNodeHandle);
+                m_secondNodeHandle = -1;
+            }
             m_renderer->ResetLayerLights();
 
+            m_node = 0;
             m_secondNodeHandle = m_renderer->AddLight();
             if (m_secondNodeHandle >= 0)
             {
                 pos.z += 0.7f;
                 m_node = (RENDER_NODE *)m_renderer->GetLight((dword)m_secondNodeHandle);
-                m_node->kind = 2;
-                m_node->pos = pos;
-                m_node->m_exponent = 3.0f;
-                m_node->m_scale = 0.0f;
-                m_node->color = CVECTOR(1.0f, 0.46f, 0.2f);
+                if (m_node)
+                {
+                    m_node->kind = 2;
+                    m_node->pos = pos;
+                    m_node->m_exponent = 3.0f;
+                    m_node->m_scale = 0.0f;
+                    m_node->color = CVECTOR(1.0f, 0.46f, 0.2f);
+                }
             }
             break;
         }
@@ -315,8 +357,10 @@ long FIREPLACE2::Execute(dword delta)
         m_radius += deltaX;
         m_height += deltaZ;
 
-        if (m_node->m_scale < 0.75f)
+        if (m_node && m_node->m_scale < 0.75f)
+        {
             m_node->m_scale = (float)((0.75f - m_node->m_scale) * deltaTime / frameCount + m_node->m_scale);
+        }
 
         m_fadeFrames = remainingFrames - (long)delta;
     }

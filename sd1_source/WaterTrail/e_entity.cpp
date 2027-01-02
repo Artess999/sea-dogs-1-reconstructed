@@ -34,6 +34,7 @@ BOOL WATER_TRAIL::Init(void *api)
         return 0;
 
     dword coordId = m_api->FindEntityByName("coordinator", "coordinator");
+    m_coordinator = 0;
     if ((int)coordId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordId);
 
@@ -49,6 +50,11 @@ BOOL WATER_TRAIL::Init(void *api)
 
 long WATER_TRAIL::ProcessMessage(LPBYTE pData)
 {
+    if (!pData)
+    {
+        return 0;
+    }
+
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
@@ -97,13 +103,24 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
 
 long WATER_TRAIL::Realize(dword delta, long viewIndex)
 {
-    if (!emitterEntity)
+    if (!m_api || !m_renderService)
+    {
         return 0;
+    }
+    if (!shipEntity || !emitterEntity)
+    {
+        return 0;
+    }
     if (emitterEntity->m_flags & 0x1000)
         return 0;
 
     dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewId);
+    if (!view)
+    {
+        return 0;
+    }
+
     float dz = view->m_vecA.z - m_pos.z;
     float dx = view->m_vecA.x - m_pos.x;
     float distanceFactor = (dx * dx + dz * dz) * view->m_width / view->m_tan;
@@ -155,15 +172,22 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
 
 long WATER_TRAIL::Execute(dword delta)
 {
-    if (!shipEntity)
+    if (!m_api)
+    {
+        return 0;
+    }
+
+    if (!shipEntity || !emitterEntity)
     {
         if (m_refId != -1)
         {
             emitterEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_refId);
             shipEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_refId));
         }
-        if (!shipEntity)
+        if (!shipEntity || !emitterEntity)
+        {
             return 0;
+        }
 
         spawnDistanceFactor = shipEntity->m_boundsB.z * 0.4f;
         anchorX = shipEntity->m_pos.x;
@@ -192,6 +216,11 @@ long WATER_TRAIL::Execute(dword delta)
 
 void WATER_TRAIL::ResetTrail()
 {
+    if (!shipEntity)
+    {
+        return;
+    }
+
     float backDistance = 30000.0f;
     TRAIL_WORLD_ENTITY *ship = shipEntity;
     float shipX = ship->m_pos.x;
@@ -217,6 +246,11 @@ void WATER_TRAIL::ResetTrail()
 
 void WATER_TRAIL::UpdateTrail(dword delta)
 {
+    if (!shipEntity || !emitterEntity)
+    {
+        return;
+    }
+
     TRAIL_PARTICLE *head = &m_particles[0];
     m_pos.y = 0.0f;
     byte systemActive = 1;

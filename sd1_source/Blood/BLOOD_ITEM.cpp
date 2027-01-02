@@ -54,6 +54,7 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
 
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
+        byte allBelowGround = 1;
 
         for (int vertexIndex = 0; vertexIndex < (int)(BLOOD_TRAIL_VERTEX_COUNT); ++vertexIndex)
         {
@@ -68,7 +69,10 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
             position[1] += dy;
             position[2] += dz;
 
-            m_free &= (m_vertex[vertexIndex].y < 0.0f);
+            if (m_vertex[vertexIndex].y >= 0.0f)
+            {
+                allBelowGround = 0;
+            }
 
             long shade = (long)(m_vertex[vertexIndex].y * 364.28571f);
 
@@ -78,6 +82,11 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
                 shade = 0;
 
             m_vertex[vertexIndex].color = (dword)((shade << 16) | (shade << 8) | shade);
+        }
+
+        if (allBelowGround)
+        {
+            m_free = 1;
         }
 
         service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);

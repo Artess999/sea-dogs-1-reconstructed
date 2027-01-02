@@ -301,3 +301,8 @@ labels and mid-function branch targets. Not a missed method.
 ## Develop cleanup (2027-01-02)
 
 - Screen-size pair uses `WS_BACKGROUND_SCREEN_SIZE_COMPONENT_COUNT`; `WS_BACKGROUND` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #479: added standalone constructor (via existing header guard) and Init reset initializing m_flags and all widget fields.

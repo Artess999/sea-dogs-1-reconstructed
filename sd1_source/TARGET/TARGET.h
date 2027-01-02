@@ -117,7 +117,28 @@ class TARGET : public GAME_ENTITY
 public:
     TARGET()
     {
+        m_api = 0;
+        m_service = 0;
+        m_goodsCount = 0;
+        m_cameraEntityId = -1;
+        m_scrollMax = 0;
+        m_scroll = 0.0f;
+        m_path = 0;
+        m_superiorIdx = -1;
+        m_fineIdx = -1;
+        m_goodIdx = -1;
+        m_ordinaryIdx = -1;
+        m_items = 0;
+        m_showFlag = 0;
+        m_scrollSpeed = 0.0f;
+        m_stateA = 0;
+        m_stateB = 0;
+        unk_1C98 = 0;
+        m_panelTimer = 0;
         m_font = INVALID_FONT;
+        m_flags = 0;
+        m_handle = -1;
+        m_refId = 0;
     }
 
     virtual BOOL Init(void *api);

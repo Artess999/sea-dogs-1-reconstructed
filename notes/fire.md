@@ -138,12 +138,10 @@ None.
 - Changed source files: `FIRE.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `FIRE.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
-
 
 ## Style-rule audit (FIRE)
 
@@ -152,3 +150,8 @@ None.
 - Triage: all findings are standard documented categories (section 4): loop counters `i` (`FIRE.cpp:77,151,185,213`), local scratch `transformOut[3]` (`FIRE.cpp:142`), `rand() - 0x3FFF` scaling offsets (`FIRE.cpp:180,191-201`), and `pad_158[0x10]` layout placeholder (`FIRE.h:31`).
 - Retained exceptions: none (no candidate rows).
 - Original-engine bug references: #215 preserved; GOG patches: none.
+
+## Original bug fixes (2027-01-02)
+
+- #215: Load the fire texture (`fire.tf`) into `m_handle` in FIRE::Init before rejecting `m_handle == -1`, so fresh fire entities initialize.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

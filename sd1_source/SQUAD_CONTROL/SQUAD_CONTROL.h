@@ -148,6 +148,7 @@ public:
 class SQC_SHIP_INFO
 {
 public:
+    SQC_SHIP_INFO();
     ~SQC_SHIP_INFO();
     int Init(VAPI *api, SERVICE *service);
     void SetSystem(PLAYER *system);

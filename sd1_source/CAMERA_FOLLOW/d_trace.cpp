@@ -24,6 +24,10 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
         int triIndex;
         GeometryGroup *model;
         model = (GeometryGroup *)m_renderService->GetTrack((dword)&vertexList, (dword)&triangles, (dword)geoid, 0);
+        if (!model || !vertexList || !triangles)
+        {
+            return 999.9990234375f;
+        }
         triIndex = 0;
         while (triIndex < model->m_triangleCount)
         {

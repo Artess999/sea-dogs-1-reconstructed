@@ -59,6 +59,10 @@ long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -103,7 +107,7 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
 
 void SEA::GenerateCosTable()
 {
-    for (int tableIndex = 0; tableIndex < 1024; ++tableIndex)
+    for (int tableIndex = 0; tableIndex < SEA_COS_TABLE_CAPACITY; ++tableIndex)
     {
         float angle = (float)tableIndex * 0.0061359233f;
         g_cosTable[tableIndex] = (float)cos(angle);
@@ -252,6 +256,11 @@ BOOL SEA::Init(void *api)
     m_sliceCount = 36;
     m_lastPosX = 0.0f;
     m_lastPosZ = 0.0f;
+    m_sunDir = CVECTOR(0.0f, 0.0f, 50.0f);
+    m_skyColor = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_skySpecular = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_skyBrightArea = 0.0f;
+    m_directColor = CVECTOR(1.0f, 1.0f, 1.0f);
 
     m_pPhaseOffsets = new float[m_ringCount];
     m_pSteps = new float[m_ringCount];
@@ -355,24 +364,28 @@ long SEA::Execute(dword delta)
         dword islandHandle = m_api->FindEntityByName("island", 0);
         if (islandHandle != m_islandHandle)
         {
-            m_islandHandle = islandHandle;
             GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandHandle);
             if (!island)
                 return 0;
 
+            int mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
+            int mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
+            char *newMap = new char[mapWidth * mapHeight];
+            if (!newMap)
+            {
+                return 0;
+            }
+
+            m_islandHandle = islandHandle;
             m_originX = island->m_matrix.m30;
             m_originZ = island->m_matrix.m32;
-            m_mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
-            m_mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
-
+            m_mapWidth = mapWidth;
+            m_mapHeight = mapHeight;
             if (m_pMap)
                 delete[] m_pMap;
-            m_pMap = new char[m_mapWidth * m_mapHeight];
-            if (m_pMap)
-            {
-                memset(m_pMap, 1, m_mapWidth * m_mapHeight);
-                m_islandRow = 0;
-            }
+            m_pMap = newMap;
+            memset(m_pMap, 1, m_mapWidth * m_mapHeight);
+            m_islandRow = 0;
         }
 
         CVECTOR sunDir;
@@ -380,9 +393,18 @@ long SEA::Execute(dword delta)
 
         float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
         CVECTOR dir;
-        dir.x = m_sunDir.x / length;
-        dir.y = m_sunDir.y / length;
-        dir.z = m_sunDir.z / length;
+        if (length > 0.0f)
+        {
+            dir.x = m_sunDir.x / length;
+            dir.y = m_sunDir.y / length;
+            dir.z = m_sunDir.z / length;
+        }
+        else
+        {
+            dir.x = 0.0f;
+            dir.y = 0.0f;
+            dir.z = 1.0f;
+        }
         float dirX = dir.x;
         float alignment = sunDir.z * dir.z + sunDir.y * dir.y;
         alignment += dirX * sunDir.x;
@@ -427,11 +449,11 @@ float SEA::CalcWaveHeight(float x, float z)
         int tableIndex2 = ((int)((dirWave2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                   + g_phaseData[(layerIndex + 1) * 4 + 0])
                                  * g_tableScale))
-                          & 0x3FF;
+                          & SEA_COS_TABLE_INDEX_MASK;
         int tableIndex1 = ((int)((dirWave3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                   + g_phaseData[(layerIndex + 1) * 4 + 1])
                                  * g_tableScale))
-                          & 0x3FF;
+                          & SEA_COS_TABLE_INDEX_MASK;
         float waveSample = g_cosTable[tableIndex1] * g_waveCoef[layerIndex * 4 + 5];
         waveSum = waveSum + g_cosTable[tableIndex2] * g_waveCoef[layerIndex * 4 + 4] + waveSample;
     }
@@ -502,19 +524,26 @@ long SEA::ProcessMessage(LPBYTE pData)
         cursor++;
         if (islandHandle != m_islandHandle)
         {
-            m_islandHandle = islandHandle;
             GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandHandle);
             if (!island)
                 return 0;
 
+            int mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
+            int mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
+            char *newMap = new char[mapWidth * mapHeight];
+            if (!newMap)
+            {
+                return 0;
+            }
+
+            m_islandHandle = islandHandle;
             m_originX = island->m_matrix.m30;
             m_originZ = island->m_matrix.m32;
-            m_mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
-            m_mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
-
+            m_mapWidth = mapWidth;
+            m_mapHeight = mapHeight;
             if (m_pMap)
                 delete[] m_pMap;
-            m_pMap = new char[m_mapWidth * m_mapHeight];
+            m_pMap = newMap;
             memset(m_pMap, 1, m_mapWidth * m_mapHeight);
         }
 
@@ -542,7 +571,7 @@ long SEA::Realize(dword, long viewIndex)
     }
     m_angleStep = view->m_fov * 0.037500001f;
 
-    if (m_islandHandle != -1)
+    if (m_islandHandle != -1 && m_pMap)
     {
         int row = (int)m_islandRow;
         if (row >= 0)
@@ -690,9 +719,15 @@ long SEA::Realize(dword, long viewIndex)
     float halfInvSqrt = 0.5f / (float)sqrt(2.25);
     float invSqrtZ = 1.0f / (float)sqrt(2.25);
     float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
-    float dirVecX = m_sunDir.x / length;
-    float dirVecY = m_sunDir.y / length;
-    float dirVecZ = m_sunDir.z / length;
+    float dirVecX = 0.0f;
+    float dirVecY = 0.0f;
+    float dirVecZ = 1.0f;
+    if (length > 0.0f)
+    {
+        dirVecX = m_sunDir.x / length;
+        dirVecY = m_sunDir.y / length;
+        dirVecZ = m_sunDir.z / length;
+    }
     float brightScale = 0.2f / pos.y * m_waterTransparency;
 
 
@@ -740,11 +775,11 @@ long SEA::Realize(dword, long viewIndex)
                     int tableIndex2 = ((int)((dirWave2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                               + g_phaseData[(layerIndex + 1) * 4 + 0])
                                              * g_tableScale))
-                                      & 0x3FF;
+                                      & SEA_COS_TABLE_INDEX_MASK;
                     int tableIndex1 = ((int)((dirWave3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                               + g_phaseData[(layerIndex + 1) * 4 + 1])
                                              * g_tableScale))
-                                      & 0x3FF;
+                                      & SEA_COS_TABLE_INDEX_MASK;
                     float waveSample = g_cosTable[tableIndex1] * g_waveCoef[layerIndex * 4 + 5];
                     waveSum = waveSum + g_cosTable[tableIndex2] * g_waveCoef[layerIndex * 4 + 4] + waveSample;
                 }
@@ -778,7 +813,7 @@ long SEA::Realize(dword, long viewIndex)
                 }
                 else
                 {
-                    if (m_islandHandle == -1 || cellX < 0 || cellY < 0 || cellX >= width - 1
+                    if (m_islandHandle == -1 || !m_pMap || cellX < 0 || cellY < 0 || cellX >= width - 1
                         || cellY >= m_mapHeight - 1)
                     {
                         terrain = invFracZ * invFracX + invFracX * fracZ + invFracZ * fracX + fracZ * fracX;
@@ -816,22 +851,22 @@ long SEA::Realize(dword, long viewIndex)
                             ((int)((dirWaveZ2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                     + g_phaseData[(layerIndex + 1) * 4 + 0])
                                    * g_tableScale))
-                            & 0x3FF;
+                            & SEA_COS_TABLE_INDEX_MASK;
                         int phaseIndexZ3 =
                             ((int)((dirWaveZ3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                     + g_phaseData[(layerIndex + 1) * 4 + 1])
                                    * g_tableScale))
-                            & 0x3FF;
+                            & SEA_COS_TABLE_INDEX_MASK;
                         int phaseIndexX2 =
                             ((int)((dirWaveX2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                     + g_phaseData[(layerIndex + 1) * 4 + 0])
                                    * g_tableScale))
-                            & 0x3FF;
+                            & SEA_COS_TABLE_INDEX_MASK;
                         int phaseIndexX3 =
                             ((int)((dirWaveX3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
                                     + g_phaseData[(layerIndex + 1) * 4 + 1])
                                    * g_tableScale))
-                            & 0x3FF;
+                            & SEA_COS_TABLE_INDEX_MASK;
                         sumZ = sumZ + g_cosTable[phaseIndexZ2] * g_waveCoef[layerIndex * 4 + 4]
                                + g_cosTable[phaseIndexZ3] * g_waveCoef[layerIndex * 4 + 5];
                         sumX = sumX + g_cosTable[phaseIndexX2] * g_waveCoef[layerIndex * 4 + 4]

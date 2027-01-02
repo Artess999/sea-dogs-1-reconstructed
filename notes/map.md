@@ -3300,7 +3300,6 @@ derived member or cast. MAP implements `GAME_DATE::TimeSet`/`TimeUpdate`
 CORE 98.88 restored. (A derived `MAP_PLAYER_TIME` member was tried and rejected:
 it changed PLAYER constructor/vtable bytes and CORE/ISLAND rows.)
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199**; rows vs `baseline-batchG`: no score regression.
@@ -3324,7 +3323,6 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199*
 
 - `10_cmainmap3.cpp`: attempted `BlendCellPixel` helper for the identical alpha-blend block in `CMainMap::ShowIslandCell`/`CMainMap::ShowCell`; the helper changed stack/register allocation and dropped 0.659459/0.623037, so reverted. The pixel loops stay typed `dword *` row-index code. All MAP rows unchanged vs `baseline-batchH6`.
 
-
 ## P5 named constants
 
 - Touched files: `10_cmainmap3.cpp`, `10_cmainmap4.cpp`, `10_cmainmap6.cpp`, `10_cmainmap7.cpp`, `0_globals.cpp`, `MAP.h`.
@@ -3344,3 +3342,18 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199*
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (MAP). `MAP` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #61: `MapLoadImage` stores `g_surfaceNames` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); shared clamp behavior covered by `test/behavior/test_image_cache_path.cpp`. `MAP` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #19: `CMainMap::LoadIslands` releases the `LOCALIZED_PATH` allocation when the islands IDF fails to open.
+- #20: `LoadFlags` initializes `g_flagMissing[i]` to `MAP_FLAG_FRAME_COUNT` (still overwritten with `j` on first failed frame), and `DrawIslandsFlags` skips nations with `g_flagMissing <= 0` instead of dividing by zero.
+- #21: `ShowIslandCell` and `ShowCell` now iterate rows by `rect.bottom` (height) and columns by `rect.right` (width), matching the source stride `inputWidth = rect.right`.
+- #219: `LOCALIZED_PATH::GetPoint` scales `out[1]` by `scaleY` instead of `scaleX`.
+- #416: MAP `IDF` closes an existing handle before reopening, closes on read/index failures, resets `m_hFile` to 0 (no `CloseHandle(-1)`), releases offsets on keys allocation failure, rejects negative record indices, and updates `m_currentRecord` on cache hits.
+- #417: MAP/COMMON_H `FONT` uses layout-safe spill accessors (251..255) so `GetFont` stores all 256 metrics; `MeasureFont` reads via `GetGlyphWidth`; constructor initializes fields (`m_surface=-1`, `m_hdc=0`, `unk_18/1C/20=0`) before guards, `GetFont` rejects `!m_api || !m_hdc`, `BlendSurfaces`/`ClipBlit` check `m_api2d`; covered by `group9_map_font_ctor_destructor_and_glyph_bounds`.
+- #418/#62/#65/#313/#345: `LoadIslands`/`LoadAnchors` cap limits and check fields; `WORLD_DATA` loaders bounded, records zeroed, fractional fields parsed and nation filename cleared; MAP `Load*` close the IDF and return the count at exact capacity (stock `nations.idf`=5), covered by `group9_map_world_loaders_close_idf_at_capacity`.
+- #527: MAP `IDF::Open` bounds `m_filename` with `strncpy` + NUL; existing IDF tests pass (no dedicated overlong-filename test).

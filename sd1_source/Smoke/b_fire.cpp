@@ -16,13 +16,17 @@ CFireFort::CFireFort()
     m_duration.floatValue = 0.0f;
     m_handle = -1;
     m_started = 0;
+    m_invDuration = 0.0f;
 }
 
 CFireFort::~CFireFort()
 {
     if (m_handle >= 0)
     {
-        g_soundService->ReleaseSound((dword)m_handle);
+        if (g_soundService)
+        {
+            g_soundService->ReleaseSound((dword)m_handle);
+        }
         m_handle = -1;
     }
 }
@@ -45,10 +49,17 @@ void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
     m_elapsed.floatValue = 0.0f;
     if (duration != 0.0f)
         m_invDuration = 1.0f / duration;
+    else
+    {
+        m_invDuration = 0.0f;
+    }
 
     if (m_handle >= 0)
     {
-        g_soundService->ReleaseSound((dword)m_handle);
+        if (g_soundService)
+        {
+            g_soundService->ReleaseSound((dword)m_handle);
+        }
         m_handle = -1;
         m_started = 0;
     }
@@ -60,7 +71,10 @@ void CFireFort::Reset()
     m_elapsed.floatValue = 0.0f;
     if (m_handle >= 0)
     {
-        g_soundService->ReleaseSound((dword)m_handle);
+        if (g_soundService)
+        {
+            g_soundService->ReleaseSound((dword)m_handle);
+        }
         m_handle = -1;
         m_started = 0;
     }
@@ -72,7 +86,10 @@ void CFireFort::Update(float x, float y, float z, int delta)
     {
         if (m_handle >= 0)
         {
-            g_soundService->ReleaseSound((dword)m_handle);
+            if (g_soundService)
+            {
+                g_soundService->ReleaseSound((dword)m_handle);
+            }
             m_handle = -1;
         }
         return;
@@ -88,10 +105,13 @@ void CFireFort::Update(float x, float y, float z, int delta)
     if (m_handle < 0 && !m_started)
     {
         m_started = 1;
-        m_handle = (long)g_soundService->PlaySoundByName("fortfire", (dword)pos, 1);
+        if (g_soundService)
+        {
+            m_handle = (long)g_soundService->PlaySoundByName("fortfire", (dword)pos, 1);
+        }
     }
 
-    if (m_handle >= 0)
+    if (m_handle >= 0 && g_soundService)
     {
         int animationValue = (int)(m_invDuration * m_elapsed.floatValue * -5100.0f);
         g_soundService->SetSoundParam((dword)m_handle, 0, (dword)pos);

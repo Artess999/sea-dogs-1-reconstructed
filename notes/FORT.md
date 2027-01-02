@@ -217,7 +217,6 @@ Reccmp --nolib: FORT: acc 99.04->98.74 (d=-0.30) rows=24->24 fc=21->21 changed=1
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001370 match FORT::ProcessMessage:0.9468->FORT::ProcessMessage:0.8842
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**; rows vs `baseline-batchG`: no score regression.
@@ -227,7 +226,6 @@ Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**;
 
 - Changed source files: `b_fort.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -253,3 +251,10 @@ Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**;
   - reccmp --nolib: 21/21 implemented, Accuracy/Progress 99.04% (baseline `FORT::ProcessMessage` 94.68 and `FORT::FindTarget` 85.10 residues unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #322: `FORT::Init` now checks `_API` before calling `GetLog()`; `group1_fort` 2 tests / 12 checks pass; the failed-Init constructor/destructor lifecycle is covered under #524.
+- #323: `FindTarget` and `UpdateTarget` check the core interface and `MSG_CORE_GET_PLAYER` result before dereferencing the player/date.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).
+- #524: `FORT` constructor initializes API/services to 0, damage/smoke handles to -1 and record ids to -1; `~FORT` returns early when `m_api` is null, preventing null dereference or deletion of foreign entities after failed `Init`; covered by `test_group1_fort.cpp` `fort_init_rejects_null_api` (deletes after `Init(0)`/failed service Init without manual field setup); `FORT` built clean.

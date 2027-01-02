@@ -23,19 +23,29 @@ FONT::FONT(VAPI *api, API2D *)
 {
     RECT rect = {0, 0, 5, 5};
     m_api = api;
-    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    m_api2d = 0;
+    m_surface = -1;
+    m_hdc = 0;
+    m_path = 0;
+    m_hasAvg = 0;
+    m_tail.m_fontCount = 0;
+    m_scale = 1.0f;
+    unk_18 = 0;
+    unk_1C = 0;
+    unk_20 = 0;
+    if (m_api)
+    {
+        m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    }
     if (m_api && m_api2d)
     {
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_fontLang);
-        m_tail.m_fontCount = 0;
-        m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
         unk_20 = 0x16;
-        m_hasAvg = 0;
     }
     else
     {
@@ -47,8 +57,11 @@ FONT::~FONT()
 {
     for (int i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
-    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
-    m_api2d->ReleaseSprite(m_surface);
+    if (m_api2d)
+    {
+        m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+        m_api2d->ReleaseSprite(m_surface);
+    }
     delete (LOCALIZED_PATH *)m_path;
     m_tail.m_fontCount = 0;
 }
@@ -57,19 +70,27 @@ int FONT::GetFont(char *faceName, int size)
 {
     float fontScale = 1.0f;
     float scale = m_scale;
-    if (!faceName)
+    if (!faceName || !m_api || !m_hdc)
+    {
         return INVALID_FONT;
+    }
 
     int charsetFlag = 0;
     int cWeight = 400;
-    char pszFaceName[256];
-    strcpy(pszFaceName, faceName);
+    char pszFaceName[FONT_FACE_NAME_CAPACITY];
+    strncpy(pszFaceName, faceName, FONT_FACE_NAME_CAPACITY - 1);
+    pszFaceName[FONT_FACE_NAME_CAPACITY - 1] = 0;
 
     ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
-    if (info)
+    if (info && m_path)
     {
-        sscanf(((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName), "%f,%d,%d,%s", &fontScale, &cWeight,
-               &charsetFlag, pszFaceName);
+        sscanf(
+            ((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName),
+            "%f,%d,%d,%255s",
+            &fontScale,
+            &cWeight,
+            &charsetFlag,
+            pszFaceName);
     }
 
     int height = (int)(size * scale * fontScale);
@@ -82,12 +103,17 @@ int FONT::GetFont(char *faceName, int size)
                 return index;
         }
     }
+    if (m_tail.m_fontCount >= FONT_CAPACITY)
+    {
+        return INVALID_FONT;
+    }
 
     FONT_ENTRY *entry = &m_fonts[index];
     entry->font =
         CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, charsetFlag != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
-    strcpy(entry->faceName, faceName);
+    strncpy(entry->faceName, faceName, FONT_FACE_NAME_CAPACITY - 1);
+    entry->faceName[FONT_FACE_NAME_CAPACITY - 1] = 0;
     entry->bold = 0;
     if (!_strcmpi(_strlwr(entry->faceName), "seadogs"))
         entry->bold = 1;
@@ -96,16 +122,19 @@ int FONT::GetFont(char *faceName, int size)
     char letter[2];
     letter[1] = 0;
     SIZE sz;
-    for (int ch = 0; ch < 256; ++ch)
+    for (int ch = 0; ch < FONT_CHAR_COUNT; ++ch)
     {
         letter[0] = (char)ch;
         GetTextExtentPoint32A(m_hdc, letter, 1, &sz);
-        m_fonts[index].glyphs[ch].cx = sz.cx;
-        if (m_fonts[index].glyphs[ch].cx <= 0)
-            m_fonts[index].glyphs[ch].cx = 5;
+        unsigned int glyphWidth = sz.cx;
+        if (glyphWidth == 0)
+        {
+            glyphWidth = 5;
+        }
+        SetGlyphWidth(index, ch, glyphWidth);
     }
-    m_fonts[index].glyphs[10].cx = 0;
-    m_fonts[index].glyphs[13].cx = 0;
+    SetGlyphWidth(index, 10, 0);
+    SetGlyphWidth(index, 13, 0);
     SelectObject(m_hdc, oldFont);
     m_tail.m_fontCount = m_tail.m_fontCount + 1;
     return index;
@@ -118,13 +147,25 @@ int FONT::GetFontId(const char *faceName, int size)
 
 int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
+    if (fontId < 0 || fontId >= FONT_CAPACITY || fontId >= m_tail.m_fontCount || !str)
+    {
+        if (outWidth)
+        {
+            *outWidth = 0;
+        }
+        if (outHeight)
+        {
+            *outHeight = 0;
+        }
+        return 0;
+    }
     int width = 0;
     if (m_fonts[fontId].bold)
-        width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        width = 2 * (int)GetGlyphWidth(fontId, 65);
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
         unsigned char ch = (unsigned char)str[i];
-        int cx = m_fonts[fontId].glyphs[ch].cx;
+        int cx = (int)GetGlyphWidth(fontId, ch);
         width += abs(cx);
     }
     if (outWidth)
@@ -136,25 +177,15 @@ int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeigh
 
 int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
-    int fontId = GetFont(faceName, size);
-    int width = 0;
-    if (m_fonts[fontId].bold)
-        width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
-    for (unsigned int i = 0; i < strlen(chars); ++i)
-    {
-        unsigned char ch = (unsigned char)chars[i];
-        int cx = m_fonts[fontId].glyphs[ch].cx;
-        width += abs(cx);
-    }
-    if (outWidth)
-        *outWidth = width >> 1;
-    if (outHeight)
-        *outHeight = m_fonts[fontId].height;
-    return outHeight;
+    return MeasureFont(GetFont(faceName, size), chars, outWidth, outHeight);
 }
 
 void FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
+    if (!m_api2d)
+    {
+        return;
+    }
     dword *srcPixels = (dword *)m_api2d->LockSprite(srcSurface);
     g_blendSrcPitch = m_api2d->GetSpriteRect(srcSurface, 0);
     WORD *dstPixels = (WORD *)m_api2d->LockSprite(destSurface);
@@ -210,8 +241,10 @@ void FONT::BlendSurfaces(int destSurface, int srcSurface)
 
 void FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 {
-    if (surface < 0)
+    if (surface < 0 || !m_api2d)
+    {
         return;
+    }
     RECT bounds;
     m_api2d->GetSpriteRect(surface, &bounds);
     int destLeft = destRect->left;

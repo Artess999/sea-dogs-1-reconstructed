@@ -280,7 +280,8 @@ void CANNON::Fire()
                                                     (dword)filterList)
                         <= 1.0f)
                     {
-                        struckObject = ((GAME_ENTITY *)m_api->GetEntity(traceOut[0]))->m_owner;
+                        GAME_ENTITY *hitEntity = (GAME_ENTITY *)m_api->GetEntity(traceOut[0]);
+                        struckObject = hitEntity ? hitEntity->m_owner : 0;
                         if (struckObject && isEnemy(struckObject->m_profile.m_nodeHandle))
                         {
                             if (targetSpan <= m_borts[bort].m_targetDistance)

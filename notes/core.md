@@ -426,7 +426,6 @@ not a missing CORE body.  The remaining unexplained spans are in the
 CRT/library tail (`0x1000f12f` onward, including the 2214-byte `0x1001675a`
 padding region); no CORE game body is unexplained.
 
-
 ## Live save-load fix: coordinator GetData call model (2026-12-21)
 
 `CORE_NODE_VTABLE::getData` is a cdecl function pointer, but the reference
@@ -438,7 +437,6 @@ calls the coordinator node's vtable slot `+0x44` with `this` in ECX
 coordinator camera vector (`world.fieldValues`) got the wrong stack argument,
 breaking the sea-save view; with the thiscall call the sea save matches the
 original `backup/MODULES/CORE.dll` live (ship, camera, HUD and ammo counts).
-
 
 Naming recheck in `LCORE::LoadCharacters`/`LCORE::SaveGame` (2026-12-21):
 `g_worldTable` is the `islands_x.idf` island table loaded in `LoadWorldTables`,
@@ -1840,7 +1838,6 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity `0x1564a`
 on both sides, `datacmp` 76 variables / 0 issues, `verexp`
 empty, `vtable` 7/7 100%.
 
-
 ## Post-fix2 review cleanup (2026-12-30)
 
 - `GAME_DATE::Format` (`CORE/c_idf.cpp`) validates months with readable `12` instead of the disassembly literal `0xCu`; CORE metrics/rows unchanged (0 regressions).
@@ -1866,7 +1863,6 @@ empty, `vtable` 7/7 100%.
 - `h_lcore.cpp` `LCORE::ProcessMessage` (`0x10004d40`): header reads now use `MESSAGE_CURSOR`/`MESSAGE_HEAD` fields (`((MESSAGE_CURSOR *)payload)->head.id/type/source/command`) and payload via `payload = (byte *)&((MESSAGE_CURSOR *)payload)->payload`; added `message_cursor.h` include. Exact named `MESSAGE_CURSOR *message` variant raised the frame `0x318 -> 0x31c` and dropped the row to 86.91%; direct casts without the initial `payload = (byte *)pMData` store dropped to 89.884%; reading through the initial `payload` preserves the reference initial store/codegen and keeps 89.91 (0 row change vs `baseline-batchI`). Existing frame/header-store/scheduling residue remains as documented above.
 - `g_lcore.cpp` `LCORE::CheckQuests` (`0x100092d0`): both unaligned length reads (`*(const dword *)(cursor - sizeof(dword))` in OBTAIN Person and KILL Person) were replaced with typed `memcpy`; the requested order `memcpy(&length, cursor, sizeof(length)); cursor += sizeof(length);` emitted `lea esi,[ebp+4]` and dropped the row 88.34 -> 87.81, so the zero-regression form `cursor += sizeof(length); memcpy(&length, cursor - sizeof(length), sizeof(length));` is kept. Behavior is unchanged, including the unbounded `memcpy(name, cursor, length)` copies recorded as bug #60 in `docs/original-engine-bugs.md`; row remains 88.34.
 - CORE `reccmp --nolib`: Accuracy 98.88% / Progress 98.88%, Implemented 114/114, 0 row differences vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -1918,3 +1914,24 @@ empty, `vtable` 7/7 100%.
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #57: `KEY_TABLE::Load` passes `sizeof(iniValue)` to `GetPrivateProfileStringA`; covered by `test/behavior/test_core_key_table.cpp`. `CORE` rebuilt clean.
+- #10: `CORE_SCRIPT::LoadRecordAt` closes the second file handle when the requested index is not found; covered by `test/behavior/test_core_record_handle.cpp`. `CORE` rebuilt clean.
+- #60: `LCORE::CheckQuests` uses the bounded `COMMON_H/quest_record.h` cursor helpers for all record fields and all seven string copies, rejecting oversized or truncated fields and NUL-terminating names; covered by `test/unit/test_helpers.cpp` including `quest_record_string_rejects_truncated_field_within_capacity` (length <= capacity, remaining-bytes guard). `CORE` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #2: `LCORE::CheckQuests` MATCH/PLAYSIDE location check now compares `g_worldTable.islands[nationIdx].name` with the quest location buffer instead of comparing the buffer with itself, so later islands are examined.
+- #12: `LCORE::LoadGame` now closes the save file handle on every early failure path after opening it, and the quest extraction loop frees `questBuffer` even when the destination `CreateFileA` fails.
+- #53: `GAME_DATE::Format` indexes the 0-based `g_monthNames` table with `m_time.m_month - 1` after validating month 1..12, eliminating the month-12 out-of-bounds read and month-name shift.
+- #281: `CORE_ACTION::RunAction` computes hull and crew ratios with float division before casting instead of integer division.
+- #282: `LCORE::SaveGame` writes an empty player record for ownerless/missing sea entities instead of dereferencing a NULL player.
+- #283: `LCORE::LoadGame` grows/reallocates the player save buffer when a later record is larger instead of reusing a too-small first buffer; sea entity record allocation failure is checked, cleaned up, and the buffer freed.
+- #284: `LCORE::ProcessMessage` for `MSG_CORE_SET_PLAYER_LOCATION` checks `targetIndex < m_playerCount` before writing a player profile location; out-of-range targets are ignored.
+- #285: `LCORE::LoadSublevel` second `coreNode` hookup now also checks `m_selectedPlayer >= 0` before indexing `m_players`.
+- #286: `ParseLocation` and the `SET DLINK` parser scan only up to the string NUL terminator; malformed text without delimiters no longer reads past the buffer and malformed DLINK specs are ignored.
+- #287: `ParseQuotedValue` takes the destination capacity and copies at most `capacity - 1` bytes with a NUL terminator instead of unbounded `strcpy` into `g_scriptArgs[].text`.
+- #288: `CORE_ACTION::RunAction` checks the quest `CreateFileA` handle before writing; on failure it frees the record buffer and logs a missing-quest message instead of reporting success. Also closes the record handle on its allocation failure.
+- #289: `CORE_DIALOG::Parse` only stores links while `m_linkCount < CORE_DIALOG_LINK_CAPACITY`, preventing writes past `m_links[256]`.
+- #391: `LCORE::WriteChunk` closes the source handle on `GetFileSize` failure and validates `ReadFile` result/byte count before writing; `LCORE::SaveDialogFiles` calls `FindClose` for both find handles.
+- #393: `LCORE::SetStatusMessage` guards NULL `text` in the progress comparison and returns after clearing pending message fields instead of falling through to `strcpy`/`ControlMusic`.
+- #394: `CORE_CompressFile` bounds its look-ahead loops by the remaining input size; `CORE_DecompressFile` preserves its input/size overflow checks, clamps a legacy final RLE-run overrun to `outSize` instead of failing (original compressor wrote trailing runs past `outSize`, original decompressor wrote exactly `outSize`; verified on 9 installed `.sav` files), rejects truncated streams when `outPos != outSize` without creating output, writes exactly `outSize` bytes and frees buffers on failure; covered by `group8_compress_decompress_roundtrip`, `group8_decompress_rejects_invalid_bounds`, `group8_decompress_rejects_truncated_stream` and `group8_decompress_accepts_legacy_final_run_overrun`; `CORE` rebuilt clean.
+- `IDF` closes cleared handles, frees partial indexes, bounds filename copy and updates `m_currentRecord` on cache hits; `PLAYER::LoadRecord` defines skipped-rank `m_nextRank` as 3000 (#390/#392).

@@ -2,7 +2,7 @@
 
 Development of the reconstructed Sea Dogs 1 engine and game modules as VC6 C++.
 The project is in **develop**: improving, fixing and extending the engine.
-Acceptance is a clean build of the affected targets plus working behaviour.
+Acceptance is a clean build of the affected targets plus working behaviour and intact stock game data.
 
 ## Goal and acceptance
 
@@ -13,6 +13,9 @@ Acceptance is a clean build of the affected targets plus working behaviour.
   `build_all.ps1` for the full set) without errors;
 - the change is exercised in the game or by the relevant verification for the
   touched subsystem;
+- the change is checked against the real shipped game data (assets, IDF/INI
+  files, maps, textures, saves, etc.) and does not reject, truncate or alter
+  valid stock data;
 - the code follows the style rules below and keeps semantic naming;
 - documentation is updated when behaviour, layout or build configuration
   changes.
@@ -102,8 +105,12 @@ and one writer owns a module at a time.
    changed). Use `build_all.ps1` when the change spans many targets. Report the
    build result for every affected target.
 4. **Verify behaviour** in the game overlay for runtime/gameplay changes and
-   report what was tested and any open issues. For a batch of related fixes,
-   get an independent review, fix findings and report to the user for checking.
+   report what was tested and any open issues. For refactoring, bug fixes and
+   new features that touch parsing, validation, loaders, paths, file/asset/save
+   formats or shared structures, also verify the change against real stock game
+   data and use realistic stock data shapes in tests (see **Rules**). For a
+   batch of related fixes, get an independent review, fix findings and report to
+   the user for checking.
 5. **Update documentation** when behaviour, architecture, build flags or
    documented original-engine bug status changes. Record genuine original
    engine bugs or their fixes in `docs/original-engine-bugs.md`.
@@ -123,6 +130,16 @@ and one writer owns a module at a time.
   capture its current behavior. The tests must pass on the existing code and
   stay green after the refactor. This does not apply to fixing a bug: a bug fix
   is tested against the corrected behavior, not the defective one.
+- **Check real game data.** Refactoring, bug fixes and new features that touch
+  parsing, validation, loaders, paths, file/asset/save formats or shared
+  structures must be verified against the real shipped game data in the
+  installed game's `RESOURCE` tree (`C:\Program Files (x86)\1C\Sea Dogs`,
+  e.g. `RESOURCE\DGLMAPS\*.dlt`, `RESOURCE\WORLDS\*.idf`, `RESOURCE\TEXTURES`,
+  `RESOURCE\SAVES`) and/or `ref/`, in addition to tests. Tests and mocks must
+  model realistic stock data shapes (for example `.dlt` mip-chain size and
+  `mipCount`, exact-capacity `nations.idf`); passing synthetic unit tests alone
+  is not enough. A change that rejects, truncates or silently changes valid
+  stock data is a regression even when tests pass.
 - **Self-documenting code only.** Do not write comments in C/C++ game source
   (`sd1_source/`, including `COMMON_H`): names, types and structure must carry
   the meaning; no explanatory comments, offset/ref notes, or commented-out

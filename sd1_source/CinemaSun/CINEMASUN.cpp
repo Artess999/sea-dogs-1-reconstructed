@@ -22,6 +22,32 @@ static inline void ColorToVec(long color, CVECTOR *out)
 static CINEMASUN *g_cinemaSun = 0;
 static HINSTANCE g_hInstance = 0;
 
+static void AppendTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    int length = (int)strlen(destination);
+    int remaining = capacity - 1 - length;
+    if (remaining <= 0)
+    {
+        return;
+    }
+    strncpy(destination + length, source, remaining);
+    destination[capacity - 1] = 0;
+}
+
+CINEMASUN::CINEMASUN()
+{
+    m_active = 0;
+    m_api = 0;
+    m_renderer = 0;
+    m_count = 0;
+    m_presetIndex = 9;
+    m_dayFlag = 1;
+}
+
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
 {
     if (fdwReason == DLL_PROCESS_ATTACH)
@@ -43,7 +69,15 @@ BOOL CINEMASUN::Init(void *api)
     g_cinemaSun = this;
     m_active = 0;
     m_api = (VAPI *)api;
+    if (!m_api)
+    {
+        return 0;
+    }
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderer)
+    {
+        return 0;
+    }
     m_flags = 1;
     m_dayFlag = 1;
     m_sunAzimuth = 0.0f;
@@ -51,6 +85,7 @@ BOOL CINEMASUN::Init(void *api)
     m_sunSize = 100.0f;
     unk_7350 = 0;
     m_presetIndex = 9;
+    m_count = 0;
     LoadWeatherIni();
     return 1;
 }
@@ -279,8 +314,8 @@ void CINEMASUN::LoadWeatherIni()
     int headerIndex;
     HANDLE fileHandle;
     char discardChar;
-    char *lineCursor;
     int lineIndex;
+    int periodValid = 1;
 
     for (int presetSlot = 0; presetSlot < (int)(CINEMASUN_PRESET_COUNT); ++presetSlot)
     {
@@ -325,18 +360,22 @@ void CINEMASUN::LoadWeatherIni()
     if (fileHandle != INVALID_HANDLE_VALUE)
     {
         headerIndex = 0;
-        ReadFile(fileHandle, headerBuffer, sizeof(headerBuffer[0]), &bytesRead, NULL);
-        if (headerBuffer[0] != '\n')
+        while (1)
         {
-            char *readPtr = headerBuffer;
-            do
+            if (!ReadFile(fileHandle, &headerBuffer[headerIndex], 1, &bytesRead, NULL) || !bytesRead)
+            {
+                break;
+            }
+            if (headerBuffer[headerIndex] == '\n')
+            {
+                break;
+            }
+            if (headerIndex < (int)sizeof(headerBuffer) - 1)
             {
                 ++headerIndex;
-                ++readPtr;
-                ReadFile(fileHandle, readPtr, sizeof(*readPtr), &bytesRead, NULL);
-            } while (*readPtr != '\n');
+            }
         }
-        headerBuffer[headerIndex - 1] = 0;
+        headerBuffer[headerIndex] = 0;
 
         int tokenLength;
         for (;;)
@@ -345,13 +384,28 @@ void CINEMASUN::LoadWeatherIni()
             memset(tokenBuffer, 0, sizeof(tokenBuffer));
             while (1)
             {
+                if (tokenLength >= (int)sizeof(tokenBuffer) - 1)
+                {
+                    while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) && bytesRead == 1
+                           && discardChar != '\n')
+                    {
+                    }
+                    tokenLength = 0;
+                    break;
+                }
                 if (!ReadFile(fileHandle, &tokenBuffer[tokenLength], sizeof(tokenBuffer[0]), &bytesRead, NULL)
                     || !bytesRead)
                     goto done;
                 ++tokenLength;
                 char tokenChar = tokenBuffer[tokenLength - 1];
-                if (tokenChar == ' ' || tokenChar == '\t')
+                if (tokenChar == ' ' || tokenChar == '\t' || tokenChar == '\n')
+                {
                     break;
+                }
+            }
+            if (tokenLength == 0)
+            {
+                continue;
             }
 
             tokenBuffer[tokenLength - 1] = 0;
@@ -363,7 +417,16 @@ void CINEMASUN::LoadWeatherIni()
                     break;
             }
             if (currentKey >= CINEMASUN_KEY_NAME_COUNT)
+            {
+                while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) && bytesRead == 1 && discardChar != '\n')
+                {
+                }
+                if (!bytesRead)
+                {
+                    goto done;
+                }
                 continue;
+            }
 
             while (1)
             {
@@ -375,30 +438,76 @@ void CINEMASUN::LoadWeatherIni()
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
             lineIndex = 0;
-            lineCursor = tokenBuffer - 1;
             while (1)
             {
-                if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], sizeof(lineCursor[0]), &bytesRead, NULL))
-                    goto done;
-                char readChar = lineCursor[++lineIndex];
-                if (readChar == '\n' || readChar == ' ' || readChar == '\t' || bytesRead != 1)
+                if (lineIndex >= (int)sizeof(tokenBuffer) - 1)
                 {
-                    if (lineCursor[lineIndex] != '\n')
+                    while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) && bytesRead == 1
+                           && discardChar != '\n')
+                    {
+                    }
+                    tokenBuffer[lineIndex] = 0;
+                    break;
+                }
+                if (!ReadFile(fileHandle, &tokenBuffer[lineIndex], 1, &bytesRead, NULL))
+                {
+                    goto done;
+                }
+                if (!bytesRead)
+                {
+                    tokenBuffer[lineIndex] = 0;
+                    break;
+                }
+                ++lineIndex;
+                char readChar = tokenBuffer[lineIndex - 1];
+                if (readChar == '\n' || readChar == ' ' || readChar == '\t')
+                {
+                    if (readChar != '\n')
                     {
                         do
                         {
                         } while (ReadFile(fileHandle, &discardChar, sizeof(discardChar), &bytesRead, NULL) == 1
                                  && bytesRead == 1 && discardChar != '\n');
                     }
-                    if (lineCursor[lineIndex] == '\n')
-                        tokenBuffer[lineIndex - 2] = 0;
-                    else if (bytesRead == 1)
-                        lineCursor[lineIndex] = 0;
+                    if (readChar == '\n')
+                    {
+                        if (lineIndex >= 2)
+                        {
+                            tokenBuffer[lineIndex - 2] = 0;
+                        }
+                        else
+                        {
+                            tokenBuffer[0] = 0;
+                        }
+                    }
+                    else
+                    {
+                        tokenBuffer[lineIndex - 1] = 0;
+                    }
+                    break;
+                }
+            }
+
+            if (currentKey != 0 && !periodValid)
+            {
+                continue;
+            }
 
                     switch (currentKey)
                     {
                         case 0:
-                            periodIndex = (int)strtoul(tokenBuffer, &endPtr, 0);
+                        {
+                            int parsedPeriod = (int)strtoul(tokenBuffer, &endPtr, 0);
+                            if (parsedPeriod >= 0 && parsedPeriod < CINEMASUN_PRESET_COUNT)
+                            {
+                                periodIndex = parsedPeriod;
+                                periodValid = 1;
+                            }
+                            else
+                            {
+                                periodValid = 0;
+                            }
+                        }
                             break;
                         case 1:
                             m_presets[periodIndex].m_angle = (float)strtoul(tokenBuffer, &endPtr, 0) * 24.0f;
@@ -487,25 +596,42 @@ void CINEMASUN::LoadWeatherIni()
                             m_presets[periodIndex].m_flags = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 26:
-                            strcat(m_presets[periodIndex].m_textureSun, tokenBuffer);
+                            AppendTextBounded(
+                                m_presets[periodIndex].m_textureSun,
+                                WEATHER_TEXTURE_PATH_CAPACITY,
+                                tokenBuffer);
                             break;
                         case 27:
-                            strcat(m_presets[periodIndex].m_textureMoon, tokenBuffer);
+                            AppendTextBounded(
+                                m_presets[periodIndex].m_textureMoon,
+                                WEATHER_TEXTURE_PATH_CAPACITY,
+                                tokenBuffer);
                             break;
                         case 28:
-                            strcat(m_presets[periodIndex].m_textureSky, tokenBuffer);
+                            AppendTextBounded(
+                                m_presets[periodIndex].m_textureSky,
+                                WEATHER_TEXTURE_PATH_CAPACITY,
+                                tokenBuffer);
                             break;
                         case 29:
-                            strcat(m_presets[periodIndex].m_textureSea, tokenBuffer);
+                            AppendTextBounded(
+                                m_presets[periodIndex].m_textureSea,
+                                WEATHER_TEXTURE_PATH_CAPACITY,
+                                tokenBuffer);
                             break;
                         default:
                             break;
                     }
-                    break;
-                }
-            }
         }
 done:
+        if (periodIndex < 0)
+        {
+            periodIndex = 0;
+        }
+        if (periodIndex >= CINEMASUN_PRESET_COUNT)
+        {
+            periodIndex = CINEMASUN_PRESET_COUNT - 1;
+        }
         m_count = periodIndex + 1;
         CloseHandle(fileHandle);
     }

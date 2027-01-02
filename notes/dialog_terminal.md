@@ -583,3 +583,16 @@ reports no reference code member absent from ours; imports are unchanged.
   - reccmp --nolib: 50/50 implemented, Accuracy/Progress 99.497930% (equal baseline; pre-existing ProcessMessage 95.05%, Render 98.48%, ResolveIni 93.19%, ResolveAt 88.18% residues/diffs unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF except `f_link.cpp` (LF-only, open finding B14-m06), docs/notes LF.
 - Open questions/residues: pre-existing four residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #35: reference behavior restored: `ResolveAt` and `GetString` read `@` keys from `m_dir` (fonts.ini) and `ResolveIni` uses `m_ini` (interface.ini); the `group6` test named `dt_path_resolve_at_uses_interface_ini_and_is_bounded` is a historical/misleading name and actually asserts this `m_dir`/`m_ini` split plus bounds, alongside `intro_path_long_strings_are_bounded`.
+- #255: bounded copy/append helpers are applied to all three `LOCALIZED_PATH` copies; reference INI selection restored (`ResolveAt`/`GetString` use `m_dir`, `ResolveIni` uses `m_ini`); truncated INI values and `$` output stay inside fixed buffers; covered by the `m_dir`-asserting `dt_path_resolve_at_uses_interface_ini_and_is_bounded` (legacy name) and `dt_path_long_constructor_and_resolve_ini_are_bounded`.
+- #301: WrapText checks strlen(line) > 0 before peeking line[length-1] and clamps charCount to [0, capacity-1].
+- #302: WrapText bounds sourceText copy, line text copies, lineIndex against DIALOG_TERMINAL_LINE_COUNT and index against DIALOG_TERMINAL_LINE_RECORD_COUNT.
+- #303: `SelectRecord` stops at `DIALOG_TERMINAL_NODE_COUNT` links; `LoadDialog` clamps linkCount to the line record capacity and `m_nodeCount` follows processed links; covered by `dt_wrap_text_handles_empty_and_long_text_without_overflow` and `dt_select_record_caps_link_count` (guard-page 300-link record -> `m_linkCount == 256`).
+- #304: `FindTag` stops token scans at `m_fileSize`; `GetLink` copies target/action strings with available-size and destination-capacity bounds; covered by `dt_text_find_tag_and_get_link_are_bounded` and `dt_text_tag_and_link_stay_inside_file_boundary` (guard-page boundary).
+- #468: Constructor initializes API/services/fonts/popup/cursor flags/font metadata; destructor guards m_api, validates font handles and skips cleanup on failed Init.
+- #472: IDF cleans up handles/allocations on Open/LoadIndex failure, avoids CloseHandle(-1), bounds m_filename copy, rejects negative record indices and updates m_currentRecord on cache hits.
+- #474: Replaced unbounded strcpy/wsprintfA/sprintf for fontName, textures, dialog/message file and record fields, status/menu path, entryBuffer and actionText with bounded copies/formats and NUL termination.
+- #475: UpdateSlide checks GetCamera(0) for null before memcpy/UpdateCamera and still lays out the panel.

@@ -97,8 +97,10 @@ int PLAYER::AddGoodsCount(const char *name, int delta)
             if (itemIndex >= 0 && itemIndex < PLAYER_GOODS_CAPACITY)
             {
                 m_ship.m_goods[itemIndex] += delta;
-                if (m_profile.m_items[itemIndex] < 0)
-                    m_profile.m_items[itemIndex] = 0;
+                if (m_ship.m_goods[itemIndex] < 0)
+                {
+                    m_ship.m_goods[itemIndex] = 0;
+                }
                 return delta;
             }
             return 0;

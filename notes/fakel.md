@@ -122,3 +122,7 @@ the real slot counts are 11 / 9 / 11.
 
 - Changed source files: `Fakel.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

@@ -326,7 +326,6 @@ Reccmp --nolib: zombi: acc 99.06->98.67 (d=-0.39) rows=47->47 fc=42->42 changed=
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10001930 match ZOMBI::ProcessMessage(unsigned char *):0.9849->ZOMBI::ProcessMessage(unsigned char *):0.8196
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**; rows vs `baseline-batchG`: no score regression.
@@ -372,3 +371,17 @@ Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**;
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #55/#64: `ZOMBI::LoadActions` clears `sizeof(m_actions)` and checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_zombi_actions.cpp`. `zombi` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #49: Initialize m_actionNotifyTargetId in ZOMBI constructor so the action notification guard sees 0 instead of uninitialized memory.
+- #87: ZOMBI `MSG_CHARACTER_CONFIGURE` clamps `m_modelFileName`/`m_soundName` to destination capacity minus one and NUL-terminates, builds `m_actionsPath`/`m_soundFileName` with bounded copies and guards the `_fk.cff` suffix check with `strlen >= 7`; tracked with #501 (module tests: `test/behavior/group4_test_zombi.cpp`).
+- #90: Build sound paths with bounded _snprintf, check fopen for NULL, and read tokens with width-limited fscanf formats derived from the sound-name capacity.
+- #91: Initialize m_avoidDirection to 0 in ZOMBI constructor and Init before UpdateAI branches on it.
+- #92: Use m_value[1] and m_value[2] for speech Y/Z instead of duplicating m_value[0].
+- #93: Guard ZOMBI START_TALK/REFRESH m_model dereferences and DRUNKARD m_target use after failed entity lookup.
+- #94: Add NULL checks after GetEntity in ZOMBI alert, ScanZombies, ScanMen, IsFacing, tracking, Realize land-sector lookup, and LAND_SECTOR Execute scan loop.
+- #500: Fix zombi IDF cleanup/invalid handle/bounded filename/negative record/cache m_currentRecord and FindField LoadRecord failure guard.
+- #501: Initialize m_actions/avoidDirection, validate IDF fields and loop bounds in LoadActions/LoadSounds, cap sab/m_points arrays, bound paths/payload copies, and guard modulo-by-zero m_id.
+- #521: Check GetEntity results before dereferencing in LAND_SECTOR Execute scan loop and ZOMBI Realize land-sector lookup.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

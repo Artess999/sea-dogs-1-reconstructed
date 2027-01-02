@@ -182,3 +182,7 @@ span of class `code` or `unclassified` and no strong structure-only start. All
 
 - Changed source files: `DIALOG_EDITOR.cpp`, `DIALOG_EDITOR_TU2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #240: Replaced unbounded wsprintfA into m_file, path and g_status with bounded _snprintf and explicit NUL termination.

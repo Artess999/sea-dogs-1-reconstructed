@@ -43,6 +43,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_VECTOR_COMPONENT_COUNT)
+    {
+        return 0;
+    }
     m_pos.v[componentIndex] = componentValue;
     return 1;
 }
@@ -67,6 +71,7 @@ BOOL FIRE::Init(void *api)
     if (!m_service)
         return 0;
 
+    m_handle = m_service->LoadTextureResource((dword) "fire.tf");
     m_flags = 0x11;
     if (m_handle == -1)
         return 0;

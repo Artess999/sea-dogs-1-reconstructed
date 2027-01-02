@@ -210,7 +210,7 @@ int SERVER::HardwareRestart()
                                                   (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
                 if (!error)
                     break;
-                ++lpContext->m_deviceCount;
+                ++m_config.ddrawDevice;
             }
             if (error)
             {
@@ -313,7 +313,7 @@ int SERVER::Init(HWND hwnd)
                         (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
                     if (!error)
                         break;
-                    ++lpContext->m_deviceCount;
+                    ++m_config.ddrawDevice;
                 }
                 if (error)
                 {
@@ -1718,4 +1718,5 @@ int SERVER::SetWorldState(int mode, int handle, int value)
             break;
         }
     }
+    return 0;
 }

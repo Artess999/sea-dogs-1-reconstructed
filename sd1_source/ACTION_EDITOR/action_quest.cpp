@@ -1,6 +1,7 @@
-#include <windows.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 #include "ACTION_EDITOR.h"
 
 char g_questPathFormatHeader[] = "%s\\%s";
@@ -28,14 +29,21 @@ int QUEST_FILE::SetDirectory(char *directory)
 {
     if (!directory)
         return 0;
-    strcpy(m_dir, directory);
+    strncpy(m_dir, directory, sizeof(m_dir) - 1);
+    m_dir[sizeof(m_dir) - 1] = 0;
     return 1;
 }
 
 int QUEST_FILE::Open(char *fileName)
 {
-    strcpy(m_file, fileName);
-    wsprintfA(m_path, "%s\\%s", m_dir, m_file);
+    if (!fileName)
+    {
+        return 0;
+    }
+    strncpy(m_file, fileName, sizeof(m_file) - 1);
+    m_file[sizeof(m_file) - 1] = 0;
+    _snprintf(m_path, sizeof(m_path), "%s\\%s", m_dir, m_file);
+    m_path[sizeof(m_path) - 1] = 0;
     HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
@@ -63,7 +71,8 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     if (!fileHeader)
         return 0;
 
-    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
+    _snprintf(m_path, sizeof(m_path), g_questPathFormatHeader, m_dir, m_file);
+    m_path[sizeof(m_path) - 1] = 0;
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
@@ -76,7 +85,8 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     if ((int)fileHeader[1] <= 0)
         return 0;
 
-    wsprintfA(m_path, "%s\\%s", m_dir, m_file);
+    _snprintf(m_path, sizeof(m_path), "%s\\%s", m_dir, m_file);
+    m_path[sizeof(m_path) - 1] = 0;
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
@@ -117,6 +127,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
         }
         SetFilePointer(hFile, recordHeader.size, NULL, FILE_CURRENT);
     }
+    CloseHandle(hFile);
     return 0;
 }
 
@@ -130,7 +141,8 @@ int QUEST_FILE::ReadHeader()
         return 0;
     if (!headerBuffer)
         goto fail;
-    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
+    _snprintf(m_path, sizeof(m_path), g_questPathFormatHeader, m_dir, m_file);
+    m_path[sizeof(m_path) - 1] = 0;
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
@@ -156,7 +168,8 @@ const char *QUEST_FILE::GetRecordName(int recordIndex)
         return 0;
     if (!headerBuffer)
         goto fail;
-    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
+    _snprintf(m_path, sizeof(m_path), g_questPathFormatHeader, m_dir, m_file);
+    m_path[sizeof(m_path) - 1] = 0;
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;

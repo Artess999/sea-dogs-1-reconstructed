@@ -50,6 +50,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -120,14 +124,29 @@ BOOL FLAG::Init(void *api)
     m_timeAccum = 0;
 
     FLAG_MESH *mesh = new FLAG_MESH;
+    if (!mesh)
+    {
+        return 0;
+    }
     memset(mesh, 0, sizeof(FLAG_MESH));
     mesh->faceCount = FLAG_INITIAL_FACE_COUNT;
-    m_handle = (long)mesh;
     FLAG_FACE *faces = new FLAG_FACE[FLAG_INITIAL_FACE_COUNT];
+    if (!faces)
+    {
+        delete mesh;
+        return 0;
+    }
     mesh->faces = faces;
     FLAG_VERTEX *vertices = new FLAG_VERTEX[FLAG_INITIAL_VERTEX_COUNT];
+    if (!vertices)
+    {
+        delete[] faces;
+        delete mesh;
+        return 0;
+    }
     double segmentStep = (double)m_length / (double)m_segments;
     mesh->vertices = vertices;
+    m_handle = (long)mesh;
     mesh->faceCount = FLAG_INITIAL_FACE_COUNT;
     mesh->unk_14 = 0;
     mesh->unk_18 = -1;
@@ -234,12 +253,21 @@ void FLAG::RebuildMesh()
     m_boundsB.v[1] = 0.006f;
     m_segments = FLAG_FURLED_SEGMENTS;
     m_radius = 0.45000002f;
-    dword oldColor = oldFaces[0].color;
-    delete oldFaces;
+    dword oldColor = oldFaces ? oldFaces[0].color : 0;
     FLAG_FACE *faces = new FLAG_FACE[FLAG_FURLED_FACE_COUNT];
-    mesh->faces = faces;
-    delete mesh->vertices;
+    if (!faces)
+    {
+        return;
+    }
     FLAG_VERTEX *vertices = new FLAG_VERTEX[FLAG_FURLED_VERTEX_COUNT];
+    if (!vertices)
+    {
+        delete[] faces;
+        return;
+    }
+    delete[] oldFaces;
+    delete[] mesh->vertices;
+    mesh->faces = faces;
     mesh->vertices = vertices;
     mesh->unk_14 = 0;
     mesh->unk_18 = -1;
@@ -749,6 +777,20 @@ long FLAG::ProcessMessage(LPBYTE pData)
     LPBYTE payload = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
     if (messageHead.type != MSG_ENGINE_SET_PARAMETER)
         return 0;
+    BOOL hasDeclaredSize = messageHead.id != 0;
+    dword payloadSize = 0;
+    if (hasDeclaredSize)
+    {
+        if (messageHead.id < sizeof(MESSAGE_HEAD))
+        {
+            return 0;
+        }
+        payloadSize = messageHead.id - sizeof(MESSAGE_HEAD);
+        if (payloadSize < sizeof(byte))
+        {
+            return 0;
+        }
+    }
 
     byte command = *payload++;
 
@@ -768,6 +810,10 @@ long FLAG::ProcessMessage(LPBYTE pData)
         }
         case 'K':
         {
+            if (hasDeclaredSize && payloadSize < sizeof(byte) + sizeof(word))
+            {
+                return 0;
+            }
             FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
             word colorValue = *reinterpret_cast<word *>(payload);
             FLAG_FACE *face = mesh->faces;
@@ -783,6 +829,10 @@ long FLAG::ProcessMessage(LPBYTE pData)
             return 1;
         }
         case 'L':
+            if (hasDeclaredSize && payloadSize < sizeof(byte) + sizeof(float))
+            {
+                return 0;
+            }
             m_angleOffset = *reinterpret_cast<float *>(payload);
             return 1;
         case 'O':

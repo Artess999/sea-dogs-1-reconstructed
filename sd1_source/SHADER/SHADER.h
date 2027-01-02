@@ -14,9 +14,13 @@
 class SHADER : public GAME_ENTITY
 {
 public:
+    SHADER();
     virtual ~SHADER()
     {
-        m_material->SetMasterVolume(1.0f);
+        if (m_material)
+        {
+            m_material->SetMasterVolume(1.0f);
+        }
     }
 
     virtual BOOL Init(void *api);

@@ -49,6 +49,10 @@ BOOL BALLISTIC::Init(void *api)
         return 0;
 
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_service)
+    {
+        return 0;
+    }
 
     m_flags = 0x13;
     m_active = 0;
@@ -164,12 +168,22 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         float pitchSinCos = m_verticalSpeed * m_horizontalSpeed;
         float halfGravity = -m_halfGravity;
         float speedSquared = power * power;
-        float pitchSinCos2 = m_verticalSpeed * m_horizontalSpeed;
-        float root = (float)sqrt((halfGravity * m_startY) * m_horizontalSpeed * m_horizontalSpeed * 4.0f / speedSquared
-                                 + pitchSinCos * pitchSinCos);
-        m_maxRange = (root + pitchSinCos2) / ((halfGravity + halfGravity) / speedSquared);
-        m_horizontalSpeed = power * m_horizontalSpeed;
-        m_verticalSpeed = power * m_verticalSpeed;
+        if (speedSquared == 0.0f)
+        {
+            m_maxRange = 0.0f;
+            m_horizontalSpeed = 0.0f;
+            m_verticalSpeed = 0.0f;
+        }
+        else
+        {
+            float pitchSinCos2 = m_verticalSpeed * m_horizontalSpeed;
+            float root = (float)sqrt(
+                (halfGravity * m_startY) * m_horizontalSpeed * m_horizontalSpeed * 4.0f / speedSquared
+                + pitchSinCos * pitchSinCos);
+            m_maxRange = (root + pitchSinCos2) / ((halfGravity + halfGravity) / speedSquared);
+            m_horizontalSpeed = power * m_horizontalSpeed;
+            m_verticalSpeed = power * m_verticalSpeed;
+        }
 
         switch (m_projectileKind)
         {

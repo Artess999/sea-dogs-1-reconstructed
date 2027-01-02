@@ -16,11 +16,17 @@
 class SPYGLASS : public GAME_ENTITY
 {
 public:
+    SPYGLASS();
     virtual ~SPYGLASS()
     {
-        m_api->SetWatcher(0, m_id, 0);
-        if (m_viewId >= 0)
-            m_api->RemoveCamera((dword)m_viewId);
+        if (m_api && m_service)
+        {
+            m_api->SetWatcher(0, m_id, 0);
+            if (m_viewId >= 0)
+            {
+                m_api->RemoveCamera((dword)m_viewId);
+            }
+        }
     }
 
     virtual BOOL Init(void *api);

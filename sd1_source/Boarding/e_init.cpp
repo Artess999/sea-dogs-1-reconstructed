@@ -60,12 +60,14 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
 
         m_api->GetScreenSize(&m_screenW);
 
+        memset(&cameraDesc, 0, sizeof(cameraDesc));
         cameraDesc.m_flags = 5;
         cameraDesc.m_rect.left = 0;
         cameraDesc.m_rect.top = 0;
         cameraDesc.m_rect.right = (dword)m_screenW;
         cameraDesc.m_rect.bottom = (dword)m_screenH;
         cameraDesc.m_entityA = (dword)m_id;
+        cameraDesc.m_entityB = -1;
         m_viewId = m_api->AddCamera(&cameraDesc);
         m_api->SetupCursor(2, 0);
         m_api->SetWatcher(1, m_id, 0);

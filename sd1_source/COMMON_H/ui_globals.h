@@ -1,6 +1,7 @@
 #ifndef _UI_GLOBALS_H_
 #define _UI_GLOBALS_H_
 
+#include <string.h>
 #include <windows.h>
 #include "d_types.h"
 
@@ -81,6 +82,12 @@ extern dword g_sliderImages[UI_SLIDER_IMAGE_COUNT];
 #define UI_TRACKED_SURFACE_CAPACITY 1024
 #define UI_SURFACE_PATH_CAPACITY 128
 #define UI_DEFAULT_KEY_CAPACITY 4
+
+inline void CopySurfacePath(char *destination, const char *source)
+{
+    strncpy(destination, source, UI_SURFACE_PATH_CAPACITY - 1);
+    destination[UI_SURFACE_PATH_CAPACITY - 1] = 0;
+}
 #define UI_FONT_LANGUAGE_CAPACITY 4
 
 extern dword g_surfaces[UI_SURFACE_CAPACITY];

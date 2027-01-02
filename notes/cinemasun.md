@@ -301,3 +301,9 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
   - reccmp --nolib: 17/17 implemented, Accuracy/Progress 99.84% (baseline `CINEMASUN::Apply` 97.36 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #106: Bound first-line/header buffers, key and value token buffers, empty-value NUL handling, texture name appends; validate period/preset indices before indexing presets; clamp `m_count`; stopped unknown/indented lines from looping forever and handled missing weather.ini safely. Also guarded zero sun-direction length in SUN::Realize.
+- #107: Check `api` and `GetService(...,2)` renderer for null before use; return 0 on failure.
+- #439: Add CINEMASUN constructor initializing m_count=0 and reset m_count in Init before LoadWeatherIni so missing weather.ini leaves a deterministic count.

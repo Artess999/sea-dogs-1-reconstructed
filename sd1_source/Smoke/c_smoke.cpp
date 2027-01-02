@@ -50,7 +50,14 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
     m_localZ = localZ;
 
     m_duration = (float)duration;
-    m_invDuration = 1.0f / m_duration;
+    if (m_duration != 0.0f)
+    {
+        m_invDuration = 1.0f / m_duration;
+    }
+    else
+    {
+        m_invDuration = 0.0f;
+    }
 
     for (int particleIndex = 0; particleIndex < (int)(SMOKE_PARTICLE_COUNT); ++particleIndex)
         m_particles[particleIndex].life = 1.0f;

@@ -15,6 +15,7 @@ FISH::FISH()
     m_spawnTimer = 20;
     m_schoolActive = 0;
     m_unitCount = 0;
+    m_flags = 0;
     srand(GetTickCount() ^ (unsigned int)this);
     m_handle = -1;
     m_sea = 0;
@@ -66,17 +67,26 @@ long FISH::Execute(dword delta)
     if (m_spawnTimer != 0)
     {
         m_spawnTimer--;
-        if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->FindEntityByName("island", 0) < 0)
+        if (m_spawnTimer == 0)
         {
-            COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
-            if (coord)
+            if ((rand() & 7) == 0 && (long)m_api->FindEntityByName("island", 0) < 0)
             {
-                if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
+                COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
+                if (coord)
                 {
-                    m_sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
-                    if (m_sea)
-                        m_schoolActive = Spawn();
+                    if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
+                    {
+                        m_sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
+                        if (m_sea)
+                        {
+                            m_schoolActive = Spawn();
+                        }
+                    }
                 }
+            }
+            if (!m_schoolActive)
+            {
+                m_spawnTimer = 20;
             }
         }
         return 0;
@@ -117,6 +127,10 @@ long FISH::Realize(dword, long)
     float matrix[16];
     for (int i = 0; i < (int)m_unitCount; ++i)
     {
+        if (!m_units[i].m_visible)
+        {
+            continue;
+        }
         m_units[i].MakeMatrix(matrix);
         matrix[13] += m_sea->WaveHeight(matrix[12], matrix[14]);
         m_renderer->ApplyTransform((dword)matrix);

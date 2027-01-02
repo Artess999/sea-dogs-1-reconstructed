@@ -193,9 +193,9 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     char Buffer[512];
     char goodName[512];
     char ImageName[512];
-    char bangList[64][64];
-    char minusList[64][64];
-    char plusList[64][64];
+    char bangList[TOWN_TRADE_GOODS_LIST_CAPACITY][TOWN_TRADE_GOODS_LINE_CAPACITY];
+    char minusList[TOWN_TRADE_GOODS_LIST_CAPACITY][TOWN_TRADE_GOODS_LINE_CAPACITY];
+    char plusList[TOWN_TRADE_GOODS_LIST_CAPACITY][TOWN_TRADE_GOODS_LINE_CAPACITY];
 
     int islandIndex = g_worldData->FindIsland(TradePlayerShip()->m_profile.m_location.m_name);
     g_regionFlags = 0;
@@ -220,21 +220,31 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             {
                 if (Buffer[0] == '+')
                 {
-                    strcpy(plusList[plusCount], Buffer + 1);
-                    ++plusCount;
+                    if (plusCount < TOWN_TRADE_GOODS_LIST_CAPACITY)
+                    {
+                        strcpy(plusList[plusCount], Buffer + 1);
+                        ++plusCount;
+                    }
                 }
                 else if (Buffer[0] == '-')
                 {
-                    strcpy(minusList[minusCount], Buffer + 1);
-                    ++minusCount;
+                    if (minusCount < TOWN_TRADE_GOODS_LIST_CAPACITY)
+                    {
+                        strcpy(minusList[minusCount], Buffer + 1);
+                        ++minusCount;
+                    }
                 }
                 else if (Buffer[0] == '!')
                 {
-                    strcpy(bangList[bangCount], Buffer + 1);
-                    ++bangCount;
+                    if (bangCount < TOWN_TRADE_GOODS_LIST_CAPACITY)
+                    {
+                        strcpy(bangList[bangCount], Buffer + 1);
+                        ++bangCount;
+                    }
                 }
             }
         }
+        fclose(fp);
     }
 
     if (goodsIdf.Open("RESOURCE\\WORLDS\\goods.idf"))
@@ -254,6 +264,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             int goodClass;
             sscanf(goodsIdf.FindField(goodIndex, "class"), "%d", &goodClass);
             sscanf(goodsIdf.FindField(goodIndex, "type"), "%d", &m_goods[goodIndex].m_type);
+            memset(m_goods[goodIndex].m_params, 0, sizeof(m_goods[goodIndex].m_params));
             sscanf(goodsIdf.FindField(goodIndex, "params"), "%d,%d,%d,%d,%d", &m_goods[goodIndex].m_params[0],
                    &m_goods[goodIndex].m_params[1], &m_goods[goodIndex].m_params[2], &m_goods[goodIndex].m_params[3],
                    &m_goods[goodIndex].m_params[4]);
@@ -437,12 +448,19 @@ void TWN_TRADE::Show()
             int index = idf.FindRecord("name", TradePlayerShip()->m_profile.m_location.m_name);
             if (index >= 0)
             {
-                strcpy(Source, idf.FindField(index, "type"));
+                const char *type = idf.FindField(index, "type");
+                if (type)
+                {
+                    strcpy(Source, type);
+                }
                 const char *name = idf.FindField(index, "name");
-                sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", TradeGameLanguage(), name);
-                TWN_ReadFile(Buffer, nameText, sizeof(nameText));
-                sprintf(Source, m_titleTxt, nameText);
-                m_editTitle->SetText(Source);
+                if (name)
+                {
+                    sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", TradeGameLanguage(), name);
+                    TWN_ReadFile(Buffer, nameText, sizeof(nameText));
+                    sprintf(Source, m_titleTxt, nameText);
+                    m_editTitle->SetText(Source);
+                }
             }
         }
         idf.Close();
@@ -637,9 +655,23 @@ void TWN_TRADE::DrawTradeInfo()
     int weight = CalcShipWeight();
     TWN_DrawText(g_townFont, m_fmtWeight.fontName, m_fmtWeight.fontSize, m_screenSurface, m_fmtWeight.x, m_fmtWeight.y,
                  m_fmtWeight.flags, 1, m_fmtWeight.color, "%d", weight);
-    TWN_DrawText(g_townFont, m_fmtCapacity.fontName, m_fmtCapacity.fontSize, m_screenSurface, m_fmtCapacity.x,
-                 m_fmtCapacity.y, m_fmtCapacity.flags, 1, m_fmtCapacity.color, "%d",
-                 g_worldData->m_ships[g_shipIndex].m_capacity);
+    int shipCapacity = 0;
+    if (g_shipIndex >= 0 && g_shipIndex < g_worldData->m_shipCount)
+    {
+        shipCapacity = g_worldData->m_ships[g_shipIndex].m_capacity;
+    }
+    TWN_DrawText(
+        g_townFont,
+        m_fmtCapacity.fontName,
+        m_fmtCapacity.fontSize,
+        m_screenSurface,
+        m_fmtCapacity.x,
+        m_fmtCapacity.y,
+        m_fmtCapacity.flags,
+        1,
+        m_fmtCapacity.color,
+        "%d",
+        shipCapacity);
     TWN_DrawText(g_townFont, m_fmtSum.fontName, m_fmtSum.fontSize, m_screenSurface, m_fmtSum.x, m_fmtSum.y,
                  m_fmtSum.flags, 1, m_fmtSum.color, m_fmtSum.text, abs(m_totalSum));
     TWN_DrawText(g_townFont, m_fmtQuant.fontName, m_fmtQuant.fontSize, m_screenSurface, m_fmtQuant.x, m_fmtQuant.y,
@@ -865,11 +897,18 @@ void TWN_TRADE::ChangeQuantity(int delta)
         if (m_quantity > available)
             m_quantity = available;
 
+        int shipCapacity = 0;
+        if (g_shipIndex >= 0 && g_shipIndex < g_worldData->m_shipCount)
+        {
+            shipCapacity = g_worldData->m_ships[g_shipIndex].m_capacity;
+        }
         int weight = CalcShipWeight();
         while (m_quantity > 0)
         {
-            if (weight <= g_worldData->m_ships[g_shipIndex].m_capacity)
+            if (weight <= shipCapacity)
+            {
                 break;
+            }
             m_quantity -= (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION) ? 20 : 1;
             weight = CalcShipWeight();
         }
@@ -914,4 +953,5 @@ int TWN_TRADE::SelectGoodsRow(int row)
             m_goods[row].m_params[2], m_goods[row].m_params[3], m_goods[row].m_params[4]);
     m_editChars->SetText(Buffer);
     m_redraw = 1;
+    return 1;
 }

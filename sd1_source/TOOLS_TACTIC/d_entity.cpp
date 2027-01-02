@@ -1,15 +1,30 @@
-#include <windows.h>
-#include "face.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
+#include <windows.h>
 #include "TOOLS_TACTIC.h"
+#include "face.h"
 #include "message_cursor.h"
+#include "texture_capacity.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new TACTIC;
+}
+
+static void CopyTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        source = "";
+    }
+    strncpy(destination, source, capacity - 1);
+    destination[capacity - 1] = 0;
 }
 
 BOOL TACTIC::Init(void *api)
@@ -272,7 +287,10 @@ void TACTIC::BuildSaveBlock()
     if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_mapRadio, -1, 0) == 1)
     {
         dword fortIndex = (dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_fortSpin, -1, 0);
-        strcpy(m_save.islandClass, m_forts[fortIndex].className);
+        if (fortIndex < (dword)m_fortCount && fortIndex < TACTIC_FORT_COUNT)
+        {
+            CopyTextBounded(m_save.islandClass, TACTIC_SAVE_ISLAND_CLASS_CAPACITY, m_forts[fortIndex].className);
+        }
         m_save.fortNation = (dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_nationSpin1, -1, 0);
     }
 
@@ -299,8 +317,8 @@ void TACTIC::BuildSaveBlock()
 
     for (int shipIndex = 0; shipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipIndex)
     {
-        strcpy(m_save.ourNames[shipIndex], m_ourShipNames[shipIndex]);
-        strcpy(m_save.enemyNames[shipIndex], m_enemyShipNames[shipIndex]);
+        CopyTextBounded(m_save.ourNames[shipIndex], TACTIC_SHIP_NAME_CAPACITY, m_ourShipNames[shipIndex]);
+        CopyTextBounded(m_save.enemyNames[shipIndex], TACTIC_SHIP_NAME_CAPACITY, m_enemyShipNames[shipIndex]);
     }
 
     m_save.task = (dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_taskRadio, -1, 0);
@@ -318,7 +336,11 @@ void TACTIC::SaveTactic()
     BuildSaveBlock();
 
     char pathBuffer[256];
-    sprintf(pathBuffer, "RESOURCE\\TACTICS\\%s.tct", profileName);
+    int pathLength = _snprintf(pathBuffer, sizeof(pathBuffer), "RESOURCE\\TACTICS\\%s.tct", profileName);
+    if (pathLength < 0 || pathLength >= (int)sizeof(pathBuffer))
+    {
+        return;
+    }
 
     int dirty = _strcmpi(m_tacticName, profileName) != 0;
 
@@ -329,12 +351,13 @@ void TACTIC::SaveTactic()
         fclose(file);
         if (dirty)
         {
-            sprintf(pathBuffer, "%s.tct", profileName);
+            _snprintf(pathBuffer, sizeof(pathBuffer), "%s.tct", profileName);
+            pathBuffer[sizeof(pathBuffer) - 1] = 0;
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_fileList, -1, "s", strlen(pathBuffer) + 1,
                                           pathBuffer);
         }
     }
-    strcpy(m_tacticName, profileName);
+    CopyTextBounded(m_tacticName, sizeof(m_tacticName), profileName);
 }
 
 void TACTIC::LoadTactic(const char *name)
@@ -344,14 +367,23 @@ void TACTIC::LoadTactic(const char *name)
 
     char fileName[256];
     char pathBuffer[256];
-    strcpy(fileName, name);
-    sprintf(pathBuffer, "RESOURCE\\TACTICS\\%s", fileName);
+    CopyTextBounded(fileName, sizeof(fileName), name);
+    int pathLength = _snprintf(pathBuffer, sizeof(pathBuffer), "RESOURCE\\TACTICS\\%s", fileName);
+    if (pathLength < 0 || pathLength >= (int)sizeof(pathBuffer))
+    {
+        return;
+    }
 
     FILE *file = fopen(pathBuffer, "r+b");
     if (!file)
         return;
 
-    fread(&m_save, sizeof(m_save), 1, file);
+    memset(&m_save, 0, sizeof(m_save));
+    if (fread(&m_save, sizeof(m_save), 1, file) != 1)
+    {
+        fclose(file);
+        return;
+    }
     fclose(file);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weatherSlider, -1, "l", m_save.weather);
@@ -392,12 +424,18 @@ void TACTIC::LoadTactic(const char *name)
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_NOTIFY_ACTION, m_taskRadio, -1, "l", m_save.task);
 
-    strcpy(pathBuffer, fileName);
-    while (pathBuffer[strlen(pathBuffer) - 1] != '.')
-        pathBuffer[strlen(pathBuffer) - 1] = 0;
-    pathBuffer[strlen(pathBuffer) - 1] = 0;
+    CopyTextBounded(pathBuffer, sizeof(pathBuffer), fileName);
+    int nameLength = (int)strlen(pathBuffer);
+    while (nameLength > 0 && pathBuffer[nameLength - 1] != '.')
+    {
+        pathBuffer[--nameLength] = 0;
+    }
+    if (nameLength > 0)
+    {
+        pathBuffer[nameLength - 1] = 0;
+    }
 
-    strcpy(m_tacticName, pathBuffer);
+    CopyTextBounded(m_tacticName, sizeof(m_tacticName), pathBuffer);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_profileEdit, -1, "s", strlen(pathBuffer) + 1,
                                   pathBuffer);
     RefreshShipMenus();
@@ -432,29 +470,51 @@ void TACTIC::RefreshShipMenus()
 int TACTIC::LoadMap(const char *name)
 {
     char mapPath[256];
-    strcpy(mapPath, "RESOURCE\\DGLMAPS\\");
-    strcat(mapPath, name);
-    strcat(mapPath, ".dlt");
+    int pathLength = _snprintf(mapPath, sizeof(mapPath), "RESOURCE\\DGLMAPS\\%s.dlt", name);
+    if (pathLength < 0 || pathLength >= (int)sizeof(mapPath))
+    {
+        return 0;
+    }
 
     HANDLE fileHandle =
         CreateFileA(mapPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
 
-    dword texIndex;
+    dword texIndex = INVALID_TEXTURE;
     m_service->LoadTexture((dword) "t256x256.tf", (dword)&texIndex);
     if ((int)texIndex < 0)
+    {
+        CloseHandle(fileHandle);
         return 0;
+    }
 
-    dword textureWidth, textureHeight, textureFormat;
+    dword textureWidth, textureHeight, mipCount;
     void *pixels =
-        (void *)m_service->GetTextureInfo(texIndex, (dword)&textureWidth, (dword)&textureHeight, (dword)&textureFormat);
+        (void *)m_service->GetTextureInfo(texIndex, (dword)&textureWidth, (dword)&textureHeight, (dword)&mipCount);
     if (!pixels)
+    {
+        CloseHandle(fileHandle);
+        m_service->TextureSlotUnused(texIndex);
         return 0;
+    }
 
     DWORD bytesRead;
-    ReadFile(fileHandle, &g_mapPixelDataSize, sizeof(TACTIC_MAP_FILE_HEADER), &bytesRead, NULL);
-    ReadFile(fileHandle, pixels, g_mapPixelDataSize, &bytesRead, NULL);
+    if (!ReadFile(fileHandle, &g_mapPixelDataSize, sizeof(TACTIC_MAP_FILE_HEADER), &bytesRead, NULL)
+        || bytesRead != sizeof(TACTIC_MAP_FILE_HEADER))
+    {
+        CloseHandle(fileHandle);
+        m_service->TextureSlotUnused(texIndex);
+        return 0;
+    }
+    dword pixelCapacity = ComputeTextureMipChainCapacity(textureWidth, textureHeight, mipCount);
+    if (pixelCapacity == 0 || g_mapPixelDataSize > pixelCapacity
+        || !ReadFile(fileHandle, pixels, g_mapPixelDataSize, &bytesRead, NULL) || bytesRead != g_mapPixelDataSize)
+    {
+        CloseHandle(fileHandle);
+        m_service->TextureSlotUnused(texIndex);
+        return 0;
+    }
     CloseHandle(fileHandle);
 
     m_service->TextureSlotUnused(texIndex);
@@ -488,16 +548,16 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             {
                 cursor.SkipWords(2);
                 m_selectedShipIndex = (int)eventValue;
-                strcpy(m_selectedName, cursor.PeekText());
+                CopyTextBounded(m_selectedName, sizeof(m_selectedName), cursor.PeekText());
                 return 0;
             }
             if (head.command == (dword)m_ourMenu)
             {
                 const char *selectedName = m_selectedName;
-                if (eventValue >= 0)
+                if (eventValue >= 0 && eventValue < TACTIC_SHIP_COUNT_PER_SIDE)
                 {
                     if (strlen(selectedName))
-                        strcpy(m_ourShipNames[eventValue], selectedName);
+                        CopyTextBounded(m_ourShipNames[eventValue], TACTIC_SAVE_SHIP_NAME_CAPACITY, selectedName);
                     else
                         m_ourShipNames[eventValue][0] = 0;
                 }
@@ -506,10 +566,10 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_enemyMenu)
             {
                 const char *selectedName = m_selectedName;
-                if (eventValue >= 0)
+                if (eventValue >= 0 && eventValue < TACTIC_SHIP_COUNT_PER_SIDE)
                 {
                     if (strlen(selectedName))
-                        strcpy(m_enemyShipNames[eventValue], selectedName);
+                        CopyTextBounded(m_enemyShipNames[eventValue], TACTIC_SAVE_SHIP_NAME_CAPACITY, selectedName);
                     else
                         m_enemyShipNames[eventValue][0] = 0;
                 }
@@ -529,7 +589,9 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_weatherSlider)
             {
-                sprintf(textBuffer, "Weather (%s)", g_strWeatherNames[eventValue]);
+                const char *weatherName =
+                    (eventValue >= 0 && eventValue < WEATHER_NAME_COUNT) ? g_strWeatherNames[eventValue] : "";
+                sprintf(textBuffer, "Weather (%s)", weatherName);
                 (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_weatherLabel, -1, "s",
                                               strlen(textBuffer) + 1, textBuffer);
             }
@@ -547,15 +609,33 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_fortSpin)
             {
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_fortSpin, -1, "s",
-                                              strlen(m_forts[eventValue].name) + 1, m_forts[eventValue].name);
-                LoadMap(m_forts[eventValue].className);
+                if (eventValue >= 0 && eventValue < m_fortCount && eventValue < TACTIC_FORT_COUNT)
+                {
+                    (VAPI_SEND_MESSAGE_OF(g_api))(
+                        g_api,
+                        MSG_XWINDOWS_SET_STRING,
+                        m_fortSpin,
+                        -1,
+                        "s",
+                        strlen(m_forts[eventValue].name) + 1,
+                        m_forts[eventValue].name);
+                    LoadMap(m_forts[eventValue].className);
+                }
             }
             if (head.command == (dword)m_nationSpin1 || head.command == (dword)m_nationSpin2
                 || head.command == (dword)m_nationSpin3)
             {
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, head.command, -1, "s",
-                                              strlen(m_nations[eventValue]) + 1, m_nations[eventValue]);
+                if (eventValue >= 0 && eventValue < m_nationCount && eventValue < TACTIC_NATION_CAPACITY)
+                {
+                    (VAPI_SEND_MESSAGE_OF(g_api))(
+                        g_api,
+                        MSG_XWINDOWS_SET_STRING,
+                        head.command,
+                        -1,
+                        "s",
+                        strlen(m_nations[eventValue]) + 1,
+                        m_nations[eventValue]);
+                }
             }
             if (head.command == (dword)m_windButton)
             {
@@ -630,10 +710,10 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_ourMenu)
             {
-                if (value >= 0)
+                if (value >= 0 && value < TACTIC_SHIP_COUNT_PER_SIDE)
                 {
                     if (strlen(g_emptyText5))
-                        strcpy(m_ourShipNames[value], g_emptyText5);
+                        CopyTextBounded(m_ourShipNames[value], TACTIC_SAVE_SHIP_NAME_CAPACITY, g_emptyText5);
                     else
                         m_ourShipNames[value][0] = 0;
                 }
@@ -641,10 +721,10 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_enemyMenu)
             {
-                if (value >= 0)
+                if (value >= 0 && value < TACTIC_SHIP_COUNT_PER_SIDE)
                 {
                     if (strlen(g_emptyText6))
-                        strcpy(m_enemyShipNames[value], g_emptyText6);
+                        CopyTextBounded(m_enemyShipNames[value], TACTIC_SAVE_SHIP_NAME_CAPACITY, g_emptyText6);
                     else
                         m_enemyShipNames[value][0] = 0;
                 }

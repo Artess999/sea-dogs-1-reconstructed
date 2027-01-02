@@ -14,16 +14,25 @@ int TACTIC::LoadIslands()
 
     memset(m_forts, 0, sizeof(m_forts));
     int islandCount = 0;
-    while (1)
+    while (islandCount < TACTIC_FORT_COUNT)
     {
-        const char *name = idf.FindField(islandCount, "name");
-        if (!name)
+        const char *nameField = idf.FindField(islandCount, "name");
+        if (!nameField)
+        {
             break;
+        }
 
         m_forts[islandCount].nation = rand() % 3;
-        strcpy(m_forts[islandCount].className, name);
-        strcpy(m_forts[islandCount].name, idf.FindField(islandCount, "class"));
-        sscanf(idf.FindField(islandCount, "nation"), "%d", &m_forts[islandCount].nation);
+        const char *classField = idf.FindField(islandCount, "class");
+        strncpy(m_forts[islandCount].className, nameField, TACTIC_FORT_CLASS_NAME_CAPACITY - 1);
+        m_forts[islandCount].className[TACTIC_FORT_CLASS_NAME_CAPACITY - 1] = 0;
+        strncpy(m_forts[islandCount].name, classField ? classField : "", TACTIC_FORT_NAME_CAPACITY - 1);
+        m_forts[islandCount].name[TACTIC_FORT_NAME_CAPACITY - 1] = 0;
+        const char *nationField = idf.FindField(islandCount, "nation");
+        if (nationField)
+        {
+            sscanf(nationField, "%d", &m_forts[islandCount].nation);
+        }
         ++islandCount;
     }
 
@@ -265,12 +274,13 @@ static inline int LoadNationsInto(TACTIC *self)
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));
     int nationIndex = 0;
-    while (1)
+    while (nationIndex < TACTIC_NATION_CAPACITY)
     {
         const char *name = idf.FindField(nationIndex, "name");
         if (!name)
             break;
-        strcpy(self->m_nations[nationIndex], name);
+        strncpy(self->m_nations[nationIndex], name, TACTIC_NATION_NAME_CAPACITY - 1);
+        self->m_nations[nationIndex][TACTIC_NATION_NAME_CAPACITY - 1] = 0;
         ++nationIndex;
     }
     idf.Close();

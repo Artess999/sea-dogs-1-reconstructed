@@ -23,10 +23,42 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new MESSAGE_TERMINAL;
 }
 
+static void AppendTraceSafe(void *value)
+{
+    if (g_log)
+    {
+        ((LOG *)g_log)->AppendTrace(value);
+    }
+}
+
+static void CopyTextLine(char *destination, const char *source)
+{
+    strncpy(destination, source, MESSAGE_TERMINAL_TEXT_CAPACITY - 1);
+    destination[MESSAGE_TERMINAL_TEXT_CAPACITY - 1] = 0;
+}
+
+MESSAGE_TERMINAL::MESSAGE_TERMINAL()
+{
+    m_api = 0;
+    m_event = 0;
+    m_renderService = 0;
+    m_secondaryService = 0;
+    m_font = INVALID_FONT;
+    m_player = 0;
+    m_statePlayer = 0;
+    m_lineCount = 0;
+    m_visible = 0;
+    m_keyDown = 0;
+    m_textHeight = 0;
+    memset(m_textLines, 0, sizeof(m_textLines));
+}
+
 MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
 {
-    if (m_font >= 0)
+    if (m_api && m_font >= 0)
+    {
         m_api->ReleaseFontPage(m_font);
+    }
 }
 
 BOOL MESSAGE_TERMINAL::Init(void *_API)
@@ -138,13 +170,13 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalInit);
+        AppendTraceSafe((void *)errorValue);
+        AppendTraceSafe((void *)g_traceMessageTerminalInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalInit);
+        AppendTraceSafe((void *)g_traceMessageTerminalInit);
         throw;
     }
 }
@@ -297,13 +329,13 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalRealize);
+        AppendTraceSafe((void *)errorValue);
+        AppendTraceSafe((void *)g_traceMessageTerminalRealize);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalRealize);
+        AppendTraceSafe((void *)g_traceMessageTerminalRealize);
         throw;
     }
 }
@@ -322,27 +354,31 @@ long MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 if (wParam == VK_OEM_MINUS)
                     m_visible = (m_visible == 0) ? 1 : 0;
 
-                if (g_keytable->Find(0, wParam) == 0x15)
+                if (g_keytable && g_keytable->Find(0, wParam) == 0x15)
+                {
                     m_keyDown = 1;
+                }
 
                 break;
 
             case WM_KEYUP:
-                if (g_keytable->Find(0, wParam) == 0x15)
+                if (g_keytable && g_keytable->Find(0, wParam) == 0x15)
+                {
                     m_keyDown = 0;
+                }
 
                 break;
         }
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageArgs);
+        AppendTraceSafe((void *)errorValue);
+        AppendTraceSafe((void *)g_traceMessageTerminalProcessMessageArgs);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageArgs);
+        AppendTraceSafe((void *)g_traceMessageTerminalProcessMessageArgs);
         throw;
     }
 
@@ -361,20 +397,24 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
         if (head.type != MSG_ENGINE_SET_DATA)
             return 0;
 
+        if (head.id != 0 && head.id < sizeof(MESSAGE_HEAD) + sizeof(dword))
+        {
+            return 0;
+        }
         MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.firstWord;
         char *text = payload->text;
 
         if (m_lineCount < MESSAGE_TERMINAL_TEXT_LINE_COUNT)
         {
-            strcpy(m_textLines[m_lineCount], text);
+            CopyTextLine(m_textLines[m_lineCount], text);
             ++m_lineCount;
         }
         else
         {
             for (long i = 0; i < MESSAGE_TERMINAL_TEXT_LINE_COUNT - 1; ++i)
-                strcpy(m_textLines[i], m_textLines[i + 1]);
+                CopyTextLine(m_textLines[i], m_textLines[i + 1]);
 
-            strcpy(m_textLines[MESSAGE_TERMINAL_TEXT_LINE_COUNT - 1], text);
+            CopyTextLine(m_textLines[MESSAGE_TERMINAL_TEXT_LINE_COUNT - 1], text);
         }
 
         m_textHeight = 0;
@@ -392,13 +432,13 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageData);
+        AppendTraceSafe((void *)errorValue);
+        AppendTraceSafe((void *)g_traceMessageTerminalProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageData);
+        AppendTraceSafe((void *)g_traceMessageTerminalProcessMessageData);
         throw;
     }
 

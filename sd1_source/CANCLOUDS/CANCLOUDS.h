@@ -38,6 +38,7 @@ struct CLOUDS_ORIENTATION
 class CANCLOUDS : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
+    CANCLOUDS();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
     virtual long Realize(dword, long);

@@ -211,3 +211,10 @@ real starts.
   - reccmp --nolib: 17/17 implemented, effective Accuracy/Progress 100.00% (raw 99.935002%; `FIRE1::ProcessMessage` raw 0.988950 is the two-store spill-order tie-break documented in Residues).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #112: Initialize handles/service pointers in constructors and guard destructor releases against NULL services.
+- #113: Initialize the sound-position CVECTOR from m_pos before message dispatch so non-SET_DATA messages do not use stack garbage.
+- #114: Check both GetLight results for NULL, clear m_secondNode on failed second AddLight, and guard Execute m_secondNode dereference.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

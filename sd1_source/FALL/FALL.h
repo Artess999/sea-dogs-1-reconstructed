@@ -36,6 +36,7 @@ struct FALL_POINT
 class FALL : public GAME_ENTITY
 {
 public:
+    FALL();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
     virtual long ProcessMessage(LPBYTE pData);

@@ -62,6 +62,7 @@ struct LIGHTNING_QUAD
 class LIGHTNING : public GAME_ENTITY
 {
 public:
+    LIGHTNING();
     virtual ~LIGHTNING();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

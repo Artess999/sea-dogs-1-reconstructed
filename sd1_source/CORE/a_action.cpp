@@ -266,8 +266,10 @@ int CORE_ACTION::RunAction(char *text)
             int rem = -1 - (int)pos + remain;
             if (desc < 0)
                 return 0;
-            if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text))
+            if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text, CORE_SCRIPT_ARG_TEXT_CAPACITY))
+            {
                 return 0;
+            }
             ++slot;
             if (slot >= CORE_SCRIPT_ARG_COUNT)
                 return 0;
@@ -275,8 +277,10 @@ int CORE_ACTION::RunAction(char *text)
             if (curType == CORE_ACTION_ARG_ITEM || curType == CORE_ACTION_ARG_GOODS)
             {
                 g_scriptArgs[slot].type = CORE_ACTION_ARG_QUANTITY;
-                if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text))
+                if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text, CORE_SCRIPT_ARG_TEXT_CAPACITY))
+                {
                     return 0;
+                }
                 ++slot;
                 if (slot >= CORE_SCRIPT_ARG_COUNT)
                     return 0;
@@ -401,6 +405,7 @@ int CORE_ACTION::RunAction(char *text)
                             char *fileData = (char *)malloc(size + sizeof(char));
                             if (!fileData)
                             {
+                                CloseHandle(fileHandle);
                                 wsprintfA(m_text, "AP Error on file: %s", firstArg);
                                 LogActionMessage(m_text);
                                 return 1;
@@ -411,6 +416,13 @@ int CORE_ACTION::RunAction(char *text)
                             CloseHandle(fileHandle);
                             wsprintfA(m_text, "RESOURCE\\QUESTS\\english.qst");
                             HANDLE out = CreateFileA(m_text, 0x40000000u, 1u, 0, 4u, 0x80u, 0);
+                            if (out == INVALID_HANDLE_VALUE)
+                            {
+                                free(fileData);
+                                wsprintfA(m_text, "Missing quest file");
+                                LogActionMessage(m_text);
+                                return 1;
+                            }
                             SetFilePointer(out, 0, 0, 2);
                             if (m_currentPlayer)
                                 m_currentPlayer->m_date.Format(m_text);
@@ -455,7 +467,7 @@ int CORE_ACTION::RunAction(char *text)
                     if (player->m_ship.m_hullCur > player->m_ship.m_hullMax)
                         player->m_ship.m_hullCur = player->m_ship.m_hullMax;
                     if (player->m_ship.m_hullMax)
-                        player->m_ship.m_hullRatio = (float)(player->m_ship.m_hullCur / player->m_ship.m_hullMax);
+                        player->m_ship.m_hullRatio = (float)player->m_ship.m_hullCur / (float)player->m_ship.m_hullMax;
                     break;
                 }
                 case CORE_ACTION_ARG_TEAM_HP:
@@ -468,7 +480,7 @@ int CORE_ACTION::RunAction(char *text)
                     if (player->m_ship.m_crewCur > player->m_ship.m_crewMax)
                         player->m_ship.m_crewCur = player->m_ship.m_crewMax;
                     if (player->m_ship.m_crewMax)
-                        player->m_ship.m_crewRatio = (float)(player->m_ship.m_crewCur / player->m_ship.m_crewMax);
+                        player->m_ship.m_crewRatio = (float)player->m_ship.m_crewCur / (float)player->m_ship.m_crewMax;
                     break;
                 }
                 default:
@@ -787,34 +799,46 @@ int CORE_ACTION::RunAction(char *text)
                 {
                     char *dialogSpec = g_scriptArgs[1].text;
                     int firstColon = 0;
-                    if (dialogSpec[0] != ':')
+                    while (dialogSpec[firstColon] && dialogSpec[firstColon] != ':')
                     {
-                        do
-                        {
-                            firstColon++;
-                        } while (dialogSpec[firstColon] != ':');
+                        ++firstColon;
                     }
-                    dialogSpec[firstColon] = 0;
-                    strcpy(dialogName, dialogSpec);
                     int secondColon = firstColon + 1;
-                    char *seg = &dialogSpec[secondColon];
-                    while (dialogSpec[secondColon] != ':')
-                        secondColon++;
-                    dialogSpec[secondColon] = 0;
-                    strcpy(nodeName, seg);
-                    strcpy(linkName, &dialogSpec[secondColon + 1]);
-                    wsprintfA(m_text, "resource\\dialogs\\%s.d", dialogName);
-                    m_dialog.Load(m_text);
-                    m_dialog.SetState(nodeName, linkName, state);
-                    wsprintfA(m_text, "Set DL State: %s.d", dialogName);
-                    if (m_logEnabled)
-                        LogActionMessage(m_text);
-                    wsprintfA(m_text, "Node:link(state) - %s:%s(%d)", nodeName, linkName, state);
-                    if (m_logEnabled)
-                        LogActionMessage(m_text);
-                    amount = m_api->FindEntityByName("dialog_terminal", 0);
-                    if (amount > 0)
-                        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_DIALOG_TERMINAL_RELOAD, amount, 0, 0);
+                    bool validSpec = dialogSpec[firstColon] == ':';
+                    if (validSpec)
+                    {
+                        dialogSpec[firstColon] = 0;
+                        strcpy(dialogName, dialogSpec);
+                        while (dialogSpec[secondColon] && dialogSpec[secondColon] != ':')
+                        {
+                            ++secondColon;
+                        }
+                        validSpec = dialogSpec[secondColon] == ':';
+                    }
+                    if (validSpec)
+                    {
+                        dialogSpec[secondColon] = 0;
+                        strcpy(nodeName, &dialogSpec[firstColon + 1]);
+                        strcpy(linkName, &dialogSpec[secondColon + 1]);
+                        wsprintfA(m_text, "resource\\dialogs\\%s.d", dialogName);
+                        m_dialog.Load(m_text);
+                        m_dialog.SetState(nodeName, linkName, state);
+                        wsprintfA(m_text, "Set DL State: %s.d", dialogName);
+                        if (m_logEnabled)
+                        {
+                            LogActionMessage(m_text);
+                        }
+                        wsprintfA(m_text, "Node:link(state) - %s:%s(%d)", nodeName, linkName, state);
+                        if (m_logEnabled)
+                        {
+                            LogActionMessage(m_text);
+                        }
+                        amount = m_api->FindEntityByName("dialog_terminal", 0);
+                        if (amount > 0)
+                        {
+                            VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_DIALOG_TERMINAL_RELOAD, amount, 0, 0);
+                        }
+                    }
                 }
             }
             break;
@@ -828,33 +852,54 @@ int CORE_ACTION::RunAction(char *text)
 int CORE_ACTION::ParseLocation(PLAYER_LOCATION *out, char *text)
 {
     int dot = 0;
-    if (*text != '.')
+    while (text[dot] && text[dot] != '.')
     {
-        do
-        {
-            dot++;
-        } while (text[dot] != '.');
+        ++dot;
     }
+    bool hasType = text[dot] == '.';
     text[dot] = 0;
     strcpy(out->m_name, text);
-    if (!_strcmpi(&text[dot + 1], "void"))
-        out->m_type = PLAYER_LOCATION_TYPE_VOID;
-    if (!_strcmpi(&text[dot + 1], "ship"))
-        out->m_type = PLAYER_LOCATION_TYPE_SHIP;
-    if (!_strcmpi(&text[dot + 1], "street"))
-        out->m_type = PLAYER_LOCATION_TYPE_STREET;
-    if (!_strcmpi(&text[dot + 1], "tavern"))
-        out->m_type = PLAYER_LOCATION_TYPE_TAVERN;
-    if (!_strcmpi(&text[dot + 1], "store"))
-        out->m_type = PLAYER_LOCATION_TYPE_STORE;
-    if (!_strcmpi(&text[dot + 1], "shipyard"))
-        out->m_type = PLAYER_LOCATION_TYPE_SHIPYARD;
-    if (!_strcmpi(&text[dot + 1], "townhall"))
-        out->m_type = PLAYER_LOCATION_TYPE_TOWNHALL;
-    if (!_strcmpi(&text[dot + 1], "reflection"))
-        out->m_type = PLAYER_LOCATION_TYPE_REFLECTION;
-    if (!_strcmpi(&text[dot + 1], "fort"))
-        out->m_type = PLAYER_LOCATION_TYPE_FORT;
+    out->m_type = PLAYER_LOCATION_TYPE_VOID;
+    if (hasType)
+    {
+        const char *typeName = &text[dot + 1];
+        if (!_strcmpi(typeName, "void"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_VOID;
+        }
+        if (!_strcmpi(typeName, "ship"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_SHIP;
+        }
+        if (!_strcmpi(typeName, "street"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_STREET;
+        }
+        if (!_strcmpi(typeName, "tavern"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_TAVERN;
+        }
+        if (!_strcmpi(typeName, "store"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_STORE;
+        }
+        if (!_strcmpi(typeName, "shipyard"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_SHIPYARD;
+        }
+        if (!_strcmpi(typeName, "townhall"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_TOWNHALL;
+        }
+        if (!_strcmpi(typeName, "reflection"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_REFLECTION;
+        }
+        if (!_strcmpi(typeName, "fort"))
+        {
+            out->m_type = PLAYER_LOCATION_TYPE_FORT;
+        }
+    }
     return 1;
 }
 

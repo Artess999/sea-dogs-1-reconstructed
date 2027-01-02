@@ -18,20 +18,7 @@ IDF::IDF()
 
 IDF::~IDF()
 {
-    if (m_hFile)
-        CloseHandle(m_hFile);
-
-    if (m_offsets)
-        free(m_offsets);
-
-    if (m_keys)
-        free(m_keys);
-
-    m_offsets = 0;
-    m_keys = 0;
-    m_hFile = 0;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
+    Close();
 }
 
 int IDF::Open(const char *fileName)
@@ -39,7 +26,10 @@ int IDF::Open(const char *fileName)
     m_hFile = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 
     if (m_hFile == INVALID_HANDLE_VALUE)
+    {
+        m_hFile = 0;
         return 0;
+    }
 
     if (!m_hFile)
         goto error;
@@ -52,22 +42,29 @@ int IDF::Open(const char *fileName)
         goto error;
 
     if (!LoadIndex())
+    {
+        Close();
         return 0;
+    }
 
-    strcpy(m_filename, fileName);
+    strncpy(m_filename, fileName, sizeof(m_filename) - 1);
+    m_filename[sizeof(m_filename) - 1] = 0;
     m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
 
 error:
+    Close();
     return 0;
 }
 
 void IDF::Close()
 {
-    if (m_hFile)
+    if (m_hFile && m_hFile != INVALID_HANDLE_VALUE)
+    {
         CloseHandle(m_hFile);
+    }
 
     if (m_offsets)
         free(m_offsets);
@@ -85,10 +82,16 @@ void IDF::Close()
 BOOL IDF::LoadIndex()
 {
     if (m_offsets)
+    {
         free(m_offsets);
+        m_offsets = 0;
+    }
 
     if (m_keys)
+    {
         free(m_keys);
+        m_keys = 0;
+    }
 
     m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
 
@@ -98,7 +101,11 @@ BOOL IDF::LoadIndex()
     m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
 
     if (!m_keys)
+    {
+        free(m_offsets);
+        m_offsets = 0;
         return 0;
+    }
 
     SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, FILE_BEGIN);
 
@@ -125,8 +132,10 @@ BOOL IDF::LoadRecord(int recordIndex)
     if (!handle)
         return 0;
 
-    if (recordIndex >= m_recordCount)
+    if (recordIndex >= m_recordCount || recordIndex < 0)
+    {
         return 0;
+    }
 
     if (!m_offsets)
         return 0;
@@ -139,6 +148,7 @@ BOOL IDF::LoadRecord(int recordIndex)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
+                m_currentRecord = recordIndex;
                 return 1;
             }
         }

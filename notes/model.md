@@ -147,7 +147,6 @@ Facts that make the match:
 With the cursor and `/Ow` the register allocation is identical (`message` in
 `ebx`, payload in `edi`) and all 347 bytes match.
 
-
 ## ICF naming
 
 The catalogue uses the folded/public names exposed by our analysis PDB:
@@ -170,7 +169,6 @@ Reccmp --nolib: MODEL: acc 100.00->99.74 (d=-0.26) rows=18->18 fc=15->15 changed
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x100011d0 match MODEL::ProcessMessage:1.0000->MODEL::ProcessMessage:0.9609
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **15/15**; rows vs `baseline-batchG`: no score regression.
@@ -180,3 +178,9 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **15/15*
 
 - Changed source files: `MODEL.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Original bug fixes (2027-01-02)
+
+- #41: verified target list setup never reads an unwritten slot; regression test captures QueryCollision filter for state bit 0 clear and set.
+- #152: Initialize `m_flags` in the module's GAME_ENTITY constructor so `MODEL::Init` `m_flags |= 0x18` starts from zero instead of heap garbage.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

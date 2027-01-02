@@ -20,7 +20,10 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
         return 0;
     dword fileSize = GetFileSize(fileHandle, 0);
     if (fileSize == INVALID_FILE_SIZE)
+    {
+        CloseHandle(fileHandle);
         return 0;
+    }
     void *chunkData = malloc(fileSize);
     if (!chunkData)
     {
@@ -28,8 +31,13 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
         return 0;
     }
     dword read;
-    ReadFile(fileHandle, chunkData, fileSize, &read, 0);
+    BOOL readOk = ReadFile(fileHandle, chunkData, fileSize, &read, 0);
     CloseHandle(fileHandle);
+    if (!readOk || read != fileSize)
+    {
+        free(chunkData);
+        return 0;
+    }
     WriteFile(hSaveFile, &nameLen, sizeof(nameLen), &read, 0);
     WriteFile(hSaveFile, fileName, nameLen, &read, 0);
     WriteFile(hSaveFile, &fileSize, sizeof(fileSize), &read, 0);
@@ -115,14 +123,14 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
         litCount = 0;
         int k = 0;
         char *cursor = inputData + pos;
-        while (k < 126 && cursor[k] != cursor[k + 1])
+        while (k < 126 && pos + k + 1 < (int)size && cursor[k] != cursor[k + 1])
         {
             ++k;
             ++litCount;
         }
         run = 1;
         int j = 0;
-        while (j < 126 && *cursor == cursor[j + 1])
+        while (j < 126 && pos + j + 1 < (int)size && *cursor == cursor[j + 1])
         {
             ++j;
             ++run;
@@ -171,8 +179,18 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
         goto read_fail;
     {
         CloseHandle(src);
+        if (size < sizeof(dword))
+        {
+            free(compressedData);
+            return 0;
+        }
         dword outSize;
         memcpy(&outSize, compressedData, sizeof(outSize));
+        if (outSize > 0xFFFFFFFFu - CORE_DECOMPRESS_GUARD_BYTES)
+        {
+            free(compressedData);
+            return 0;
+        }
         byte *out = (byte *)malloc(outSize + CORE_DECOMPRESS_GUARD_BYTES);
         if (!out)
         {
@@ -186,20 +204,41 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
         while (pos < (int)size)
         {
             byte tag = compressedData[pos++];
+            length = tag & 0x7F;
             if (tag & 0x80)
             {
-                length = tag & 0x7F;
-                memset(out + outPos, compressedData[pos], length);
-                outPos += length;
+                if (pos >= (int)size)
+                {
+                    free(compressedData);
+                    free(out);
+                    return 0;
+                }
+                dword remaining = outPos < (int)outSize ? outSize - (dword)outPos : 0;
+                dword writeLength = length < remaining ? length : remaining;
+                memset(out + outPos, compressedData[pos], writeLength);
+                outPos += (int)writeLength;
                 ++pos;
             }
             else
             {
-                length = tag & 0x7F;
-                memcpy(out + outPos, compressedData + pos, length);
-                outPos += length;
+                if ((dword)pos + length > size)
+                {
+                    free(compressedData);
+                    free(out);
+                    return 0;
+                }
+                dword remaining = outPos < (int)outSize ? outSize - (dword)outPos : 0;
+                dword writeLength = length < remaining ? length : remaining;
+                memcpy(out + outPos, compressedData + pos, writeLength);
+                outPos += (int)writeLength;
                 pos += length;
             }
+        }
+        if (outPos != (int)outSize)
+        {
+            free(compressedData);
+            free(out);
+            return 0;
         }
         HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
         if (dst == INVALID_HANDLE_VALUE)
@@ -208,7 +247,7 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
             free(out);
             return 0;
         }
-        WriteFile(dst, out, outSize, &got, 0);
+        WriteFile(dst, out, (dword)outPos, &got, 0);
         CloseHandle(dst);
         free(compressedData);
         free(out);
@@ -235,6 +274,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     ++count;
     while (FindNextFileA(findHandle, &findData))
         ++count;
+    FindClose(findHandle);
     WriteFile(hFile, &count, sizeof(count), &written, 0);
     wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\*.d");
     HANDLE dialogFindHandle = FindFirstFileA(ExistingFileName, &findData);
@@ -247,6 +287,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
         wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\%s", findData.cFileName);
         WriteChunk(hFile, ExistingFileName);
     }
+    FindClose(dialogFindHandle);
     return 1;
 }
 
@@ -730,6 +771,7 @@ int LCORE::LoadGame(const char *file)
     HANDLE hFile;
     PLAYER_HEADER *playerHeaders;
     PLAYER_RECORD *saveBuffer;
+    dword saveBufferCapacity;
     int headerIndex;
     int playerIndex;
     int questCount;
@@ -765,7 +807,10 @@ int LCORE::LoadGame(const char *file)
     ReadFile(hFile, &m_playerCount, sizeof(m_playerCount), &read, 0);
     playerHeaders = (PLAYER_HEADER *)malloc(sizeof(PLAYER_HEADER) * m_playerCount);
     if (!playerHeaders)
+    {
+        CloseHandle(hFile);
         return 0;
+    }
     for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
     {
         ReadFile(hFile, &playerHeaders[headerIndex].pointer, sizeof(PLAYER *), &read, 0);
@@ -775,22 +820,44 @@ int LCORE::LoadGame(const char *file)
     if (!m_players)
     {
         free(playerHeaders);
+        CloseHandle(hFile);
         return 0;
     }
     saveBuffer = 0;
+    saveBufferCapacity = 0;
     for (playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
         m_players[playerIndex] = new PLAYER;
         if (!m_players[playerIndex])
         {
+            if (saveBuffer)
+            {
+                free(saveBuffer);
+            }
+            free(playerHeaders);
+            CloseHandle(hFile);
             return 0;
         }
         ReadFile(hFile, &size, sizeof(size), &read, 0);
-        if (!saveBuffer)
+        if (!saveBuffer || size > saveBufferCapacity)
         {
-            saveBuffer = (PLAYER_RECORD *)malloc(size);
-            if (!saveBuffer)
+            PLAYER_RECORD *newSaveBuffer = (PLAYER_RECORD *)malloc(size);
+            if (!newSaveBuffer)
+            {
+                if (saveBuffer)
+                {
+                    free(saveBuffer);
+                }
+                free(playerHeaders);
+                CloseHandle(hFile);
                 return 0;
+            }
+            if (saveBuffer)
+            {
+                free(saveBuffer);
+            }
+            saveBuffer = newSaveBuffer;
+            saveBufferCapacity = size;
         }
         ReadFile(hFile, saveBuffer, size, &read, 0);
         m_players[playerIndex]->LoadFromBuffer(saveBuffer);
@@ -875,8 +942,8 @@ int LCORE::LoadGame(const char *file)
             {
                 WriteFile(questFile, questBuffer, questSize, &read, 0);
                 CloseHandle(questFile);
-                free(questBuffer);
             }
+            free(questBuffer);
         }
     }
     for (disposeIndex = 0; disposeIndex < m_scriptCount; ++disposeIndex)
@@ -921,7 +988,10 @@ int LCORE::LoadGame(const char *file)
             m_loadedLandWorld = 1;
             ReadFile(hFile, &count, sizeof(count), &read, 0);
             if (count >= CORE_TOWN_RECORD_COUNT)
+            {
+                CloseHandle(hFile);
                 return 0;
+            }
             g_townRecordCount = count;
             for (i = 0; i < count; ++i)
             {
@@ -945,10 +1015,16 @@ int LCORE::LoadGame(const char *file)
             m_loadedSeaWorld = 1;
             ReadFile(hFile, &count, sizeof(count), &read, 0);
             if (count >= CORE_SEA_RECORD_COUNT)
+            {
+                CloseHandle(hFile);
                 return 0;
+            }
             g_coreTable.count = count;
             if (!g_coreTable.chars)
+            {
+                CloseHandle(hFile);
                 return 0;
+            }
             for (i = 0; i < count; ++i)
             {
                 seaRecord = &g_coreTable.chars[i];
@@ -960,12 +1036,22 @@ int LCORE::LoadGame(const char *file)
                     seaRecord->active = 1;
                     seaRecord->player = new PLAYER;
                     if (!seaRecord->player)
+                    {
+                        CloseHandle(hFile);
                         return 0;
+                    }
                     seaBuffer = (PLAYER_RECORD *)malloc(size);
+                    if (!seaBuffer)
+                    {
+                        delete seaRecord->player;
+                        seaRecord->player = 0;
+                        seaRecord->active = 0;
+                        CloseHandle(hFile);
+                        return 0;
+                    }
                     ReadFile(hFile, seaBuffer, size, &read, 0);
                     seaRecord->player->LoadFromBuffer(seaBuffer);
-                    if (seaBuffer)
-                        free(seaBuffer);
+                    free(seaBuffer);
                 }
                 else
                 {

@@ -6,10 +6,19 @@ static long g_texture = INVALID_TEXTURE;
 
 MARKER_ELEMENT::MARKER_ELEMENT()
 {
+    m_api = 0;
+    m_service = 0;
     m_dead = 1;
+    m_target = -1;
+    m_offset = 0.0f;
+    m_baseY = 0.0f;
+    m_speed = 0.0f;
     m_angle = 0.0f;
     m_life = 0.0f;
     m_vertex.unk_00 = 0;
+    m_vertex.x = 0.0f;
+    m_vertex.y = 0.0f;
+    m_vertex.z = 0.0f;
     m_vertex.m_frameIndex = 0;
     m_vertex.m_rotation = 0;
     m_vertex.m_size = 0.4f;
@@ -26,6 +35,10 @@ void MARKER_ELEMENT::Spawn(dword targetId)
 
     m_target = targetId;
     m_offset = GetOffset();
+    m_baseY = 0.0f;
+    m_vertex.x = 0.0f;
+    m_vertex.y = 0.0f;
+    m_vertex.z = 0.0f;
     m_speed = 3.3333333f;
     m_dead = 0;
 }
@@ -76,6 +89,9 @@ void MARKER_ELEMENT::UpdatePosition()
 
         if (!node)
         {
+            m_baseY = 0.0f;
+            m_vertex.x = 0.0f;
+            m_vertex.z = 0.0f;
             Kill();
             return;
         }

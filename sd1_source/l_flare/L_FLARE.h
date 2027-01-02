@@ -31,7 +31,32 @@ class L_FLARE : public GAME_ENTITY
 public:
     L_FLARE()
     {
+        for (int textureIndex = 0; textureIndex < LFLARE_TEXTURE_COUNT; ++textureIndex)
+        {
+            m_tex[textureIndex] = INVALID_TEXTURE;
+        }
+        m_sun.x = 0.0f;
+        m_sun.y = 0.0f;
+        m_sun.z = 0.0f;
         m_sunValid = 0;
+        m_baseAlpha = 0.5f;
+        m_fade = 0.0f;
+        m_deltaSeconds = 0.0f;
+        m_lastCenter.x = 0.0f;
+        m_lastCenter.y = 0.0f;
+        m_lastCenter.z = 0.0f;
+        m_alpha = 0.0f;
+        m_screenCenter.x = 0.0f;
+        m_screenCenter.y = 0.0f;
+        m_screenCenter.z = 0.0f;
+        m_sunOffset.x = 0.0f;
+        m_sunOffset.y = 0.0f;
+        m_sunOffset.z = 0.0f;
+        unk_1AC = 0.0f;
+        m_visible = 0;
+        m_view = 0;
+        m_api = 0;
+        m_renderer = 0;
     }
 
     virtual BOOL Init(void *api);

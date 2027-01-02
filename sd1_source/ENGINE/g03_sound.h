@@ -60,6 +60,35 @@ struct MUSIC_ENTRY
     byte m_pad[2];
 };
 
+inline bool IsIniLineTerminator(char ch, const char *buffer, int count)
+{
+    return ch == '\n' && count > 0 && buffer[count - 1] == '\r';
+}
+
+inline void ResetSoundEntryLoadState(SOUND_ENTRY &entry)
+{
+    entry.m_dataSize = 0;
+    entry.m_flags = 0;
+    entry.m_buffers[0] = NULL;
+}
+
+inline void ClearSoundEntryBuffers(SOUND_ENTRY &entry)
+{
+    ResetSoundEntryLoadState(entry);
+    for (int i = 0; i < (int)(ENGINE_SOUND_BUFFER_COUNT); ++i)
+    {
+        entry.m_buffers[i] = NULL;
+    }
+}
+
+inline void CloneSoundVariant(SOUND_ENTRY &source, SOUND_ENTRY &target, int variantIndex)
+{
+    strcpy(target.m_name, source.m_name);
+    strcpy(target.m_fileName, source.m_fileName);
+    target.m_variantIndex = variantIndex;
+    ClearSoundEntryBuffers(target);
+}
+
 class CSOUND;
 
 extern SERVER g_server;

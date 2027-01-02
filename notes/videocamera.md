@@ -299,3 +299,13 @@ and `docs/INDEX.md` were not edited.
 
 - #95: `VIDEO_AVI::Frame` format 4 now reads 32-bpp source pixels (4-byte stride) and writes a 24-bpp destination (3-byte stride) within the allocated frame; covered by `test/behavior/test_avi_frame.cpp`.
 - #96/#401: `VideoCamera::Execute` keeps the desired position when no collision triangle matches, and `Collide`/`Execute` check `GetTrack`/`GetEntity` results for NULL; `VideoCamera` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #51: corrected 16-bpp descriptor green mask write from 0x7F0 to standard RGB565 0x07E0.
+- #97: null-check GetEntity results in Q detach path (fallback to saved camera position) and T ship cycle before reading m_owner.
+- #98: initialized VIDEO_HUD::m_font and other fields, added VideoCamera constructor pointer initialization and guarded destructor SetWatcher against null API/HUD DeleteObject null handle.
+- #99: released m_hMem with GlobalFree when GlobalLock fails in VIDEO_AVI::Open.
+- #400: Init rejects missing layer-1 API2D and null GetTextureDesc; Execute also guards m_api2d before recording.
+- #402: recording 's'/'t' handlers check GetCoreInterface(-1) result; 's' closes writer and clears recording when missing.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

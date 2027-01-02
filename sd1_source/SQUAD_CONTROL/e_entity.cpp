@@ -19,6 +19,19 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SQUAD_CONTROL;
 }
 
+static void RollbackInit(VAPI *api, dword id, dword markerHandle)
+{
+    if ((long)markerHandle >= 0)
+    {
+        api->DeleteEntity(markerHandle);
+    }
+    api->SetEvent(0, id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
+    api->SetEvent(0, id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
+    api->SetEvent(0, id, ENGINE_EVENT_ENTITY_CREATED, 15, 8);
+    api->SetEvent(0, id, ENGINE_EVENT_ENTITY_DELETED, 15, 8);
+    api->SetWatcher(0, id, 1);
+}
+
 BOOL SQUAD_CONTROL::Init(void *_API)
 {
     m_api = (VAPI *)_API;
@@ -41,6 +54,10 @@ BOOL SQUAD_CONTROL::Init(void *_API)
             return 0;
         m_flags |= 1;
         m_playerShip = (PLAYER *)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_GET_PLAYER, 5, m_id, 0));
+        if (!m_playerShip)
+        {
+            return 0;
+        }
         m_currentShip = (dword)m_playerShip;
         m_rebuildList = 0;
         unk_658A0 = 0;
@@ -121,11 +138,19 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         m_markerHandle = m_api->CreateEntityDefault("marker", 128, 0);
         ENGINE_CONFIG *configData = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!configData)
+        {
+            RollbackInit(m_api, m_id, m_markerHandle);
+            m_markerHandle = 0;
             return 0;
+        }
 
         LOCALIZED_PATH *resolver = new LOCALIZED_PATH(g_pathSuffix, g_pathPrefix, configData->language);
         if (!resolver)
+        {
+            RollbackInit(m_api, m_id, m_markerHandle);
+            m_markerHandle = 0;
             return 0;
+        }
         char infoBuf[256];
 
         for (i = 0; i < SQUAD_ACTION_COUNT; ++i)
@@ -330,10 +355,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             if (m_viewMode >= 3)
                                 m_viewMode = 0;
                             ship = m_playerShip;
-                            flags = m_viewMode << 8;
-                            flags |= ship->m_shipSkills.m_viewState & 0xFFFF00FF;
                             if (ship)
+                            {
+                                flags = m_viewMode << 8;
+                                flags |= ship->m_shipSkills.m_viewState & 0xFFFF00FF;
                                 ship->m_shipSkills.m_viewState = flags;
+                            }
                             break;
                         }
                         case 14:
@@ -483,14 +510,30 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                         }
                                         case SQUAD_COMMAND_BOARDING:
                                             ship = m_playerShip;
-                                            targetObj = ship->m_pointers.m_targetShip;
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 2,
-                                                                          "s", strlen("abordage_loader") + 1,
-                                                                          "abordage_loader");
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, 3, 0, "ll",
-                                                                          ship->m_profile.m_nodeHandle,
-                                                                          targetObj->m_profile.m_nodeHandle);
-                                            m_soundService->PlaySoundByName("GotoBoard", 0, 0);
+                                            if (ship)
+                                            {
+                                                targetObj = ship->m_pointers.m_targetShip;
+                                                if (targetObj)
+                                                {
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                        m_api,
+                                                        MSG_ENGINE_SET_EXCLUSIVE_ENTITY,
+                                                        0,
+                                                        2,
+                                                        "s",
+                                                        strlen("abordage_loader") + 1,
+                                                        "abordage_loader");
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                        m_api,
+                                                        MSG_ENGINE_SET_DATA,
+                                                        3,
+                                                        0,
+                                                        "ll",
+                                                        ship->m_profile.m_nodeHandle,
+                                                        targetObj->m_profile.m_nodeHandle);
+                                                    m_soundService->PlaySoundByName("GotoBoard", 0, 0);
+                                                }
+                                            }
                                             break;
                                         case SQUAD_COMMAND_SAIL_TO:
                                             m_uiMode = 3;
@@ -685,7 +728,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
         playerObj = m_playerShip;
-        stateFlags = playerObj->m_pointers.m_stateFlags;
+        stateFlags = playerObj ? playerObj->m_pointers.m_stateFlags : 0;
         canCommand = 0;
         if ((stateFlags & 2) != 0 && (stateFlags & 0x40) != 0)
             canCommand = 1;

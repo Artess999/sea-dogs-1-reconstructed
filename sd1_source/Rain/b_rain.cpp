@@ -45,9 +45,13 @@ BOOL RAIN::Init(void *api)
 
     long seaId = (long)m_api->FindEntityByName((char *)"sea", 0);
     if (seaId == -1)
-        return -1;
+        return 0;
 
     m_sea = (SEA *)m_api->GetEntity(seaId);
+    if (!m_sea)
+    {
+        return 0;
+    }
 
     m_splashTexture = m_service->LoadTextureResource((dword) "spl_rain.tf");
     if (m_splashTexture < 0)
@@ -68,7 +72,10 @@ BOOL RAIN::Init(void *api)
 
 long RAIN::Realize(dword, long)
 {
-
+    if (!m_api || !m_service || !m_view)
+    {
+        return 0;
+    }
     DrawDrops();
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
@@ -204,6 +211,10 @@ void RAIN::DrawDrops()
 
 long RAIN::Execute(dword delta)
 {
+    if (!m_api || !m_view)
+    {
+        return 0;
+    }
     float deltaSeconds = (float)delta * 0.001f;
     CVECTOR viewPos;
     memcpy(&viewPos, &m_view->m_vecA, sizeof(viewPos));
@@ -240,14 +251,17 @@ long RAIN::Execute(dword delta)
             pos.y = viewPos.y + 2.0f;
             pos.z = viewPos.z + offset.z;
             m_splashes[m_splashCount].pos = pos;
-            m_splashes[m_splashCount].pos.y =
-                m_sea->WaveHeight(m_splashes[m_splashCount].pos.x, m_splashes[m_splashCount].pos.z);
+            if (m_sea)
+            {
+                m_splashes[m_splashCount].pos.y =
+                    m_sea->WaveHeight(m_splashes[m_splashCount].pos.x, m_splashes[m_splashCount].pos.z);
+            }
             m_splashes[m_splashCount].timer = 0;
             ++m_splashCount;
         }
     }
 
-    for (int dropIndex = 0; dropIndex < m_dropCount; ++dropIndex)
+    for (int dropIndex = 0; dropIndex < m_dropCount;)
     {
         m_drops[dropIndex].y -= deltaSeconds * 2.0f;
         if (m_drops[dropIndex].y < 0.0f)
@@ -255,14 +269,22 @@ long RAIN::Execute(dword delta)
             m_drops[dropIndex] = m_drops[m_dropCount - 1];
             --m_dropCount;
         }
+        else
+        {
+            ++dropIndex;
+        }
     }
 
-    for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
+    for (int splashIndex = 0; splashIndex < m_splashCount;)
     {
         if (m_splashes[splashIndex].timer > 400)
         {
             m_splashes[splashIndex] = m_splashes[m_splashCount - 1];
             --m_splashCount;
+        }
+        else
+        {
+            ++splashIndex;
         }
     }
 

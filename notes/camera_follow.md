@@ -242,3 +242,16 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 21/21 implemented, Accuracy/Progress 98.94% (equal baseline; pre-existing `Camera::Execute` 81.67%, `Camera::Move` 96.07% residues unchanged); canonical JSON matches baseline semantically.
   - datacmp: 9 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing Execute/Move residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #22: Initialize `bestPoint` to the current `lookAtPos` before the look-mode edge search so the no-hit path never copies uninitialized stack data into the second trace.
+- #360: Skip collision hits whose entity handle returns null before accessing m_handle/matrix.
+- #361: Check GeometryGroup and output pointers from GetTrack in the Execute look-mode loop; skip invalid parts.
+- #362: Check GetTrack model/vertex/triangle outputs in Camera::trace and return the 999.999 fallback when missing.
+- #363: Guard `entity` before reading `entity->m_owner` in the Ctrl+L loop.
+- #364: Guard `attachedEntity` before matrix access when leaving look mode.
+- #365: Initialize and check GetTrack vertex/index outputs before use in both ProcessMessage overloads (look-mode entry and camera set-target).
+- #366: Check `apiPtr` before `GetLog()`, and reject missing `m_controls` from `MSG_CORE_GET_CONTROLS` in `Init`; the failed-Init constructor/destructor lifecycle is covered under #525; covered by `camera_init_rejects_null_api` and `camera_init_rejects_missing_controls`.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).
+- #525: `Camera` constructor initializes `m_api`/render/sound/coordinator/controls pointers to 0; `~Camera` calls `SetWatcher` only when `m_api` is non-null; covered by `group5_test_camera_follow.cpp` `camera_init_rejects_null_api` deleting after `Init(0)` without api substitution and deletes without helper masks; `CAMERA_FOLLOW` built clean.

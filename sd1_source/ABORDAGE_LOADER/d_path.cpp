@@ -62,9 +62,10 @@ dword LOCALIZED_PATH::GetIniString(const char *appName, const char *keyName, cha
 
 void LOCALIZED_PATH::ResolveIni(char *source)
 {
-    char destination[1024];
-    char keyName[1024];
+    char destination[256];
+    char keyName[256];
     char iniValue[1024];
+    size_t used = 0;
     const char *scan;
 
     memset(destination, 0, sizeof(destination));
@@ -74,16 +75,46 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     {
         do
         {
-            strncat(destination, scan, marker - scan - 1);
+            int prefixLength = (int)(marker - scan) - 1;
+            size_t segmentLength = prefixLength > 0 ? (size_t)prefixLength : 0;
+            size_t remaining = sizeof(destination) - 1 - used;
+            if (segmentLength > remaining)
+            {
+                segmentLength = remaining;
+            }
+            memcpy(destination + used, scan, segmentLength);
+            used += segmentLength;
+            destination[used] = 0;
+
             scan = ExtractToken(marker, keyName, "#");
             GetIniString("main", keyName, iniValue);
-            strcat(destination, iniValue);
+
+            size_t valueLength = strlen(iniValue);
+            remaining = sizeof(destination) - 1 - used;
+            if (valueLength > remaining)
+            {
+                valueLength = remaining;
+            }
+            memcpy(destination + used, iniValue, valueLength);
+            used += valueLength;
+            destination[used] = 0;
+
             marker = FindMarker(scan, "#");
         } while (marker);
 
         if (scan)
-            strcat(destination, scan);
+        {
+            size_t tailLength = strlen(scan);
+            size_t remaining = sizeof(destination) - 1 - used;
+            if (tailLength > remaining)
+            {
+                tailLength = remaining;
+            }
+            memcpy(destination + used, scan, tailLength);
+            used += tailLength;
+            destination[used] = 0;
+        }
 
-        strcpy(source, destination);
+        memcpy(source, destination, used + 1);
     }
 }

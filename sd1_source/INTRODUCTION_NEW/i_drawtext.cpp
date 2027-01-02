@@ -32,10 +32,16 @@ long __cdecl IntroDrawText(FONT *font, char *face, int size, int surface, int x,
     char formattedText[2048];
     va_list va;
 
+    if (!font || !fmt)
+    {
+        return 0;
+    }
     va_start(va, fmt);
     xAligned = 0;
     yAligned = 0;
-    vsprintf(formattedText, fmt, va);
+    _vsnprintf(formattedText, sizeof(formattedText), fmt, va);
+    formattedText[sizeof(formattedText) - 1] = 0;
+    va_end(va);
     fontId = font->GetFont(face, size);
     if (fontId >= 0)
     {
@@ -123,4 +129,5 @@ long __cdecl IntroDrawText(FONT *font, char *face, int size, int surface, int x,
             }
         }
     }
+    return 0;
 }

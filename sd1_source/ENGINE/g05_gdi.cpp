@@ -379,10 +379,14 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
             m_glyphs[first].m_rect.top = 0;
             m_glyphs[first].m_rect.right = size.cx;
             m_glyphs[first].m_rect.bottom = size.cy;
-            m_glyphs[first].m_uv.m_u0 = (float)x / fWidth + halfW;
-            m_glyphs[first].m_uv.m_v0 = (float)y / fHeight + halfW;
-            m_glyphs[first].m_uv.m_u1 = (float)(x + size.cx) / fWidth + halfH;
-            m_glyphs[first].m_uv.m_v1 = (float)(y + size.cy) / fHeight + halfH;
+            SetGlyphAtlasUv(
+                m_glyphs[first].m_uv,
+                (float)x / fWidth,
+                (float)y / fHeight,
+                (float)(x + size.cx) / fWidth,
+                (float)(y + size.cy) / fHeight,
+                halfW,
+                halfH);
 
             x += size.cx + 1;
         }

@@ -8,6 +8,7 @@
 #include "message_cursor.h"
 
 static void __fastcall GenerateHeights(int xMin, int yMin, int xMax, int yMax);
+static int g_heightRefCount = 0;
 
 __declspec(dllexport) Entity *CreateEntity()
 {
@@ -46,25 +47,47 @@ SHELF::SHELF()
     m_mesh.vertices = new SHELF_VERTEX[m_mesh.vertexCount];
     m_mesh.triangles = new SHELF_TRIANGLE[m_mesh.triangleCount];
 
-    g_height = new byte[SHELF_HEIGHTMAP_BYTES];
-    memset(g_height, 0, SHELF_HEIGHTMAP_BYTES);
-    srand(0x777);
-    g_height[0] = 0;
-    GenerateHeights(0, 0, 256, 256);
-
-    byte *heightData = g_height;
-    for (int y = 0; y < SHELF_GRID_SIZE; ++y)
+    if (!g_height)
     {
-        for (int x = 0; x < SHELF_GRID_SIZE; ++x)
+        g_height = new byte[SHELF_HEIGHTMAP_BYTES];
+        if (g_height)
         {
-            heightData[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
-                (byte)((heightData[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)]
-                        + heightData[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)]
-                        + heightData[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)]
-                        + heightData[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)])
-                       >> 2);
+            memset(g_height, 0, SHELF_HEIGHTMAP_BYTES);
+            srand(0x777);
+            g_height[0] = 0;
+            GenerateHeights(0, 0, 256, 256);
+
+            byte *heightData = g_height;
+            for (int y = 0; y < SHELF_GRID_SIZE; ++y)
+            {
+                for (int x = 0; x < SHELF_GRID_SIZE; ++x)
+                {
+                    heightData[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
+                        (byte)((heightData[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)]
+                                + heightData[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)]
+                                + heightData[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)]
+                                + heightData[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)])
+                               >> 2);
+                }
+            }
         }
     }
+    ++g_heightRefCount;
+}
+
+SHELF::~SHELF()
+{
+    if (g_heightRefCount > 0)
+    {
+        --g_heightRefCount;
+    }
+    if (g_heightRefCount == 0 && g_height)
+    {
+        delete[] g_height;
+        g_height = 0;
+    }
+    delete[] m_mesh.vertices;
+    delete[] m_mesh.triangles;
 }
 
 inline CVECTOR MakeZeroVec()
@@ -91,9 +114,18 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     float distance = (float)sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 
     CVECTOR normal;
-    normal.x = deltaX / distance;
-    normal.y = deltaY / distance;
-    normal.z = deltaZ / distance;
+    if (distance > 0.0f)
+    {
+        normal.x = deltaX / distance;
+        normal.y = deltaY / distance;
+        normal.z = deltaZ / distance;
+    }
+    else
+    {
+        normal.x = 0.0f;
+        normal.y = 0.0f;
+        normal.z = 0.0f;
+    }
 
     CVECTOR offset;
     offset.x = cameraPos.x;
@@ -113,6 +145,10 @@ long SHELF::Realize(dword, long)
 {
 
     ENGINE_CAMERA_RECORD *cameraView = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+    if (!cameraView)
+    {
+        return 0;
+    }
     GAME_VECTOR cameraPos = cameraView->m_vecA;
 
     float viewMatrix[16];
@@ -213,9 +249,13 @@ long SHELF::Realize(dword, long)
             float cameraDeltaX = vertex->pos.x - cameraPos.x;
             float cameraDeltaY = vertex->pos.y - cameraPos.y;
             float cameraDeltaZ = vertex->pos.z - cameraPos.z;
-            float fogExponent =
-                (float)sqrt(cameraDeltaX * cameraDeltaX + cameraDeltaY * cameraDeltaY + cameraDeltaZ * cameraDeltaZ)
-                * vertex->pos.y * -0.8f / cameraDeltaY;
+            float fogExponent = 0.0f;
+            if (cameraDeltaY != 0.0f)
+            {
+                fogExponent =
+                    (float)sqrt(cameraDeltaX * cameraDeltaX + cameraDeltaY * cameraDeltaY + cameraDeltaZ * cameraDeltaZ)
+                    * vertex->pos.y * -0.8f / cameraDeltaY;
+            }
             float fogFactor = (float)exp(fogExponent);
             int shade = (int)(fogFactor * 255.0f);
             vertex->color = shade | (shade << 8) | (shade << 16);

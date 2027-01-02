@@ -65,6 +65,10 @@ BOOL TARGET::Init(void *api)
     char pathBuffer[256];
     int size[4];
     ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
+    if (!info)
+    {
+        return 0;
+    }
     if (info)
     {
         int entryIndex = 0;
@@ -191,11 +195,10 @@ BOOL TARGET::Init(void *api)
     if (goodsFile.Open("RESOURCE\\WORLDS\\goods.idf"))
     {
         m_goodsCount = 0;
-        while (1)
+        int recordIndex = 0;
+        while (m_goodsCount < TARGET_GOODS_TYPE_COUNT && goodsFile.FindField(recordIndex, "name"))
         {
-            if (m_goodsCount >= TARGET_GOODS_TYPE_COUNT || !goodsFile.FindField(m_goodsCount, "name"))
-                break;
-            const char *fileName = goodsFile.FindField(m_goodsCount, "filename");
+            const char *fileName = goodsFile.FindField(recordIndex, "filename");
             if (fileName)
             {
                 sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", info->language, fileName);
@@ -209,6 +212,7 @@ BOOL TARGET::Init(void *api)
                 }
                 ++m_goodsCount;
             }
+            ++recordIndex;
         }
         goodsFile.Close();
     }
@@ -222,6 +226,10 @@ void TARGET::UpdateGeometry()
 
     m_api->GetScreenSize(size);
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+    if (!view)
+    {
+        return;
+    }
 
     top = (float)view->m_rect.top;
     Default.m_faces[0].u = 0.0f;

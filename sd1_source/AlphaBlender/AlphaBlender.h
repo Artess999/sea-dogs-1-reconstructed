@@ -132,18 +132,30 @@ public:
         return id;
     }
 
-    __inline void EnsureItemCapacity(dword needed)
+    __inline bool EnsureItemCapacity(dword needed)
     {
         if (needed > m_itemCapacity)
         {
-            m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * m_itemCapacity);
+            dword newCapacity = needed + 32;
+            ALPHABLENDER_ITEM **newItems = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * newCapacity);
+            if (!newItems)
+            {
+                return false;
+            }
+            m_items = newItems;
+            m_itemCapacity = newCapacity;
         }
-        if (needed < m_itemCapacity - 64)
+        else if (m_itemCapacity > 64 && needed < m_itemCapacity - 64)
         {
-            m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * m_itemCapacity);
+            dword newCapacity = needed + 32;
+            ALPHABLENDER_ITEM **newItems = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * newCapacity);
+            if (newItems)
+            {
+                m_items = newItems;
+                m_itemCapacity = newCapacity;
+            }
         }
+        return needed <= m_itemCapacity;
     }
 
     VAPI *m_api;

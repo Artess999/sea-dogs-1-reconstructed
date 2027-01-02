@@ -26,6 +26,12 @@ __declspec(dllexport) Entity *CreateEntity(char *)
     return new RansackEntity;
 }
 
+RansackEntity::RansackEntity()
+{
+    m_cursorImage = -1;
+    m_viewId = (dword)-1;
+}
+
 RansackEntity::~RansackEntity()
 {
     RansackReleaseSurfaces();
@@ -41,7 +47,10 @@ RansackEntity::~RansackEntity()
         delete g_dialogWindow;
     if (g_worldData)
         delete g_worldData;
-    g_api->RemoveCamera(m_viewId);
+    if (g_api && m_viewId != (dword)-1)
+    {
+        g_api->RemoveCamera(m_viewId);
+    }
 }
 
 BOOL RansackEntity::Init(void *api)
@@ -89,6 +98,10 @@ BOOL RansackEntity::Init(void *api)
     RansackSetCurrentSurface(g_mainSurface);
 
     g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
+    if (!g_gameInfo)
+    {
+        return 0;
+    }
 
     char Buffer[256];
     char frameBuffer[256];
@@ -100,7 +113,7 @@ BOOL RansackEntity::Init(void *api)
     }
 
     g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, g_gameInfo->language);
-    g_ransackPath->ReadKey("Common", "PATH", g_pathPrefix);
+    g_ransackPath->ReadKey("Common", "PATH", g_pathPrefix, sizeof(g_pathPrefix));
     m_cursorImage = RansackLoadImage(g_ransackPath->GetKey("Common", "cursor"), g_pathPrefix);
 
     g_worldData = new WORLD_DATA;
@@ -150,11 +163,11 @@ BOOL RansackEntity::Init(void *api)
     g_shadowImage = (dword)RansackLoadImage("trans_137.tga", g_pathPrefix);
     g_whiteImage = (dword)RansackLoadImage("white_137.tga", g_pathPrefix);
 
-    g_ransackPath->ReadKey("Common", "scroll_up", Buffer);
+    g_ransackPath->ReadKey("Common", "scroll_up", Buffer, sizeof(Buffer));
     g_scrollUpNormal = (dword)RansackLoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
     g_scrollUpHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollUpDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
-    g_ransackPath->ReadKey("Common", "scroll_down", Buffer);
+    g_ransackPath->ReadKey("Common", "scroll_down", Buffer, sizeof(Buffer));
     g_scrollDownNormal = (dword)RansackLoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
     g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
@@ -170,21 +183,21 @@ BOOL RansackEntity::Init(void *api)
     return 1;
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4715)
 int __fastcall RansackSwitchScreen(int index)
 {
-    if (index >= 0)
+    if (index < 0)
     {
-        int active = g_activeScreen;
-        g_screenSwitchPending = 1;
-        g_requestedScreen = index;
-        if (active >= 0)
-            return g_screenWindows[g_activeScreen]->Activate();
+        return 0;
     }
+    int active = g_activeScreen;
+    g_screenSwitchPending = 1;
+    g_requestedScreen = index;
+    if (active >= 0)
+    {
+        return g_screenWindows[g_activeScreen]->Activate();
+    }
+    return 1;
 }
-
-#pragma warning(pop)
 
 int __fastcall RansackFindShipIndex(const void *shipObject)
 {

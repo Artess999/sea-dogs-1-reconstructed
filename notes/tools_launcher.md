@@ -217,3 +217,7 @@ span at `0x1000136b`, which is the tail of the `ProcessMessage` jump table
   - reccmp --nolib: 13/13 implemented, Accuracy/Progress 99.033876% (baseline `BuildMenu` 95.68 and `Load` 91.76 residues unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #330: m_handles capacity raised to 7; Execute stores each editor handle at its menu row index (0,1,2,4,5,6), case 3 is an explicit no-op, and Load no longer overwrites slot 0.

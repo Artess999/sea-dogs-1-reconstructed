@@ -12,6 +12,26 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SHIP_EDITOR;
 }
 
+static void CopyTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    if (!source)
+    {
+        source = "";
+    }
+    strncpy(destination, source, capacity - 1);
+    destination[capacity - 1] = 0;
+}
+
+static int ReadFileBlock(FILE *file, void *buffer, int size)
+{
+    memset(buffer, 0, size);
+    return fread(buffer, size, 1, file) == 1;
+}
+
 int SHIP_EDITOR::LoadNameTables()
 {
     IDF idf;
@@ -20,11 +40,11 @@ int SHIP_EDITOR::LoadNameTables()
 
     int recordCount = idf.m_recordCount;
     {
-        for (int goodsIndex = 0; goodsIndex < recordCount; ++goodsIndex)
+        for (int goodsIndex = 0; goodsIndex < recordCount && goodsIndex < PLAYER_GOODS_CAPACITY; ++goodsIndex)
         {
             const char *name = idf.FindField(goodsIndex, "name");
             if (name)
-                strcpy(g_goods[goodsIndex], name);
+                CopyTextBounded(g_goods[goodsIndex], PLAYER_GOODS_NAME_CAPACITY, name);
         }
     }
     idf.Close();
@@ -34,11 +54,11 @@ int SHIP_EDITOR::LoadNameTables()
 
     recordCount = idf.m_recordCount;
     {
-        for (int itemIndex = 0; itemIndex < recordCount; ++itemIndex)
+        for (int itemIndex = 0; itemIndex < recordCount && itemIndex < PLAYER_GOODS_CAPACITY; ++itemIndex)
         {
             const char *name = idf.FindField(itemIndex, "name");
             if (name)
-                strcpy(g_items[itemIndex], name);
+                CopyTextBounded(g_items[itemIndex], PLAYER_GOODS_NAME_CAPACITY, name);
         }
     }
     idf.Close();
@@ -61,12 +81,32 @@ void SHIP_EDITOR::LoadGoods()
         if (!name)
             break;
 
-        strcpy(m_goods[goodIndex].m_name, name);
+        CopyTextBounded(m_goods[goodIndex].m_name, SHIPEDITOR_GOOD_NAME_CAPACITY, name);
         const char *filename = idf.FindField(goodIndex, "filename");
-        sprintf(imageListPath, "RESOURCE\\IMAGES\\GOODS\\%s.txt", filename);
-        sprintf(goodsIconPath, "GOODS\\%s64.tga", filename);
-        sscanf(idf.FindField(goodIndex, "type"), "%d", &m_goods[goodIndex].m_type);
-        sscanf(idf.FindField(goodIndex, "weight"), "%d", &m_goods[goodIndex].m_weight);
+        if (filename)
+        {
+            _snprintf(imageListPath, sizeof(imageListPath), "RESOURCE\\IMAGES\\GOODS\\%s.txt", filename);
+            imageListPath[sizeof(imageListPath) - 1] = 0;
+            _snprintf(goodsIconPath, sizeof(goodsIconPath), "GOODS\\%s64.tga", filename);
+            goodsIconPath[sizeof(goodsIconPath) - 1] = 0;
+        }
+        else
+        {
+            imageListPath[0] = 0;
+            goodsIconPath[0] = 0;
+        }
+        m_goods[goodIndex].m_type = 0;
+        m_goods[goodIndex].m_weight = 0;
+        const char *typeField = idf.FindField(goodIndex, "type");
+        if (typeField)
+        {
+            sscanf(typeField, "%d", &m_goods[goodIndex].m_type);
+        }
+        const char *weightField = idf.FindField(goodIndex, "weight");
+        if (weightField)
+        {
+            sscanf(weightField, "%d", &m_goods[goodIndex].m_weight);
+        }
         ++m_goodsCount;
     }
     idf.Close();
@@ -101,12 +141,12 @@ static inline int LoadNationsInto(SHIP_EDITOR *self)
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));
     int nationIndex = 0;
-    while (1)
+    while (nationIndex < SHIPEDITOR_NATION_COUNT)
     {
         const char *name = idf.FindField(nationIndex, "name");
         if (!name)
             break;
-        strcpy(self->m_nations[nationIndex], name);
+        CopyTextBounded(self->m_nations[nationIndex], SHIPEDITOR_NATION_NAME_CAPACITY, name);
         ++nationIndex;
     }
     idf.Close();
@@ -238,31 +278,50 @@ long SHIP_EDITOR::Execute(dword delta)
 void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword notifyArg)
 {
     char textBuffer[256];
+    textBuffer[0] = 0;
 
     if (control == (dword)m_shipTypeSpin)
     {
-        m_selectedShipIndex = (int)value;
-        GAME_SHIP *ship = &g_world.m_ships[value];
-        sprintf(textBuffer, "%s", ship->m_type);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
-                                      textBuffer);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_crewSpin, -1, "lll", ship->m_maxcrew,
-                                      ship->m_mincrew, ship->m_maxcrew);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_hullSpin, -1, "lll", ship->m_hitpoint, 0,
-                                      ship->m_hitpoint);
+        if (value < (dword)g_world.m_shipCount)
+        {
+            m_selectedShipIndex = (int)value;
+            GAME_SHIP *ship = &g_world.m_ships[value];
+            sprintf(textBuffer, "%s", ship->m_type);
+            (VAPI_SEND_MESSAGE_OF(
+                g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+            (VAPI_SEND_MESSAGE_OF(g_api))(
+                g_api,
+                MSG_ENGINE_SET_PARAMETER,
+                m_crewSpin,
+                -1,
+                "lll",
+                ship->m_maxcrew,
+                ship->m_mincrew,
+                ship->m_maxcrew);
+            (VAPI_SEND_MESSAGE_OF(
+                g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_hullSpin, -1, "lll", ship->m_hitpoint, 0, ship->m_hitpoint);
 
-        dword flags = (dword)ship->m_weaponType;
-        int mode = 0;
-        if (flags & 1)
-            mode = 0;
-        if (flags & 2)
-            mode = 1;
-        if (flags & 4)
-            mode = 2;
-        if (flags & 8)
-            mode = 3;
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weaponSpin, -1, "lll", flags, 0, mode);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_rigSpin, -1, "lll", 1000, 0, 1000);
+            dword flags = (dword)ship->m_weaponType;
+            int mode = 0;
+            if (flags & 1)
+            {
+                mode = 0;
+            }
+            if (flags & 2)
+            {
+                mode = 1;
+            }
+            if (flags & 4)
+            {
+                mode = 2;
+            }
+            if (flags & 8)
+            {
+                mode = 3;
+            }
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weaponSpin, -1, "lll", flags, 0, mode);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_rigSpin, -1, "lll", 1000, 0, 1000);
+        }
     }
 
     if (control == (dword)m_crewSpin)
@@ -338,10 +397,20 @@ void SHIP_EDITOR::UpdateFromControls()
 
     const char *profile = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_TEXT, m_nameEdit, -1, 0);
     if (profile && strlen(profile) > 0)
-        strcpy(g_shipEditorState.m_ship.m_shipName, profile);
+        CopyTextBounded(g_shipEditorState.m_ship.m_shipName, PLAYER_SHIP_NAME_CAPACITY, profile);
 
     m_selectedWorldShip = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_shipTypeSpin, -1, 0);
-    strcpy(g_shipEditorState.m_ship.m_model, g_world.m_ships[m_selectedWorldShip].m_filename);
+    if (m_selectedWorldShip < 0 || m_selectedWorldShip >= g_world.m_shipCount)
+    {
+        m_selectedWorldShip = 0;
+    }
+    if (g_world.m_shipCount > 0)
+    {
+        CopyTextBounded(
+            g_shipEditorState.m_ship.m_model,
+            PLAYER_SHIP_MODEL_CAPACITY,
+            g_world.m_ships[m_selectedWorldShip].m_filename);
+    }
 
     g_shipEditorState.m_profile.m_rankNum =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_playerSkillSpin, -1, 0);
@@ -401,7 +470,11 @@ void SHIP_EDITOR::SaveShip()
         return;
 
     char pathBuffer[256];
-    sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s.shp", name);
+    int pathLength = _snprintf(pathBuffer, sizeof(pathBuffer), "RESOURCE\\SHIPS\\%s.shp", name);
+    if (pathLength < 0 || pathLength >= (int)sizeof(pathBuffer))
+    {
+        return;
+    }
     if (_strcmpi(m_currentShipName, name) != 0)
         m_dirty = 1;
     else
@@ -416,13 +489,14 @@ void SHIP_EDITOR::SaveShip()
         fclose(file);
         if (m_dirty)
         {
-            sprintf(pathBuffer, "%s.shp", name);
+            _snprintf(pathBuffer, sizeof(pathBuffer), "%s.shp", name);
+            pathBuffer[sizeof(pathBuffer) - 1] = 0;
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_list, -1, "s", strlen(pathBuffer) + 1,
                                           pathBuffer);
             m_dirty = 0;
         }
     }
-    strcpy(m_currentShipName, name);
+    CopyTextBounded(m_currentShipName, SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY, name);
 }
 
 void SHIP_EDITOR::LoadShip(const char *name)
@@ -433,14 +507,22 @@ void SHIP_EDITOR::LoadShip(const char *name)
     SaveShip();
 
     char pathBuffer[256];
-    sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", name);
+    int pathLength = _snprintf(pathBuffer, sizeof(pathBuffer), "RESOURCE\\SHIPS\\%s", name);
+    if (pathLength < 0 || pathLength >= (int)sizeof(pathBuffer))
+    {
+        return;
+    }
     FILE *file = fopen(pathBuffer, "r+b");
     if (!file)
         return;
 
-    fread(&g_shipEditorState.m_profile.m_rankNum, sizeof(g_shipEditorState.m_profile.m_rankNum), 1, file);
-    fread(&g_shipEditorState.m_ship, sizeof(g_shipEditorState.m_ship), 1, file);
-    fread(&g_shipEditorState.m_shipSkills, sizeof(g_shipEditorState.m_shipSkills), 1, file);
+    if (!ReadFileBlock(file, &g_shipEditorState.m_profile.m_rankNum, sizeof(g_shipEditorState.m_profile.m_rankNum)))
+    {
+        fclose(file);
+        return;
+    }
+    ReadFileBlock(file, &g_shipEditorState.m_ship, sizeof(g_shipEditorState.m_ship));
+    ReadFileBlock(file, &g_shipEditorState.m_shipSkills, sizeof(g_shipEditorState.m_shipSkills));
     fclose(file);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_nameEdit, -1, "s",
@@ -526,8 +608,12 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 char pathBuffer[256];
                 cursor.SkipWords(3);
-                sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", cursor.PeekText());
-                DeleteFileA(pathBuffer);
+                int pathLength = _snprintf(pathBuffer, sizeof(pathBuffer), "RESOURCE\\SHIPS\\%s", cursor.PeekText());
+                if (pathLength >= 0 && pathLength < (int)sizeof(pathBuffer))
+                {
+                    pathBuffer[sizeof(pathBuffer) - 1] = 0;
+                    DeleteFileA(pathBuffer);
+                }
                 WIN32_FIND_DATAA findData;
                 HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
                 (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_list, -1, 0);

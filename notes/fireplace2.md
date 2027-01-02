@@ -224,3 +224,11 @@ real starts.
 - Retained exceptions: none; `#pragma optimize` uses are documented under Residues.
 - Original-engine bug references: #237-#239 and #408 preserved; GOG patches: none.
 - No code/data-form exceptions remain; acceptance stays 18/18 at 100.00%.
+
+## Original bug fixes (2027-01-02)
+
+- #237: Added `FIREPLACE2` constructor initializing sound/light handles, pointers, and fields; destructor now checks service pointers before calls.
+- #238: `m_node` is initialized, cleared when no light is created, and `Execute` only updates `m_node->m_scale` when `m_node` is non-null.
+- #239: Repeated `MSG_ENGINE_SET_DATA (0x0E)` now removes the previous second light handle before allocating a new one.
+- #408: `GetLight` result is checked before writing light node fields in `ProcessMessage(0x0E)`.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

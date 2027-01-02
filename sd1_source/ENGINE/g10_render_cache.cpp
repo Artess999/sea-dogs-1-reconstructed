@@ -351,6 +351,7 @@ void ENGINE_LIGHT_CACHE::InitLight(ENGINE_LAYER_NODE *node, int layerSlot)
     if (meshId == -1)
         return;
 
+    int originalIndex = cache->GetAnimIndex(meshId);
     int maxCount = cache->SetAnimIndex(meshId, -1);
     int i = 0;
     if (maxCount <= 0)
@@ -380,5 +381,9 @@ void ENGINE_LIGHT_CACHE::InitLight(ENGINE_LAYER_NODE *node, int layerSlot)
                 }
             }
         }
+    }
+    if (originalIndex >= 0)
+    {
+        cache->SetAnimIndex(meshId, originalIndex);
     }
 }

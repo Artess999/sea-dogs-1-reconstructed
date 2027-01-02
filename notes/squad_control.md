@@ -534,3 +534,13 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **84/84**;
   - reccmp --nolib: 84/84 implemented, Accuracy/Progress 99.89% (equal baseline; `SQC_ACTION_ICON::Draw` 94.42%, `SQUAD_CONTROL::CycleCommandNext` 96.74% residues unchanged); canonical JSON matches baseline semantically.
   - datacmp: 26 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #220: Zero-initialize SQC_QUAD faces in constructor and on failed Setup, and skip Draw when service is missing or texture is invalid.
+- #221: Bound SQC_COMMAND::SetText copies to SQUAD_CONTROL_TEXT_CAPACITY with guaranteed NUL terminator.
+- #222: Close handles/free allocations on IDF Open/LoadIndex failures, reject invalid handles in Close, bound filename copy, validate header/record reads, reject negative records, update m_currentRecord on cache hits.
+- #426: Reject NULL m_playerShip in Init and move/guard player dereferences in ProcessMessage, Boarding command, and Realize state flags.
+- #427: Initialize m_api/m_font with INVALID_FONT in SQC_SHIP_DATA/SQC_SHIP_INFO/SQC_COMMAND constructors and guard destructor ReleaseFontPage calls.
+- #428: Roll back marker entity deletion, SetEvent registrations, and SetWatcher when Init fails after creating them.
+- #429: Add explicit return 0 to SQC_SHIP_DATA::Draw paths and fix IDF Close(-1), cache-hit m_currentRecord, and failure cleanup.

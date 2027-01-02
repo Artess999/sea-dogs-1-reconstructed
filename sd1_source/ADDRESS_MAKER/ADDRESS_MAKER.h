@@ -27,6 +27,11 @@ class ADDRESS_MAKER : public Entity, public ENTITY_BASE_FIELDS
 public:
     virtual ~ADDRESS_MAKER()
     {
+        if (!m_api)
+        {
+            return;
+        }
+
         if ((long)m_listHandle >= 0)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_REMOVE_ITEM, (dword)m_xwindowsHandle, (dword)m_listHandle,
                                           "l", m_listHandle);

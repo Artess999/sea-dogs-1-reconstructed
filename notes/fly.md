@@ -106,7 +106,6 @@ Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity` (9),
   (`m_vecA`) is copied into a local `CVECTOR` and the local centre vectors are
   `CVECTOR`, and the sound position reads `centre.v`.
 
-
 - **`CVECTOR` has the original float constructor.** Adding
   `CVECTOR(float ax, float ay, float az)` (plus an empty default constructor)
   and constructing `CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);` in both
@@ -153,8 +152,14 @@ Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity` (9),
 - Changed source files: `Fly.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `Fly.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Original bug fixes (2027-01-02)
+
+- #216: added FLY constructor initializing sound/particle/API fields and guarded destructor ControlSound with m_count > 0 && m_particleService.
+- #217: particle initialization uses m_pos.x/y/z for x/y/z respectively.
+- #218: sound centre vectors use (m_pos.x, m_pos.y, m_pos.z) in ProcessMessage and Execute.
+- `GAME_ENTITY::SetValue` bounds component index before writing `m_pos`/`m_value` (#244).

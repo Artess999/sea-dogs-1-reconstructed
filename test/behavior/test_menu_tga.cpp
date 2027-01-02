@@ -70,6 +70,30 @@ SD1_TEST(save_surface_as_tga_converts_flipped_rows_bottom_up)
     runSurfaceSaveTest(1, true);
 }
 
+SD1_TEST(load_image_cached_clamps_long_path_and_preserves_short_path)
+{
+    FakeApi2D api;
+    g_helperApi2d = &api;
+    g_trackedSurfaceCount = 0;
+    memset(g_surfacePathCache, 0, sizeof(g_surfacePathCache));
+    memset(g_surfacePathCache[1], 'Q', UI_SURFACE_PATH_CAPACITY);
+
+    char longName[201];
+    for (int i = 0; i < 200; ++i)
+        longName[i] = (char)('a' + i % 26);
+    longName[200] = 0;
+
+    SD1_CHECK(LoadImageCached(longName, "") >= 0);
+    SD1_CHECK_INT(g_trackedSurfaceCount, 1);
+    SD1_CHECK_INT((int)strlen(g_surfacePathCache[0]), UI_SURFACE_PATH_CAPACITY - 1);
+    SD1_CHECK_INT((unsigned char)g_surfacePathCache[0][UI_SURFACE_PATH_CAPACITY - 1], 0);
+    SD1_CHECK_INT((unsigned char)g_surfacePathCache[1][0], (unsigned char)'Q');
+
+    g_trackedSurfaceCount = 0;
+    SD1_CHECK(LoadImageCached("short.tga", "") >= 0);
+    SD1_CHECK_STR(g_surfacePathCache[0], "short.tga");
+}
+
 SD1_TEST(save_surface_as_tga_closes_file_on_lock_failure)
 {
     word sourcePixels[8] = {0};

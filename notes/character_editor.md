@@ -366,3 +366,13 @@ only.
   - reccmp --nolib: 44/44 implemented, Accuracy/Progress 99.815725% (pre-existing `PLAYER::CalcExperience` 91.89% residue unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
   - datacmp: 7 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none new; one pre-existing open row unchanged.
+
+## Original bug fixes (2027-01-02)
+
+- #186: Bounded edit-field copies into `m_values` and bounded copies into the 32-byte profile strings (title/name/model/ship/speech/dialog) with guaranteed NUL termination.
+- #187: LoadCharacter validates file size/tag/read byte count, closes the handle on every failure path, frees the buffer on failure, and rejects a failed Deserialize before using serialized data.
+- #188: Validate `m_slotBlock.m_slot + 1` against `g_ranks` bounds before indexing; clear `m_values[11]` and normalize slot to -1 for corrupt values.
+- #189: Initialize `m_rightList = -1` in Init before Build/ShowRelations so ShowRelations does not delete an uninitialized handle.
+- #190: Bound dialog pattern and suffix formatting with `_snprintf` and clamp itemText offset within `suffix`; long names cannot overflow stack buffers.
+- #191: Initialize DeserializeData local `experience` to 3000 so zero-trip rank loop (`m_rankNum <= -1`) stores the deterministic reference default 3000 instead of 0/UB.
+- #469: Apply IDF handle/offset cleanup, invalid handle check, bounded filename copy, negative index rejection, cache current-record update, partial allocation cleanup and FindField load validation.

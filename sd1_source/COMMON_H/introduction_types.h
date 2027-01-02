@@ -45,12 +45,28 @@ struct INTRO_SIZE
 
 #define INTRODUCTION_RECORD_NAME_CAPACITY 256
 #define INTRODUCTION_FONT_NAME_CAPACITY 256
+#define INTRODUCTION_TAB_EXPANSION_CAPACITY 4
 
 class INTRODUCTION : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     INTRODUCTION()
     {
+        m_font = 0;
+        m_surfaceA = -1;
+        m_surfaceB = -1;
+        m_textBox = 0;
+        m_wrapper = 0;
+        m_api = 0;
+        m_dispatch = 0;
+        m_api2d = 0;
+        m_renderApi = 0;
+        m_sound = 0;
+        m_textBuffer = 0;
+        m_texture = -1;
+        m_navId = 0;
+        m_surfaceId = 0;
+        m_recordName[0] = 0;
     }
 
     virtual ~INTRODUCTION();

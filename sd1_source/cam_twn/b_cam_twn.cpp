@@ -40,19 +40,22 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 BOOL CAM_TWN::Init(void *_API)
 {
-    g_log = (LOG *)((VAPI *)_API)->GetLog();
-
     try
     {
         m_api = (VAPI *)_API;
         if (!m_api)
             return 0;
+        g_log = (LOG *)m_api->GetLog();
 
         m_flags = 0x15;
         m_categoryFlags = 5;
 
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+        if (!m_renderService || !m_soundService)
+        {
+            return 0;
+        }
 
         VAPI *systemApi = (VAPI *)m_api->GetCoreInterface(-1);
         if (!systemApi)
@@ -145,9 +148,14 @@ int CAM_TWN::CheckZombi()
         entityId = (int)m_api->FindEntityByName("zombi", 0);
         while (1)
         {
-            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
             if (entityId <= 0)
                 break;
+            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
+            if (!entity)
+            {
+                entityId = (int)m_api->SelectNextEntity();
+                continue;
+            }
 
             if ((m_value[2] - entity->m_pos.z) * (m_value[2] - entity->m_pos.z)
                     + (m_value[0] - entity->m_pos.x) * (m_value[0] - entity->m_pos.x)
@@ -160,9 +168,14 @@ int CAM_TWN::CheckZombi()
         entityId = (int)m_api->FindEntityByName("drunkard", 0);
         while (1)
         {
-            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
             if (entityId <= 0)
                 break;
+            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
+            if (!entity)
+            {
+                entityId = (int)m_api->SelectNextEntity();
+                continue;
+            }
 
             if ((m_value[2] - entity->m_pos.z) * (m_value[2] - entity->m_pos.z)
                     + (m_value[0] - entity->m_pos.x) * (m_value[0] - entity->m_pos.x)
@@ -219,125 +232,167 @@ long CAM_TWN::Execute(dword time)
             if (manId > 0)
             {
                 m_man = (GAME_ENTITY *)m_api->GetEntity((dword)manId);
-                if (!m_positionInitialized)
+                if (m_man)
                 {
-                    m_man = (GAME_ENTITY *)m_api->GetEntity((dword)manId);
-                    m_value[0] = (float)(sin(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.x);
-                    m_value[2] = (float)(cos(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.z);
-                    m_positionInitialized = 1;
-                }
-
-                if (m_cameraLocked)
-                {
-                    m_value[0] = m_value[0] - (m_value[0] - m_man->m_pos.x);
-                    m_value[2] = m_value[2] - (m_value[2] - m_man->m_pos.z);
-                    m_value[1] = m_value[1] - (m_value[1] - 0.7) * 0.1;
-                    m_value[4] = m_man->m_dir.y;
-                    m_value[3] += m_mouseDeltaY;
-                    if (m_value[3] < -3.141592653589793 / 2.0)
-                        m_value[3] = -1.5707964f;
-                    if (m_value[3] > 3.141592653589793 / 4.0)
-                        m_value[3] = 0.7853982f;
-
-                    coords.x = m_value[0];
-                    coords.y = m_value[1];
-                    coords.z = m_value[2];
-                    worldAngles.x = m_value[3];
-                    worldAngles.y = m_value[4];
-                    worldAngles.z = m_value[5];
-                    m_soundService->SetSoundParams(coords, worldAngles);
-                    return 1;
-                }
-                else
-                {
-                    if (m_freePosActive == 0)
+                    if (!m_positionInitialized)
                     {
-                        m_cameraHeight += m_mouseDeltaY;
-                        if (CheckZombi())
-                            m_cameraHeight = 2.0f;
-                        if (m_cameraHeight < 0.6f)
-                            m_cameraHeight = 0.6f;
-                        if (m_cameraHeight > 0.9f)
-                            m_cameraHeight = 0.9f;
+                        m_value[0] = (float)(sin(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.x);
+                        m_value[2] = (float)(cos(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.z);
+                        m_positionInitialized = 1;
+                    }
 
-                        cameraDist = 2.0f;
-                        rayStart.x = m_man->m_pos.x;
-                        rayStart.y = 0.6f;
-                        rayStart.z = m_man->m_pos.z;
-                        rayEnd.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.x);
-                        rayEnd.y = 0.6f;
-                        rayEnd.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.z);
+                    if (m_cameraLocked)
+                    {
+                        m_value[0] = m_value[0] - (m_value[0] - m_man->m_pos.x);
+                        m_value[2] = m_value[2] - (m_value[2] - m_man->m_pos.z);
+                        m_value[1] = m_value[1] - (m_value[1] - 0.7) * 0.1;
+                        m_value[4] = m_man->m_dir.y;
+                        m_value[3] += m_mouseDeltaY;
+                        if (m_value[3] < -3.141592653589793 / 2.0)
+                        {
+                            m_value[3] = -1.5707964f;
+                        }
+                        if (m_value[3] > 3.141592653589793 / 4.0)
+                        {
+                            m_value[3] = 0.7853982f;
+                        }
 
-                        rayHit = m_renderService->TraceModel((dword)&rayStart, (dword)&rayEnd, (dword)&result,
-                                                             (dword)&result, (dword)&result, (dword)&outVec, 1,
-                                                             (dword)context);
-                        if (rayHit <= 1.0f)
-                            cameraDist = (rayHit - 0.15f) * 2.0f;
-                        else
-                            cameraDist = 2.0f;
-                        if (cameraDist < 0.27)
-                            cameraDist = 0.27f;
-
-                        m_manAngle = m_man->m_dir.y;
-                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.x);
-                        m_freePosHeight = 0.0f;
-                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.z);
-                        m_lookAtX = m_man->m_pos.x;
-                        m_lookAtY = 0.7f;
-                        m_lookAtZ = m_man->m_pos.z;
+                        coords.x = m_value[0];
+                        coords.y = m_value[1];
+                        coords.z = m_value[2];
+                        worldAngles.x = m_value[3];
+                        worldAngles.y = m_value[4];
+                        worldAngles.z = m_value[5];
+                        m_soundService->SetSoundParams(coords, worldAngles);
+                        return 1;
                     }
                     else
                     {
-                        m_cameraTargetX = m_savedFreeX;
-                        m_cameraTargetZ = m_savedFreeZ;
-                        m_freePosHeight = 1.1f;
-                        m_cameraHeight = 0.0f;
+                        if (m_freePosActive == 0)
+                        {
+                            m_cameraHeight += m_mouseDeltaY;
+                            if (CheckZombi())
+                            {
+                                m_cameraHeight = 2.0f;
+                            }
+                            if (m_cameraHeight < 0.6f)
+                            {
+                                m_cameraHeight = 0.6f;
+                            }
+                            if (m_cameraHeight > 0.9f)
+                            {
+                                m_cameraHeight = 0.9f;
+                            }
+
+                            cameraDist = 2.0f;
+                            rayStart.x = m_man->m_pos.x;
+                            rayStart.y = 0.6f;
+                            rayStart.z = m_man->m_pos.z;
+                            rayEnd.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.x);
+                            rayEnd.y = 0.6f;
+                            rayEnd.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.z);
+
+                            rayHit = m_renderService->TraceModel(
+                                (dword)&rayStart,
+                                (dword)&rayEnd,
+                                (dword)&result,
+                                (dword)&result,
+                                (dword)&result,
+                                (dword)&outVec,
+                                1,
+                                (dword)context);
+                            if (rayHit <= 1.0f)
+                            {
+                                cameraDist = (rayHit - 0.15f) * 2.0f;
+                            }
+                            else
+                            {
+                                cameraDist = 2.0f;
+                            }
+                            if (cameraDist < 0.27)
+                            {
+                                cameraDist = 0.27f;
+                            }
+
+                            m_manAngle = m_man->m_dir.y;
+                            m_cameraTargetX =
+                                (float)(sin(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.x);
+                            m_freePosHeight = 0.0f;
+                            m_cameraTargetZ =
+                                (float)(cos(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.z);
+                            m_lookAtX = m_man->m_pos.x;
+                            m_lookAtY = 0.7f;
+                            m_lookAtZ = m_man->m_pos.z;
+                        }
+                        else
+                        {
+                            m_cameraTargetX = m_savedFreeX;
+                            m_cameraTargetZ = m_savedFreeZ;
+                            m_freePosHeight = 1.1f;
+                            m_cameraHeight = 0.0f;
+                        }
+
+                        dx = (m_cameraTargetX - m_value[0]) * 0.1f;
+                        distZ = (m_cameraTargetZ - m_value[2]) * 0.1f;
+                        m_value[0] = m_value[0] + dx;
+                        m_value[2] = m_value[2] + distZ;
+                        m_value[1] = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
+
+                        rayStart.x = m_value[0];
+                        rayStart.y = m_value[1] - 0.2f;
+                        rayStart.z = m_value[2];
+                        traceUpper.x = rayStart.x;
+                        traceUpper.z = m_value[2];
+                        traceUpper.y = m_value[1] + 0.25f;
+
+                        rayHit = m_renderService->TraceModel(
+                            (dword)&rayStart,
+                            (dword)&traceUpper,
+                            (dword)&result,
+                            (dword)&result,
+                            (dword)&result,
+                            (dword)&outVec,
+                            1,
+                            (dword)context);
+                        if (rayHit <= 1.0f)
+                        {
+                            m_value[1] = m_value[1] - (traceUpper.y - rayStart.y) * (1.0f - rayHit) * 0.14285715f;
+                        }
+
+                        xyztoaxay(
+                            m_value[0],
+                            m_value[1],
+                            m_value[2],
+                            m_lookAtX,
+                            m_lookAtY,
+                            m_lookAtZ,
+                            &m_value[3],
+                            &m_value[4]);
+
+                        manPos.x = m_man->m_pos.x;
+                        manPos.y = m_man->m_pos.y;
+                        manPos.z = m_man->m_pos.z;
+                        coords.x = m_value[0];
+                        coords.y = m_value[1];
+                        coords.z = m_value[2];
+                        worldAngles.x = m_value[3];
+                        worldAngles.y = m_value[4];
+                        worldAngles.z = m_value[5];
+
+                        cameraDist = (float)sqrt(
+                            (coords.z - manPos.z) * (coords.z - manPos.z)
+                            + (coords.x - manPos.x) * (coords.x - manPos.x));
+                        if (cameraDist < 0.27f)
+                        {
+                            m_value[0] =
+                                (float)(sin(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[0]);
+                            m_value[2] =
+                                (float)(cos(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[2]);
+                        }
                     }
 
-                    dx = (m_cameraTargetX - m_value[0]) * 0.1f;
-                    distZ = (m_cameraTargetZ - m_value[2]) * 0.1f;
-                    m_value[0] = m_value[0] + dx;
-                    m_value[2] = m_value[2] + distZ;
-                    m_value[1] = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
-
-                    rayStart.x = m_value[0];
-                    rayStart.y = m_value[1] - 0.2f;
-                    rayStart.z = m_value[2];
-                    traceUpper.x = rayStart.x;
-                    traceUpper.z = m_value[2];
-                    traceUpper.y = m_value[1] + 0.25f;
-
-                    rayHit =
-                        m_renderService->TraceModel((dword)&rayStart, (dword)&traceUpper, (dword)&result,
-                                                    (dword)&result, (dword)&result, (dword)&outVec, 1, (dword)context);
-                    if (rayHit <= 1.0f)
-                    {
-                        m_value[1] = m_value[1] - (traceUpper.y - rayStart.y) * (1.0f - rayHit) * 0.14285715f;
-                    }
-
-                    xyztoaxay(m_value[0], m_value[1], m_value[2], m_lookAtX, m_lookAtY, m_lookAtZ, &m_value[3],
-                              &m_value[4]);
-
-                    manPos.x = m_man->m_pos.x;
-                    manPos.y = m_man->m_pos.y;
-                    manPos.z = m_man->m_pos.z;
-                    coords.x = m_value[0];
-                    coords.y = m_value[1];
-                    coords.z = m_value[2];
-                    worldAngles.x = m_value[3];
-                    worldAngles.y = m_value[4];
-                    worldAngles.z = m_value[5];
-
-                    cameraDist = (float)sqrt((coords.z - manPos.z) * (coords.z - manPos.z)
-                                             + (coords.x - manPos.x) * (coords.x - manPos.x));
-                    if (cameraDist < 0.27f)
-                    {
-                        m_value[0] = (float)(sin(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[0]);
-                        m_value[2] = (float)(cos(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[2]);
-                    }
+                    m_soundService->SetSoundParams(coords, worldAngles);
                 }
-
-                m_soundService->SetSoundParams(coords, worldAngles);
             }
         }
 
@@ -497,6 +552,11 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
 
         targetActor = (GAME_ENTITY *)m_api->GetEntity((dword)id1);
         endEntity = (GAME_ENTITY *)m_api->GetEntity((dword)id2);
+        if (!targetActor || !endEntity)
+        {
+            m_freePosActive = 0;
+            return 0.0f;
+        }
 
         endpoint.x = endEntity->m_pos.x - targetActor->m_pos.x;
         endpoint.z = endEntity->m_pos.z - targetActor->m_pos.z;
@@ -549,7 +609,8 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
             m_freePosActive = 0;
         m_savedFreeX = scanPoint.x;
         m_savedFreeZ = scanPoint.z;
-        return probeAngles[sampleIndex] + 3.141592653589793;
+        float freeAngle = (sampleIndex < CAM_TWN_PROBE_ANGLE_COUNT) ? probeAngles[sampleIndex] : secondPos.x;
+        return freeAngle + 3.141592653589793;
     }
     catch (char *errorText)
     {

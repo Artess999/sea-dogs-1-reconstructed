@@ -1,6 +1,7 @@
 #ifndef _DIALOG_EDITOR_H_
 #define _DIALOG_EDITOR_H_
 
+#include <windows.h>
 #include "d_types.h"
 #include "entity.h"
 #include "entity_base.h"

@@ -15,6 +15,7 @@
 class FAKEL2 : public GAME_ENTITY
 {
 public:
+    FAKEL2();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
     virtual long Realize(dword, long);
@@ -22,10 +23,14 @@ public:
 
     virtual ~FAKEL2()
     {
-        if (m_fireHandle >= 0)
+        if (m_effectService && m_fireHandle >= 0)
+        {
             m_effectService->ControlSound(m_fireHandle, 0);
-        if (m_spawnHandle >= 0)
+        }
+        if (m_renderService && m_spawnHandle >= 0)
+        {
             m_renderService->RemoveLight(m_spawnHandle);
+        }
     }
 
     long m_texture;

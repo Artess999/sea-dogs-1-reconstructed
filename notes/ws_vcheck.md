@@ -137,7 +137,6 @@ Reccmp --nolib: WS_VCHECK: acc 100.00->99.92 (d=-0.08) rows=15->15 fc=13->13 cha
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x100014d0 match WS_VCHECK::ProcessMessage(unsigned char *):1.0000->WS_VCHECK::ProcessMessage(unsigned char *):0.9901
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13**; rows vs `baseline-batchG`: no score regression.
@@ -148,13 +147,20 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13*
 - Changed source files: `WS_VCHECK.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 
-
 ## P5 named constants
 
 - Touched files: `WS_VCHECK.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
 
-
 ## Develop cleanup (2027-01-02)
 
 - `SET_TEXT`/`SET_STRING` use bounded `CopyMessageText` (`COMMON_H/message_text.h`), including negative-length clamping for bug #56 siblings; covered by `test/integration`.
+
+## Original bug fixes (2027-01-02)
+
+- #110: added constructors and Init resets initializing m_current/m_flags/m_lastWidth for VMENU/VCHECK/VRADIO/LIST before any message.
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #146: clamped NOTIFY_STATE count to [0, WS_SELECTION_ITEM_COUNT] before writing m_checked.
+- #383: deliberately removes the two reference preloads (`cloud843.tf`, `sle\medium_fon.tf`) and keeps only `sline.tf` in `m_texture` (possible texture-cache slot side effect is intentionally dropped; reference loaded all three, last one overwrote `m_texture`); covered by `group3_ws_vcheck_fields_texture_and_geometry_are_initialized` (one load, `sline.tf`).
+- #511: constructors and Init zero-initialize rects/clip/area/m_visibleRows/m_hover/row rects before SET_RECT or first mouse/string messages.
+- destructor deletes `ws_background` child (#510).

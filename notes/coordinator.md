@@ -314,3 +314,11 @@ The full `COORDINATOR : Entity` declaration and `COORDINATOR_FLOAT` live in
   - reccmp --nolib: 24/24 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes (2027-01-02)
+
+- #290: `GetValue`/`SetValue` type 2 now copy `CVECTOR` data from/to `m_vecs[index]` rather than `m_ints[index]`.
+- #291: `GetVec3` and `SetVec3` reject null output/input pointers.
+- #292: `Execute` checks `GetLayerData()` and `GetLight()` results before dereferencing them.
+- #293: `Init` fails if the gamma buffer allocation is null and `Execute` skips gamma generation when `m_texbuf` is null.
+- constructor initializes API/service and destructor guards failed-init cleanup (#415).

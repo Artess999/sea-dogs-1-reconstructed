@@ -80,12 +80,20 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     }
     else
     {
-        PLAYER *eventData = reinterpret_cast<PLAYER *>(
-            ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
-        key = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
-                + 365 * eventData->m_date.m_time.m_year)
-               % 0xFFFE)
-              + 1;
+        VAPI *coreApi = (VAPI *)m_api->GetCoreInterface(-1);
+        PLAYER *eventData =
+            coreApi ? reinterpret_cast<PLAYER *>(coreApi->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0)) : 0;
+        if (!eventData)
+        {
+            key = -1;
+        }
+        else
+        {
+            key = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
+                    + 365 * eventData->m_date.m_time.m_year)
+                   % 0xFFFE)
+                  + 1;
+        }
     }
     m_records[slot].key = key;
 
@@ -103,16 +111,21 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     {
         if (m_records[slot].id >= 0)
         {
-            PLAYER *eventData = reinterpret_cast<PLAYER *>(
-                ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
-            dword currentKey = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
-                                 + 365 * eventData->m_date.m_time.m_year)
-                                % 0xFFFE)
-                               + 1;
-            if (m_records[slot].key == currentKey)
+            VAPI *coreApi = (VAPI *)m_api->GetCoreInterface(-1);
+            PLAYER *eventData =
+                coreApi ? reinterpret_cast<PLAYER *>(coreApi->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0)) : 0;
+            if (eventData)
             {
-                m_owner->m_rig.m_rigDamage[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
-                return;
+                dword currentKey = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
+                                     + 365 * eventData->m_date.m_time.m_year)
+                                    % 0xFFFE)
+                                   + 1;
+                if (m_records[slot].key == currentKey)
+                {
+                    m_owner->m_rig.m_rigDamage[slot] =
+                        (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
+                    return;
+                }
             }
         }
         m_owner->m_rig.m_rigDamage[slot] = 0;
@@ -133,8 +146,13 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
     else
     {
-        PLAYER *eventData = reinterpret_cast<PLAYER *>(
-            ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
+        VAPI *coreApi = (VAPI *)m_api->GetCoreInterface(-1);
+        PLAYER *eventData =
+            coreApi ? reinterpret_cast<PLAYER *>(coreApi->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0)) : 0;
+        if (!eventData)
+        {
+            return 0;
+        }
         currentKey = (int)(((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
                              + 365 * eventData->m_date.m_time.m_year)
                             % 0xFFFE)

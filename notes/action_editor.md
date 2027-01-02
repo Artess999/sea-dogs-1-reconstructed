@@ -499,3 +499,18 @@ Reccmp --nolib: Accuracy **99.858156%**, Progress **99.858156%**, Implemented **
   - reccmp --nolib: 47/47 implemented, Accuracy/Progress 99.858156% (baseline `QUEST_FILE::ReadHeader` 93.33 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #3: Removed the overlapping self-copy strcpy(m_name, m_name) after creating the .act/.ql file; bounded surrounding name handling remains.
+- #179: BuildActionContent and LoadActionRecord validate remaining file size, record length against m_buffer capacity and exact ReadFile byte counts before reading.
+- #180: Added capacity-checked AppendDword/AppendBytes helpers and used them for ProcessMessage payload appends, preventing m_buffer overflow.
+- #181: `FormatAction` case `'s'` and `FindFieldOffset` validate string lengths/offsets in unsigned `dword` arithmetic before changing `offset`/`remainingSize` (early return on missing length dword), rejecting high-bit lengths; command/type table indices and output appends are bounded; covered by `action_format_action_and_find_field_offset_reject_malformed_data` (0xC0000000/0xFFFFFFFF/0x80000000 included).
+- #182: LoadRecord closes hFile on loop exhaustion when the requested record index is not found in both editors.
+- #183: QUEST_FILE::SetDirectory/Open and path formatting copy/format into m_dir/m_file/m_path with bounds and explicit NUL termination.
+- #184: `DeleteActionRecord` validates ReadFile results, recordLength against remaining file size while rewriting, and frees `dataBuffer`; covered by `action_delete_record_validates_lengths_and_removes_matching_record` with valid and malformed/truncated record cases and repeated calls.
+- #185: Bounded edit-box m_name copy/extension, filePath and action filenames in BuildActionContent/LoadActionRecord/SaveAction/DeleteActionRecord/BuildMenu, and all dialog/quest list builders.
+- #462: IDF cleans up handles/allocations on Open/LoadIndex failure, avoids CloseHandle(-1), bounds m_filename copy, rejects negative record indices and updates m_currentRecord on cache hits.
+- #463: BuildDialogs/BuildQuests/BuildDialogNodes/BuildDialogLinks copy buffer-derived folder/dialog/link/quest names with m_used and destination bounds; path formats use bounded _snprintf.
+- #464: BuildDialogNodes/Links validate ReadFile results and byte counts, NUL-terminate record data, bound node/entry offsets and copy entries into bounded buffers.
+- #465: Added ACTION_EDITOR constructor and Init initialization of m_building/m_used/m_api.

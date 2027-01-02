@@ -16,10 +16,10 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 BOOL CSmokeContainer::Init(void *_API)
 {
     VAPI *api = (VAPI *)_API;
-    g_log = (LOG *)api->GetLog();
     m_api = api;
     if (!api)
         return 0;
+    g_log = (LOG *)api->GetLog();
 
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
@@ -116,6 +116,11 @@ long CSmokeContainer::Realize(dword delta, long viewIndex)
 
 long CSmokeContainer::Execute(dword delta)
 {
+    if (!m_coord)
+    {
+        return 0;
+    }
+
     float angle = m_coord->GetFloat(1);
     float radius = m_coord->GetFloat(0) * 0.2f;
 

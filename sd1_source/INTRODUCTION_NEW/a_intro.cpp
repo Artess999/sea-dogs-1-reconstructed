@@ -34,7 +34,10 @@ INTRODUCTION::~INTRODUCTION()
     ReleaseSurfaces();
     if (m_font)
         delete m_font;
-    m_api->GetSetTimeScale(1.0f, 0);
+    if (m_api)
+    {
+        m_api->GetSetTimeScale(1.0f, 0);
+    }
     free(m_textBuffer);
 }
 
@@ -50,6 +53,10 @@ BOOL INTRODUCTION::Init(void *api)
 
     m_renderApi = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    if (!m_renderApi || !m_api2d)
+    {
+        return 0;
+    }
     RegisterApi2D(m_api2d);
     m_api->SetWatcher(1, m_id, 0);
     m_sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
@@ -96,7 +103,10 @@ BOOL INTRODUCTION::Init(void *api)
     m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
     m_textBox = 0;
     m_wrapper = new UI_2D(m_api, 0);
-    LoadConfig(-1);
+    if (!LoadConfig(-1))
+    {
+        return 0;
+    }
 
     m_elapsed = 0.0f;
     m_fadeA = 0.0f;
@@ -213,6 +223,10 @@ long INTRODUCTION::Execute(dword delta)
     if (m_scrollDelay <= 0.0f)
     {
         CEdit *tb = m_textBox;
+        if (!tb)
+        {
+            return 0;
+        }
         int limit = tb->m_lineHeight * tb->m_lineCount + m_rectB.bottom + 30;
         float newScroll = (float)tb->m_lineHeight * m_lineSpeed * (float)m_delta * 0.001f + m_scroll;
         m_scroll = newScroll;
@@ -257,6 +271,10 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
     else
     {
         BlitRect(m_surfaceA, m_surfaceB, &m_rectC, 0, 0, 0);
+        if (!m_textBox)
+        {
+            return 1;
+        }
         for (int i = 0; i < m_textBox->m_lineCount; ++i)
         {
             int dy = (int)((double)(m_textBox->m_lineHeight * i + m_rectC.bottom) - m_scroll);
@@ -294,7 +312,7 @@ int INTRODUCTION::LoadConfig(int recordIndex)
         sscanf(fieldValue, "%f,%f,%f,%f", &m_fracLeft, &m_fracTop, &m_fracRight, &m_fracBottom);
     fieldValue = idf.FindField(rec, "font");
     if (fieldValue)
-        sscanf(fieldValue, "%d,%s", &m_fontSize, m_fontName);
+        sscanf(fieldValue, "%d,%255s", &m_fontSize, m_fontName);
     fieldValue = idf.FindField(rec, "rgb1");
     if (fieldValue)
     {
@@ -326,6 +344,11 @@ int INTRODUCTION::LoadConfig(int recordIndex)
 
     CEdit *textBox =
         m_wrapper->CreateTextPanel(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, (dword)this);
+    if (!textBox)
+    {
+        idf.Close();
+        return 0;
+    }
     textBox->m_color = fontColor;
     m_textBox = textBox;
     idf.Close();
@@ -362,8 +385,17 @@ void INTRODUCTION::LoadRecord(const char *name)
                 for (int i = 0; i < m_textBox->m_lineCount; ++i)
                 {
                     float centerX = (left + right) * 0.5f;
-                    strncpy(lineText, m_textBox->m_lines[i].start, m_textBox->m_lines[i].count);
-                    lineText[m_textBox->m_lines[i].count] = 0;
+                    int copyCount = m_textBox->m_lines[i].count;
+                    if (copyCount < 0)
+                    {
+                        copyCount = 0;
+                    }
+                    if (copyCount >= (int)sizeof(lineText))
+                    {
+                        copyCount = (int)sizeof(lineText) - 1;
+                    }
+                    strncpy(lineText, m_textBox->m_lines[i].start, copyCount);
+                    lineText[copyCount] = 0;
                     m_lineIds[i] = (int)CreateManagedSurface(&lineRect);
                     IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i],
                                   (int)(m_textX + centerX), m_textY, 1, 0, 0x80808, "%s", lineText);
@@ -386,7 +418,21 @@ long INTRODUCTION::ProcessMessage(LPBYTE pData)
         case MSG_ENGINE_SET_DATA:
         {
             MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)pData;
-            memcpy(m_recordName, editMessage->text, editMessage->length);
+            dword copyLength = editMessage->length;
+            if (copyLength > INTRODUCTION_RECORD_NAME_CAPACITY - 1)
+            {
+                copyLength = INTRODUCTION_RECORD_NAME_CAPACITY - 1;
+            }
+            if (head.id >= sizeof(MESSAGE_HEAD) + sizeof(dword))
+            {
+                dword available = head.id - sizeof(MESSAGE_HEAD) - sizeof(dword);
+                if (copyLength > available)
+                {
+                    copyLength = available;
+                }
+            }
+            memcpy(m_recordName, editMessage->text, copyLength);
+            m_recordName[copyLength] = 0;
             break;
         }
         case MSG_ENGINE_DEACTIVATE_INTERFACE:
@@ -413,6 +459,10 @@ long INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
             return 1;
         case WM_MOUSEWHEEL:
         {
+            if (!m_textBox)
+            {
+                return 1;
+            }
             int wheelDelta = ShortToInt((wParam >> 16) & 0xFFFF);
             m_scrollDelay = 3000.0f;
             float step = (float)wheelDelta * 0.0083333338f;
@@ -439,17 +489,39 @@ char *INTRODUCTION::LoadTextResource(const char *name)
         return 0;
 
     DWORD size = GetFileSize(fileHandle, NULL);
-    char *raw = (char *)malloc(size);
-    char *out = (char *)malloc(sizeof(word) * size);
-    DWORD read;
+    if (size == INVALID_FILE_SIZE || size > (DWORD)-1 / INTRODUCTION_TAB_EXPANSION_CAPACITY - 1)
+    {
+        CloseHandle(fileHandle);
+        return 0;
+    }
+    char *raw = (char *)malloc(size ? size : 1);
+    if (!raw)
+    {
+        CloseHandle(fileHandle);
+        return 0;
+    }
+    char *out = (char *)malloc(INTRODUCTION_TAB_EXPANSION_CAPACITY * size + 1);
+    if (!out)
+    {
+        free(raw);
+        CloseHandle(fileHandle);
+        return 0;
+    }
+    DWORD read = 0;
     ReadFile(fileHandle, raw, size, &read, NULL);
     CloseHandle(fileHandle);
+    if (read != size)
+    {
+        free(raw);
+        free(out);
+        return 0;
+    }
 
     char *src = raw;
     char *dst = out;
     while (size > 0)
     {
-        if ((*src == 10 && src[1] == 13) || (*src == 13 && src[1] == 10))
+        if (size > 1 && ((*src == 10 && src[1] == 13) || (*src == 13 && src[1] == 10)))
         {
             src += INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH;
             size -= INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH;

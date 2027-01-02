@@ -337,7 +337,7 @@ int CEdit::Layout(int, const char *text, int)
                         if (!strchr(g_strTokenDelimiters, prevChar))
                             break;
                     }
-                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                    lineWidth -= glyphs[prevChar].cx;
                     --breakScan;
                     --breakCount;
                     if (breakCount <= 0)
@@ -353,7 +353,7 @@ int CEdit::Layout(int, const char *text, int)
             {
                 while (charCount && lineWidth > maxWidth)
                 {
-                    lineWidth -= glyphs[(unsigned char)*scan].cx;
+                    lineWidth -= glyphs[(unsigned char)*(scan - 1)].cx;
                     --charCount;
                     --scan;
                 }

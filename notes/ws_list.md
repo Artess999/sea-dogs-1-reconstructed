@@ -280,3 +280,12 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18*
 
 - Touched files: `WS_LIST.cpp`, `WS_LIST.h`.
 - `WS_LIST_ROW_CAPACITY` and `WS_LIST_ITEM_TEXT_CAPACITY = 0x40` name both dimensions of `m_items` and `m_rowRects`; text lengths use `sizeof(m_items[0])`; J2 face loops use `sizeof`.
+
+## Original bug fixes (2027-01-02)
+
+- #110: added constructors and Init resets initializing m_current/m_flags/m_lastWidth for VMENU/VCHECK/VRADIO/LIST before any message.
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #319: mouse row scanning clamps count to min(m_count, m_visibleRows, row capacity) and validates computed hover top index.
+- #320: SET_STRING calls UpdateHoverFace with relative visible-row index; face updaters bound against visibleRows.
+- #321: NOTIFY_ACTION requires m_selected in [0, m_count) before indexing m_items and sending notification.
+- #511: constructors and Init zero-initialize rects/clip/area/m_visibleRows/m_hover/row rects before SET_RECT or first mouse/string messages.

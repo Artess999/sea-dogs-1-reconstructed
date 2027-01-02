@@ -24,6 +24,22 @@ static inline CVECTOR ColorToVec(long color)
     return colorVec;
 }
 
+static void AppendTextBounded(char *destination, int capacity, const char *source)
+{
+    if (capacity <= 0)
+    {
+        return;
+    }
+    int length = (int)strlen(destination);
+    int remaining = capacity - 1 - length;
+    if (remaining <= 0)
+    {
+        return;
+    }
+    strncpy(destination + length, source, remaining);
+    destination[capacity - 1] = 0;
+}
+
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new SUN;
@@ -99,10 +115,19 @@ long SUN::Realize(dword, long viewIndex)
     dir.y = scale * phaseY;
     dir.z = scale * phaseZ;
     float length = (float)sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-    float invLength = 1.0f / length;
-    dir.x = invLength * dir.x;
-    dir.y = invLength * dir.y;
-    dir.z = invLength * dir.z;
+    if (length > 0.0f)
+    {
+        float invLength = 1.0f / length;
+        dir.x = invLength * dir.x;
+        dir.y = invLength * dir.y;
+        dir.z = invLength * dir.z;
+    }
+    else
+    {
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 0.0f;
+    }
 
     TEXTURED_VERTEX3 billboardFaces[3];
     char debugText[256];
@@ -198,7 +223,11 @@ long SUN::Realize(dword, long viewIndex)
     m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
 
-    int sunShade = 128 - (int)(lightYC * -25499744.0f / m_sunSize);
+    int sunShade = 0;
+    if (m_sunSize != 0.0f)
+    {
+        sunShade = 128 - (int)(lightYC * -25499744.0f / m_sunSize);
+    }
 
     if (sunShade < 0)
     {
@@ -264,7 +293,11 @@ long SUN::Realize(dword, long viewIndex)
     m_moonSize = preset->m_moonSize;
     float size = m_moonSize;
 
-    int moonShade = 128 - (int)(moonY * -25499744.0f / m_moonSize);
+    int moonShade = 0;
+    if (m_moonSize != 0.0f)
+    {
+        moonShade = 128 - (int)(moonY * -25499744.0f / m_moonSize);
+    }
 
     if (moonShade < 0)
     {
@@ -353,10 +386,10 @@ void SUN::LoadWeatherIni()
     DWORD bytesRead;
     int keyIndex;
     HANDLE fileHandle;
-    char trailingChar;
-    char *lineCursor;
     int lineIndex;
+    int periodValid = 1;
 
+    m_count = 1;
     for (int presetIndex = 0; presetIndex < (int)(SUN_PRESET_COUNT); ++presetIndex)
     {
         for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
@@ -401,33 +434,74 @@ void SUN::LoadWeatherIni()
         return;
 
     keyIndex = 0;
-    ReadFile(fileHandle, indexBuffer, sizeof(indexBuffer[0]), &bytesRead, NULL);
+    if (!ReadFile(fileHandle, indexBuffer, sizeof(indexBuffer[0]), &bytesRead, NULL) || !bytesRead)
+    {
+        CloseHandle(fileHandle);
+        return;
+    }
     if (indexBuffer[0] != '\n')
     {
         char *cursor = indexBuffer;
         do
         {
+            if (keyIndex + 1 >= (int)sizeof(indexBuffer))
+            {
+                char discard;
+                while (ReadFile(fileHandle, &discard, 1, &bytesRead, NULL) && bytesRead == 1 && discard != '\n')
+                {
+                }
+                break;
+            }
             ++cursor;
             ++keyIndex;
-            ReadFile(fileHandle, cursor, sizeof(*cursor), &bytesRead, NULL);
+            if (!ReadFile(fileHandle, cursor, sizeof(*cursor), &bytesRead, NULL) || !bytesRead)
+            {
+                *cursor = 0;
+                break;
+            }
         } while (*cursor != '\n');
     }
-    indexBuffer[keyIndex - 1] = 0;
-    m_presetIndex = (int)strtoul(indexBuffer, &endPtr, 0);
+    if (keyIndex > 0)
+    {
+        indexBuffer[keyIndex - 1] = 0;
+    }
+    else
+    {
+        indexBuffer[0] = 0;
+    }
+    int parsedPresetIndex = (int)strtoul(indexBuffer, &endPtr, 0);
+    if (parsedPresetIndex >= 0 && parsedPresetIndex < SUN_PRESET_COUNT)
+    {
+        m_presetIndex = parsedPresetIndex;
+    }
 
     int keyLength;
     for (;;)
     {
-        lineCursor = inputBuffer - 1;
         keyLength = 0;
         memset(inputBuffer, 0, sizeof(inputBuffer));
         while (1)
         {
+            if (keyLength >= (int)sizeof(inputBuffer) - 1)
+            {
+                char discard;
+                while (ReadFile(fileHandle, &discard, 1, &bytesRead, NULL) && bytesRead == 1 && discard != '\n')
+                {
+                }
+                keyLength = 0;
+                break;
+            }
             if (!ReadFile(fileHandle, &inputBuffer[keyLength], sizeof(inputBuffer[0]), &bytesRead, NULL) || !bytesRead)
                 goto done;
             char inputChar = inputBuffer[keyLength++];
-            if (inputChar == ' ' || inputChar == '\t')
+            if (inputChar == ' ' || inputChar == '\t' || inputChar == '\n')
+            {
                 break;
+            }
+        }
+        if (keyLength == 0)
+        {
+            continue;
         }
         inputBuffer[keyLength - 1] = 0;
         SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
@@ -440,7 +514,17 @@ void SUN::LoadWeatherIni()
                 break;
         }
         if (keyIndex >= SUN_KEY_NAME_COUNT)
+        {
+            char discard;
+            while (ReadFile(fileHandle, &discard, 1, &bytesRead, NULL) && bytesRead == 1 && discard != '\n')
+            {
+            }
+            if (!bytesRead)
+            {
+                goto done;
+            }
             continue;
+        }
 
         while (1)
         {
@@ -454,142 +538,190 @@ void SUN::LoadWeatherIni()
         lineIndex = 0;
         while (1)
         {
-            if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], sizeof(lineCursor[0]), &bytesRead, NULL))
-                goto done;
-            char lineChar = lineCursor[++lineIndex];
-            if (lineChar == '\n' || lineChar == ' ' || lineChar == '\t' || bytesRead != 1)
+            if (lineIndex >= (int)sizeof(inputBuffer) - 1)
             {
-                if (lineCursor[lineIndex] != '\n')
+                char discard;
+                while (ReadFile(fileHandle, &discard, 1, &bytesRead, NULL) && bytesRead == 1 && discard != '\n')
                 {
-                    while (1)
+                }
+                inputBuffer[lineIndex] = 0;
+                break;
+            }
+            if (!ReadFile(fileHandle, &inputBuffer[lineIndex], sizeof(inputBuffer[0]), &bytesRead, NULL))
+            {
+                goto done;
+            }
+            if (!bytesRead)
+            {
+                inputBuffer[lineIndex] = 0;
+                break;
+            }
+            char lineChar = inputBuffer[lineIndex++];
+            if (lineChar == '\n' || lineChar == ' ' || lineChar == '\t')
+            {
+                if (lineChar != '\n')
+                {
+                    char discard;
+                    while (ReadFile(fileHandle, &discard, 1, &bytesRead, NULL) == 1 && bytesRead == 1
+                           && discard != '\n')
                     {
-                        if (ReadFile(fileHandle, &trailingChar, sizeof(trailingChar), &bytesRead, NULL) != 1)
-                            break;
-                        if (bytesRead != 1 || trailingChar == '\n')
-                            break;
                     }
                 }
-                if (lineCursor[lineIndex] == '\n')
-                    lineCursor[lineIndex - 1] = 0;
-                else if (bytesRead == 1)
-                    lineCursor[lineIndex] = 0;
-
-                switch (keyIndex)
+                if (lineChar == '\n')
                 {
-                    case 0:
-                        periodIndex = (int)strtoul(inputBuffer, &endPtr, 0);
-                        m_presets[periodIndex].m_windSpeed = 1.0f;
-                        break;
-                    case 1:
-                        m_presets[periodIndex].m_angle = (float)strtoul(inputBuffer, &endPtr, 0) * 24.0f;
-                        m_presets[periodIndex].m_angle =
-                            (float)(strtod(endPtr + 1, &endPtr) + m_presets[periodIndex].m_angle);
-                        break;
-                    case 2:
-                        m_presets[periodIndex].m_fogColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
-                        m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
-                        m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
-                        break;
-                    case 3:
-                        m_presets[periodIndex].m_fogMax = (int)strtoul(inputBuffer, &endPtr, 0);
-                        break;
-                    case 4:
-                        m_presets[periodIndex].m_fogDensity = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 5:
-                        m_presets[periodIndex].m_ambient = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 6:
-                        m_presets[periodIndex].m_ambientSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
-                        m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
-                        m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
-                        break;
-                    case 7:
-                        m_presets[periodIndex].m_skyBrightArea = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 8:
-                        m_presets[periodIndex].m_directSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
-                        m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
-                        m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
-                        break;
-                    case 9:
-                        m_presets[periodIndex].m_specular = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 10:
-                        m_presets[periodIndex].m_contrast = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 11:
-                        m_presets[periodIndex].m_skySpeed = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 12:
-                        m_presets[periodIndex].m_skyFogNear = (int)strtoul(inputBuffer, &endPtr, 0);
-                        break;
-                    case 13:
-                        m_presets[periodIndex].m_skySpecular = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
-                        m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
-                        m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0);
-                        break;
-                    case 14:
-                        m_presets[periodIndex].m_skyFogFar = (int)strtoul(inputBuffer, &endPtr, 0);
-                        break;
-                    case 15:
-                        m_presets[periodIndex].m_skyColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
-                        m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
-                        m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
-                        break;
-                    case 16:
-                        m_presets[periodIndex].m_skyTile = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 17:
-                        m_presets[periodIndex].m_seaSpeed = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 18:
-                        m_presets[periodIndex].m_seaAmplitude = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 19:
-                        m_presets[periodIndex].m_seaFrequency = (int)strtoul(inputBuffer, &endPtr, 0);
-                        break;
-                    case 20:
-                        m_presets[periodIndex].m_waterTransparency = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 21:
-                        m_presets[periodIndex].m_seaTile = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 22:
-                        m_presets[periodIndex].m_sunSize = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 23:
-                        m_presets[periodIndex].m_moonSize = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 24:
-                        m_presets[periodIndex].m_moonAngle = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    case 25:
-                        m_presets[periodIndex].m_flags = (int)strtoul(inputBuffer, &endPtr, 0);
-                        break;
-                    case 26:
-                        strcat(m_presets[periodIndex].m_textureSun, inputBuffer);
-                        break;
-                    case 27:
-                        strcat(m_presets[periodIndex].m_textureMoon, inputBuffer);
-                        break;
-                    case 28:
-                        strcat(m_presets[periodIndex].m_textureSky, inputBuffer);
-                        break;
-                    case 29:
-                        strcat(m_presets[periodIndex].m_textureSea, inputBuffer);
-                        break;
-                    case 30:
-                        m_presets[periodIndex].m_windSpeed = (float)strtod(inputBuffer, &endPtr);
-                        break;
-                    default:
-                        break;
+                    if (lineIndex >= 2)
+                    {
+                        inputBuffer[lineIndex - 2] = 0;
+                    }
+                    else
+                    {
+                        inputBuffer[0] = 0;
+                    }
+                }
+                else
+                {
+                    inputBuffer[lineIndex - 1] = 0;
                 }
                 break;
             }
         }
+
+        if (keyIndex != 0 && !periodValid)
+        {
+            continue;
+        }
+
+        switch (keyIndex)
+        {
+            case 0:
+            {
+                int parsedPeriod = (int)strtoul(inputBuffer, &endPtr, 0);
+                if (parsedPeriod >= 0 && parsedPeriod < SUN_PRESET_COUNT)
+                {
+                    periodIndex = parsedPeriod;
+                    periodValid = 1;
+                    m_presets[periodIndex].m_windSpeed = 1.0f;
+                }
+                else
+                {
+                    periodValid = 0;
+                }
+            }
+            break;
+            case 1:
+                m_presets[periodIndex].m_angle = (float)strtoul(inputBuffer, &endPtr, 0) * 24.0f;
+                m_presets[periodIndex].m_angle = (float)(strtod(endPtr + 1, &endPtr) + m_presets[periodIndex].m_angle);
+                break;
+            case 2:
+                m_presets[periodIndex].m_fogColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
+                break;
+            case 3:
+                m_presets[periodIndex].m_fogMax = (int)strtoul(inputBuffer, &endPtr, 0);
+                break;
+            case 4:
+                m_presets[periodIndex].m_fogDensity = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 5:
+                m_presets[periodIndex].m_ambient = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 6:
+                m_presets[periodIndex].m_ambientSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
+                break;
+            case 7:
+                m_presets[periodIndex].m_skyBrightArea = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 8:
+                m_presets[periodIndex].m_directSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
+                break;
+            case 9:
+                m_presets[periodIndex].m_specular = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 10:
+                m_presets[periodIndex].m_contrast = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 11:
+                m_presets[periodIndex].m_skySpeed = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 12:
+                m_presets[periodIndex].m_skyFogNear = (int)strtoul(inputBuffer, &endPtr, 0);
+                break;
+            case 13:
+                m_presets[periodIndex].m_skySpecular = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0);
+                break;
+            case 14:
+                m_presets[periodIndex].m_skyFogFar = (int)strtoul(inputBuffer, &endPtr, 0);
+                break;
+            case 15:
+                m_presets[periodIndex].m_skyColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
+                break;
+            case 16:
+                m_presets[periodIndex].m_skyTile = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 17:
+                m_presets[periodIndex].m_seaSpeed = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 18:
+                m_presets[periodIndex].m_seaAmplitude = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 19:
+                m_presets[periodIndex].m_seaFrequency = (int)strtoul(inputBuffer, &endPtr, 0);
+                break;
+            case 20:
+                m_presets[periodIndex].m_waterTransparency = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 21:
+                m_presets[periodIndex].m_seaTile = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 22:
+                m_presets[periodIndex].m_sunSize = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 23:
+                m_presets[periodIndex].m_moonSize = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 24:
+                m_presets[periodIndex].m_moonAngle = (float)strtod(inputBuffer, &endPtr);
+                break;
+            case 25:
+                m_presets[periodIndex].m_flags = (int)strtoul(inputBuffer, &endPtr, 0);
+                break;
+            case 26:
+                AppendTextBounded(m_presets[periodIndex].m_textureSun, WEATHER_TEXTURE_PATH_CAPACITY, inputBuffer);
+                break;
+            case 27:
+                AppendTextBounded(m_presets[periodIndex].m_textureMoon, WEATHER_TEXTURE_PATH_CAPACITY, inputBuffer);
+                break;
+            case 28:
+                AppendTextBounded(m_presets[periodIndex].m_textureSky, WEATHER_TEXTURE_PATH_CAPACITY, inputBuffer);
+                break;
+            case 29:
+                AppendTextBounded(m_presets[periodIndex].m_textureSea, WEATHER_TEXTURE_PATH_CAPACITY, inputBuffer);
+                break;
+            case 30:
+                m_presets[periodIndex].m_windSpeed = (float)strtod(inputBuffer, &endPtr);
+                break;
+            default:
+                break;
+        }
     }
 done:
+    if (periodIndex < 0)
+    {
+        periodIndex = 0;
+    }
+    if (periodIndex >= SUN_PRESET_COUNT)
+    {
+        periodIndex = SUN_PRESET_COUNT - 1;
+    }
     m_count = periodIndex + 1;
     CloseHandle(fileHandle);
 }
@@ -647,19 +779,18 @@ long SUN::ProcessMessage(LPBYTE pData)
             m_flags = messageFields[1].m_dword;
 
             VAPI *iface = (VAPI *)m_api->GetCoreInterface(-1);
-            PLAYER *player;
+            PLAYER *player = 0;
 
             if (iface)
                 player = (PLAYER *)(VAPI_SEND_MESSAGE_OF(iface))(iface, MSG_CORE_GET_PLAYER, 5, 0, 0);
-            else
-                player = (PLAYER *)pData;
 
             if (player != 0)
                 m_time = -(player->m_date.m_time.GetMinute() * 0.016666668f + player->m_date.m_time.GetHour());
 
-            m_cycleDays = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
+            int lastPresetIndex = (m_count > 0 && m_count <= SUN_PRESET_COUNT) ? m_count - 1 : 0;
+            m_cycleDays = (int)ceil(m_presets[lastPresetIndex].m_angle * 0.041666668f);
 
-            while (-m_time >= m_cycleDays * 24.0f)
+            while (m_cycleDays > 0 && -m_time >= m_cycleDays * 24.0f)
             {
                 double oldTime = m_time;
                 float newTime = m_time + m_cycleDays * 24.0f;
@@ -670,7 +801,7 @@ long SUN::ProcessMessage(LPBYTE pData)
             }
 
             int presetIndex = 0;
-            int lastIndex = m_count - 1;
+            int lastIndex = lastPresetIndex;
             float currentTime = -m_time;
 
             if (lastIndex > 0)
@@ -710,18 +841,19 @@ long SUN::ProcessMessage(LPBYTE pData)
             m_speed = messageFields[0].m_float;
             m_flags = messageFields[1].m_dword;
 
-            m_cycleDays = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
+            int lastPresetIndex = (m_count > 0 && m_count <= SUN_PRESET_COUNT) ? m_count - 1 : 0;
+            m_cycleDays = (int)ceil(m_presets[lastPresetIndex].m_angle * 0.041666668f);
 
-            if (-m_time >= m_cycleDays * 24.0f)
+            if (m_cycleDays > 0 && -m_time >= m_cycleDays * 24.0f)
             {
                 do
                 {
                     m_time = m_time + m_cycleDays * 24.0f;
-                } while (-m_time >= m_cycleDays * 24.0f);
+                } while (m_cycleDays > 0 && -m_time >= m_cycleDays * 24.0f);
             }
 
             int presetIndex = 0;
-            int lastIndex = m_count - 1;
+            int lastIndex = lastPresetIndex;
             float currentTime = -m_time;
 
             if (lastIndex > 0)

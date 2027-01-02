@@ -238,3 +238,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   (IDF LoadIndex/LoadRecord/Close, failed-Init destructor, Execute unchecked
   camera/config) preserved.
 - Open questions/residues: none new.
+
+## Original bug fixes (2027-01-02)
+
+- #136: `SelectBehavior8` checks `FindShipIndex` results against -1 before indexing `m_ships`, using zero speed for unknown models.
+- #137: Initialized `scaleX`/`scaleY` in constructor and before computing `width3`/`height3` in `Init`, removing the uninitialized read.
+- #138: `Init` now rejects missing render and node services and only checks the sound service once.
+- #370: Officer loaders check the record/name before zeroing and bound loops to `WORLD_OFFICER_CAPACITY`, so the terminating lookup no longer zeroes an extra record or `m_officerCount`/following fields.
+- #495: SKIP_TIME `IDF` closes/frees on failures, avoids `CloseHandle(-1)`, bounds filename copy, rejects negative indices, updates `m_currentRecord` on cache hits, and frees partial index allocations.
+- #496: Added `SKIP_TIME` constructor initializing world api/node/service pointers and sprite handle; destructor checks node API and world API before calls.
+- #497: `Execute` checks camera record and game config results before dereferencing them.
+- `WORLD_DATA` loaders zero records, bound arrays, parse fractional `firerange` and full `map_cell`, clear nation filename (#62/#65/#313/#345).

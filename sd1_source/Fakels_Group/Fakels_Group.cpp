@@ -42,6 +42,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -56,6 +60,28 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FAKELS_GROUP;
 }
 
+FAKELS_GROUP::FAKELS_GROUP()
+{
+    m_api = 0;
+    m_renderer = 0;
+    m_model = -1;
+    m_animated = 0;
+    m_alive = 0;
+    m_pointCount = 0;
+    m_texture = INVALID_TEXTURE;
+    m_frame = 0;
+    m_time = 0;
+    m_verticalOffset = 0.2f;
+    for (long handleIndex = 0; handleIndex < (int)(FAKELS_GROUP_HANDLE_CAPACITY); ++handleIndex)
+    {
+        m_handles[handleIndex] = -1;
+    }
+    for (long pointIndex = 0; pointIndex < (int)(FAKELS_GROUP_POINT_CAPACITY); ++pointIndex)
+    {
+        m_pointFrames[pointIndex] = FAKELS_GROUP_NO_FRAME;
+    }
+}
+
 BOOL FAKELS_GROUP::Init(void *api)
 {
     m_alive = 0;
@@ -65,19 +91,36 @@ BOOL FAKELS_GROUP::Init(void *api)
     m_animated = 0;
     m_time = 0;
     m_frame = 0;
+    m_texture = INVALID_TEXTURE;
 
     m_api = (VAPI *)api;
+    if (!m_api)
+    {
+        return 0;
+    }
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderer)
+    {
+        return 0;
+    }
     m_flags = 0x13;
 
     for (long handleIndex = 0; handleIndex < (int)(FAKELS_GROUP_HANDLE_CAPACITY); ++handleIndex)
         m_handles[handleIndex] = -1;
-    memset(m_pointFrames, 0, sizeof(m_pointFrames));
+    for (long pointIndex = 0; pointIndex < (int)(FAKELS_GROUP_POINT_CAPACITY); ++pointIndex)
+    {
+        m_pointFrames[pointIndex] = FAKELS_GROUP_NO_FRAME;
+    }
     return 1;
 }
 
 FAKELS_GROUP::~FAKELS_GROUP()
 {
+    if (!m_renderer)
+    {
+        return;
+    }
+
     for (long i = 0; i < (int)(FAKELS_GROUP_HANDLE_CAPACITY); ++i)
     {
         if (m_handles[i] >= 0)
@@ -99,6 +142,10 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
     if (!pData)
         return -1;
+    if (!m_renderer)
+    {
+        return 0;
+    }
 
     head = ((MESSAGE_CURSOR *)pData)->head;
 
@@ -115,7 +162,22 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
         dword nameLength = cursor.PeekWord();
         cursor.SkipBytes(4);
-        memcpy(textureName, cursor.PeekBytes(), nameLength);
+        if (head.id >= sizeof(MESSAGE_HEAD))
+        {
+            byte *messageEnd = (byte *)pData + head.id;
+            byte *nameStart = cursor.PeekBytes();
+            if (nameStart > messageEnd || (dword)(messageEnd - nameStart) < nameLength)
+            {
+                return 0;
+            }
+        }
+        dword copyLength = nameLength;
+        if (copyLength >= sizeof(textureName))
+        {
+            copyLength = sizeof(textureName) - 1;
+        }
+        memcpy(textureName, cursor.PeekBytes(), copyLength);
+        textureName[copyLength] = 0;
         cursor.SkipBytes(nameLength);
 
         exponent = cursor.PeekFloat();
@@ -136,6 +198,10 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
         for (long i = 0; i < frameCount; ++i)
         {
             group = (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData, m_model, i);
+            if (!group)
+            {
+                continue;
+            }
             if (strncmp(group->m_name, tag, 3) != 0)
                 continue;
 
@@ -146,6 +212,7 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
             {
                 CVECTOR posStatic(group->m_center.x, group->m_center.y + m_verticalOffset * 0.5f, group->m_center.z);
                 m_points[m_pointCount] = posStatic;
+                m_pointFrames[m_pointCount] = FAKELS_GROUP_NO_FRAME;
             }
             else
             {
@@ -181,10 +248,13 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
             {
                 RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[m_pointCount]);
 
-                node->pos = m_points[m_pointCount];
-                node->m_exponent = exponent;
-                node->m_scale = scale;
-                node->color = CVECTOR(colour[0], colour[1], colour[2]);
+                if (node)
+                {
+                    node->pos = m_points[m_pointCount];
+                    node->m_exponent = exponent;
+                    node->m_scale = scale;
+                    node->color = CVECTOR(colour[0], colour[1], colour[2]);
+                }
             }
             ++m_pointCount;
         }
@@ -199,6 +269,10 @@ long FAKELS_GROUP::Execute(dword delta)
 {
     if (!m_alive)
         return 0;
+    if (!m_renderer)
+    {
+        return 0;
+    }
 
     m_time += delta;
     if (m_time >= 100)
@@ -216,10 +290,14 @@ long FAKELS_GROUP::Execute(dword delta)
 
         for (long i = 0; i < m_pointCount; ++i)
         {
-            if (m_pointFrames[i])
+            if (m_pointFrames[i] != FAKELS_GROUP_NO_FRAME)
             {
                 GeometryGroup *group = (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData,
                                                                              m_model, m_pointFrames[i]);
+                if (!group)
+                {
+                    continue;
+                }
                 float *matrix = group->m_matrix.m;
                 float *scale = vertexData;
                 CVECTOR point;
@@ -243,7 +321,10 @@ long FAKELS_GROUP::Execute(dword delta)
                 m_points[i] = point;
 
                 RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[i]);
-                node->pos = m_points[i];
+                if (node)
+                {
+                    node->pos = m_points[i];
+                }
             }
         }
     }
@@ -252,11 +333,12 @@ long FAKELS_GROUP::Execute(dword delta)
 
 long FAKELS_GROUP::Realize(dword, long)
 {
-
     if (!m_alive)
         return 0;
-    if (!m_points)
+    if (!m_renderer)
+    {
         return 0;
+    }
 
     m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);

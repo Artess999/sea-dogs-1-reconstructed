@@ -59,7 +59,10 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
         case MSG_ALPHABLENDER_CREATE_ITEM:
         {
             dword newCount = m_itemCount + 1;
-            EnsureItemCapacity(newCount);
+            if (!EnsureItemCapacity(newCount))
+            {
+                return 0;
+            }
             dword id = message->payload.word.firstWord;
             if (!id)
                 id = AllocateId();
@@ -76,17 +79,9 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             }
 
             dword newCount = m_itemCount + 1;
-            if (newCount > m_itemCapacity)
+            if (!EnsureItemCapacity(newCount))
             {
-                ALPHABLENDER_ITEM **oldItems = m_items;
-                m_itemCapacity = newCount + 32;
-                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, sizeof(*oldItems) * m_itemCapacity);
-            }
-            if (newCount < m_itemCapacity - 64)
-            {
-                ALPHABLENDER_ITEM **oldItems = m_items;
-                m_itemCapacity = newCount + 32;
-                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, sizeof(*oldItems) * m_itemCapacity);
+                return 0;
             }
             dword key = message->payload.word.firstWord;
             if (!key)
@@ -163,6 +158,16 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             return 0;
     }
 
+    if (!item)
+    {
+        return 0;
+    }
+    if (m_itemCount >= m_itemCapacity)
+    {
+        delete item;
+        return 0;
+    }
+
     m_items[m_itemCount] = item;
     m_itemCount++;
     return (dword)item;
@@ -170,7 +175,16 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
 
 long AlphaBlender::Realize(dword, long viewportIndex)
 {
+    if (!m_api || !m_service)
+    {
+        return 0;
+    }
+
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));
+    if (!view)
+    {
+        return 0;
+    }
 
     float cosPitch = (float)cos(view->m_vecB.x);
     float *plane = m_render.m_plane;

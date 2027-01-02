@@ -14,6 +14,7 @@
 class FIREPLACE2 : public GAME_ENTITY
 {
 public:
+    FIREPLACE2();
     virtual ~FIREPLACE2();
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);

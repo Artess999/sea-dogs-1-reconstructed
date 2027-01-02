@@ -281,3 +281,7 @@ byte-for-byte at the pre-task reccmp baseline.
 `PLAYER_TIME_TAIL m_timeTail` inside `GAME_DATE` at +0x10C; `PLAYER_RECORD`
 layout is unchanged. ISLAND copies use `m_date.m_timeTail`. CORE 98.88%
 unchanged.
+
+## Original bug fixes (2027-01-02)
+
+- #282: `LCORE::SaveGame` writes an empty player record for ownerless/missing sea entities instead of dereferencing a NULL player.

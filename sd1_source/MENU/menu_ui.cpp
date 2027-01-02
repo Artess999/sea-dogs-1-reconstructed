@@ -47,20 +47,24 @@ void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int
 
 int __fastcall RequestScreenSwitch(int screenIndex)
 {
-    if (screenIndex >= 0)
+    if (screenIndex < 0)
     {
-        g_screenSwitchPending = 1;
-        g_pendingScreen = screenIndex;
-        if (g_currentScreen >= 0)
-            return g_screenWindows[g_currentScreen]->Activate();
+        return 0;
     }
+    g_screenSwitchPending = 1;
+    g_pendingScreen = screenIndex;
+    if (g_currentScreen >= 0)
+    {
+        return g_screenWindows[g_currentScreen]->Activate();
+    }
+    return 1;
 }
 
 int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     const char *found;
-    int valueX;
-    int valueY;
+    int valueX = 0;
+    int valueY = 0;
     int centerX = rect->right / 2;
     int centerY = rect->bottom / 2;
     int x;
@@ -893,9 +897,9 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
                                    int callback, int owner)
 {
     int selector = -1;
-    int xCoord;
-    int yCoord;
-    int bottomCoord;
+    int xCoord = 0;
+    int yCoord = 0;
+    int bottomCoord = 0;
     int xPos;
     int bottom;
     int top;
@@ -908,7 +912,7 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    sscanf(g_menuPath->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_menuPath->GetKey(app, key), "%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 

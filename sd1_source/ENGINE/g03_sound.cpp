@@ -91,32 +91,46 @@ int CSOUND::LoadSound(int variant)
                         chunk.ckid = mmioFOURCC('d', 'a', 't', 'a');
                         if (mmioDescend(hmmio, &chunk, &riff, MMIO_FINDCHUNK) == 0)
                         {
-                            m_sounds[m_currentSound].m_dataSize = chunk.cksize;
-                            m_sounds[m_currentSound].m_flags = 1;
+                            ResetSoundEntryLoadState(m_sounds[m_currentSound]);
                             memset(&m_bufferDesc, 0, sizeof(m_bufferDesc));
                             m_bufferDesc.dwSize = sizeof(DSBUFFERDESC);
                             m_bufferDesc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY
                                                    | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN | DSBCAPS_CTRLFREQUENCY;
                             m_bufferDesc.dwBufferBytes = chunk.cksize;
                             m_bufferDesc.lpwfxFormat = &m_waveFormat;
-                            if (m_dsound->CreateSoundBuffer(&m_bufferDesc, &m_sounds[m_currentSound].m_buffers[0], NULL)
-                                == DS_OK)
+                            IDirectSoundBuffer *soundBuffer = NULL;
+                            if (m_dsound && m_dsound->CreateSoundBuffer(&m_bufferDesc, &soundBuffer, NULL) == DS_OK
+                                && soundBuffer)
                             {
-                                void *audio1;
-                                DWORD bytes1;
-                                void *audio2;
-                                DWORD bytes2;
+                                m_sounds[m_currentSound].m_buffers[0] = soundBuffer;
+                                void *audio1 = NULL;
+                                DWORD bytes1 = 0;
+                                void *audio2 = NULL;
+                                DWORD bytes2 = 0;
+                                bool locked = false;
+                                bool loaded = false;
                                 if (m_sounds[m_currentSound].m_buffers[0]->Lock(0, chunk.cksize, &audio1, &bytes1,
                                                                                 &audio2, &bytes2, 0)
                                     == DS_OK)
                                 {
+                                    locked = true;
                                     if (mmioRead(hmmio, (HPSTR)audio1, chunk.cksize) != -1)
-                                    {
-                                        m_sounds[m_currentSound].m_buffers[0]->Unlock(audio1, bytes1, audio2, bytes2);
-                                        mmioClose(hmmio, 0);
-                                        return 1;
-                                    }
+                                        loaded = true;
                                 }
+                                if (loaded)
+                                {
+                                    m_sounds[m_currentSound].m_buffers[0]->Unlock(audio1, bytes1, audio2, bytes2);
+                                    m_sounds[m_currentSound].m_dataSize = chunk.cksize;
+                                    m_sounds[m_currentSound].m_flags = 1;
+                                    mmioClose(hmmio, 0);
+                                    return 1;
+                                }
+                                if (locked)
+                                {
+                                    m_sounds[m_currentSound].m_buffers[0]->Unlock(audio1, bytes1, audio2, bytes2);
+                                }
+                                m_sounds[m_currentSound].m_buffers[0]->Release();
+                                ResetSoundEntryLoadState(m_sounds[m_currentSound]);
                             }
                             mmioClose(hmmio, 0);
                         }
@@ -277,6 +291,7 @@ char CSOUND::ControlSound(unsigned int id, char start)
             }
         }
     }
+    return 0;
 }
 
 void CSOUND::ReleaseSound(unsigned int id)
@@ -638,7 +653,7 @@ int CSOUND::ReadIniLine(FILE *stream, char *buffer)
             {
                 if (*cursor == ',')
                     *cursor = 0;
-                if (*cursor == '\n' && buffer[count - 1] == '\r')
+                if (IsIniLineTerminator(*cursor, buffer, count))
                 {
                     endOfLine = 1;
                     break;
@@ -668,7 +683,7 @@ dword CSOUND::LoadConfig()
     int i = 0;
     while (i < (int)(ENGINE_SOUND_CAPACITY))
     {
-        m_sounds[i].m_flags = 0;
+        ClearSoundEntryBuffers(m_sounds[i]);
         m_sounds[i].m_variantIndex = 0;
         if (ReadIniLine(stream, buffer))
         {
@@ -679,9 +694,6 @@ dword CSOUND::LoadConfig()
             m_sounds[i].m_variantCount = atoi(&buffer[nameLen + fileNameLen]);
             m_soundCount = i + 1;
         }
-        for (int j = 0; j < (int)(ENGINE_SOUND_BUFFER_COUNT); ++j)
-            m_sounds[i].m_buffers[j] = 0;
-
         int target = 16;
         if (m_sounds[i].m_variantCount > 1)
         {
@@ -690,11 +702,7 @@ dword CSOUND::LoadConfig()
                 target = i + variant;
                 if (target == (int)(ENGINE_SOUND_CAPACITY))
                     break;
-                strcpy(m_sounds[target].m_name, m_sounds[i].m_name);
-                strcpy(m_sounds[target].m_fileName, m_sounds[i].m_fileName);
-                m_sounds[target].m_variantIndex = variant;
-                for (int j = 0; j < (int)(ENGINE_SOUND_BUFFER_COUNT); ++j)
-                    m_sounds[variant].m_buffers[j] = 0;
+                CloneSoundVariant(m_sounds[i], m_sounds[target], variant);
             }
             i = target;
             if (target >= (int)(ENGINE_SOUND_CAPACITY))
@@ -832,8 +840,6 @@ int CSOUND::InitMusic()
     return 0;
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 dword CSOUND::ReleaseStreams()
 {
     if (m_graph)
@@ -857,9 +863,8 @@ dword CSOUND::ReleaseStreams()
         m_basicAudio = NULL;
     }
     m_musicDisabled = 1;
+    return 0;
 }
-
-#pragma warning(pop)
 
 void CSOUND::SetMasterVolume(float factor)
 {

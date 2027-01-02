@@ -7,15 +7,33 @@
 
 WS_BACKGROUND::WS_BACKGROUND()
 {
+    m_id = 0;
+    m_unused08 = 0;
+    m_visible = 0;
+    m_level = -1;
+    m_api = 0;
+    m_service = 0;
+    m_width = 0;
+    m_height = 0;
     m_texture0 = INVALID_TEXTURE;
+    m_texture1 = INVALID_TEXTURE;
+    m_texture2 = INVALID_TEXTURE;
+    m_border = INVALID_TEXTURE;
+    m_font = 0;
+    m_k = 0.0f;
+    m_textOn = 0;
+    m_flags = 0;
+    m_altTexture = 0;
+    m_current = -1;
+    m_enabled = 1;
+    m_widget = 0;
 
     memset(&m_area, 0, sizeof(m_area));
     memset(m_face, 0, sizeof(m_face));
     memset(m_face2, 0, sizeof(m_face2));
+    memset(m_face3, 0, sizeof(m_face3));
+    memset(m_quad, 0, sizeof(m_quad));
     memset(m_text, 0, sizeof(m_text));
-
-    m_current = -1;
-    m_enabled = 1;
 }
 
 BOOL WS_BACKGROUND::Init(void *api)
@@ -261,8 +279,14 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= UI_WIDGET_TEXT_CAPACITY)
+            if (length < 0)
+            {
+                length = 0;
+            }
+            else if (length >= UI_WIDGET_TEXT_CAPACITY)
+            {
                 length = UI_WIDGET_TEXT_CAPACITY - 1;
+            }
 
             memset(m_text, 0, sizeof(m_text));
             memcpy(m_text, cursor.PeekText(), length);

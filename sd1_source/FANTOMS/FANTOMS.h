@@ -24,8 +24,9 @@
 #define FANTOMS_CHECK_NAME_CAPACITY 64
 
 #define FANTOMS_EVENT_SHIP_SLOT_COUNT 24
+#define FANTOMS_EVENT_GROUP_COUNT 2
 #define FANTOMS_SAVED_STATE_COUNT 6
-#define FANTOMS_ACTIVE_SHIP_CAPACITY 16
+#define FANTOMS_ACTIVE_SHIP_CAPACITY (FANTOMS_EVENT_GROUP_COUNT * FANTOMS_EVENT_SHIP_SLOT_COUNT)
 struct FANTOMS_NAME_ROW
 {
     char name[FANTOMS_NAME_CAPACITY];
@@ -37,7 +38,6 @@ extern char g_defaultFieldValue[];
 #include "world_data.h"
 
 #define FANTOMS_GOODS_LIMIT 128
-#define FANTOMS_EVENT_GROUP_COUNT 2
 
 inline const char *WORLD_DATA::GetField(int record, const char *name)
 {
@@ -92,9 +92,12 @@ public:
             ship->RemoveGood(name, cargoCount);
             while (cargoCount > 0)
             {
-                if (CalcWeight(ship) <= m_maxWeight)
-                    break;
                 ship->AddGood(name, 1);
+                if (CalcWeight(ship) > m_maxWeight)
+                {
+                    ship->RemoveGood(name, 1);
+                    break;
+                }
                 --cargoCount;
             }
         }

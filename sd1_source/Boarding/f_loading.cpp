@@ -47,8 +47,19 @@ byte CActorController::LoadActionFile(const char *name)
             {
                 if (m_actionCount >= cap)
                 {
-                    cap += 16;
-                    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, cap * sizeof(BRD_ACTION_ENTRY));
+                    int newCap = cap + 16;
+                    BRD_ACTION_ENTRY *grownActions =
+                        (BRD_ACTION_ENTRY *)realloc(m_actions, newCap * sizeof(BRD_ACTION_ENTRY));
+                    if (!grownActions)
+                    {
+                        if (log)
+                        {
+                            fclose(log);
+                        }
+                        return 0;
+                    }
+                    m_actions = grownActions;
+                    cap = newCap;
                 }
                 m_actions[m_actionCount].id = g_actionDefs[i].id;
                 m_actions[m_actionCount].start_action = (float)atol(start);
@@ -115,10 +126,23 @@ byte CActorController::LoadActionFile(const char *name)
             }
         }
     }
-    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, m_actionCount * sizeof(BRD_ACTION_ENTRY));
+    if (m_actionCount > 0)
+    {
+        BRD_ACTION_ENTRY *shrunkActions =
+            (BRD_ACTION_ENTRY *)realloc(m_actions, m_actionCount * sizeof(BRD_ACTION_ENTRY));
+        if (shrunkActions)
+        {
+            m_actions = shrunkActions;
+        }
+    }
+    else if (m_actions)
+    {
+        free(m_actions);
+        m_actions = 0;
+    }
     if (log)
         fclose(log);
-    return 0;
+    return 1;
 }
 
 void CBoarding::LoadActions(char *name, CActorController *ac)
@@ -291,15 +315,19 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
 
 int CBoarding::LoadMan(PLAYER *player, char *name)
 {
+    int model = -1;
     try
     {
-        int model = (int)m_api->CreateEntityDefault("model", 0, 0);
+        model = (int)m_api->CreateEntityDefault("model", 0, 0);
         if (model < 0)
             return -1;
 
         IDF manFile;
         if (!manFile.Open("resource\\worlds\\characters\\brd_mans.idf"))
+        {
+            m_api->DeleteEntity(model);
             return -1;
+        }
 
         const char *field;
         int index;
@@ -390,12 +418,16 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
                     index = manFile.FindName("span");
                     break;
                 default:
+                    m_api->DeleteEntity(model);
                     return -1;
             }
 
             field = manFile.FindField(index, "model");
             if (!field)
+            {
+                m_api->DeleteEntity(model);
                 return -1;
+            }
             strcpy(name, field);
             field = manFile.FindField(index, "models");
             index = 0;
@@ -423,12 +455,20 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
     }
     catch (int exceptionCode)
     {
+        if (model >= 0)
+        {
+            m_api->DeleteEntity(model);
+        }
         g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw 0;
     }
     catch (...)
     {
+        if (model >= 0)
+        {
+            m_api->DeleteEntity(model);
+        }
         g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw;
     }

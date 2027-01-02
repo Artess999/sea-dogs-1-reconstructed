@@ -422,6 +422,8 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int triangleCount)
     }
     else
     {
+        ::operator delete(m_frontTriangles);
+        m_frontTriangles = 0;
         m_frontChild = 0;
         node->m_front = 0;
     }
@@ -433,6 +435,8 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int triangleCount)
     }
     else
     {
+        ::operator delete(m_backTriangles);
+        m_backTriangles = 0;
         m_backChild = 0;
         node->m_back = 0;
     }

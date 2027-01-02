@@ -23,11 +23,23 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
             m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.secondWord;
 
+            if (!m_world.api)
+            {
+                break;
+            }
+
             m_world.entity1 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity1Id);
             m_world.entity2 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity2Id);
 
             if (!m_world.entity1 || !m_world.entity2)
+            {
+                m_world.entity1 = 0;
+                m_world.entity2 = 0;
+                m_world.shipData1 = 0;
+                m_world.shipData2 = 0;
+                m_world.travelDuration = 1.0f;
                 break;
+            }
 
             m_world.shipData1 = m_world.entity2->m_owner;
             m_world.shipData2 = m_world.entity1->m_owner;
@@ -49,11 +61,18 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
                     : 0.0;
 
             m_world.travelDuration = (m_world.distance - m_world.stopDistance) * 3000.0f;
+            if (!(m_world.travelDuration > 0.0f))
+            {
+                m_world.travelDuration = 1.0f;
+            }
             break;
         }
 
         case MSG_ENGINE_DEACTIVATE_INTERFACE:
-            m_world.api->SetupCursor(2, 0);
+            if (m_world.api)
+            {
+                m_world.api->SetupCursor(2, 0);
+            }
             break;
     }
 

@@ -43,6 +43,10 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
 
 dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
+    if (componentIndex >= GAME_ENTITY_VALUE_COUNT)
+    {
+        return 0;
+    }
     m_value[componentIndex] = componentValue;
     return 1;
 }
@@ -55,6 +59,20 @@ long GAME_ENTITY::Realize(dword, long)
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new FLY;
+}
+
+FLY::FLY()
+{
+    m_drawAllowed = 0;
+    m_texture = INVALID_TEXTURE;
+    m_count = -1;
+    m_elapsedTime = 0;
+    m_distanceSquared = 0.0f;
+    memset(m_particles, 0, sizeof(m_particles));
+    m_api = 0;
+    m_service = 0;
+    m_particleService = 0;
+    m_node = 0;
 }
 
 BOOL FLY::Init(void *api)
@@ -133,8 +151,8 @@ long FLY::ProcessMessage(LPBYTE pData)
             double phase;
 
             m_particles[particleIndex].x = m_pos.v[0];
-            m_particles[particleIndex].y = m_pos.v[0];
-            m_particles[particleIndex].z = m_pos.v[0];
+            m_particles[particleIndex].y = m_pos.v[1];
+            m_particles[particleIndex].z = m_pos.v[2];
 
             phase = rand() * 6.28318530718;
             m_particles[particleIndex].phaseCoeff0 = phase * 0.00003051850947599719;
@@ -144,7 +162,7 @@ long FLY::ProcessMessage(LPBYTE pData)
             m_particles[particleIndex].phaseCoeff2 = phase * 0.00003051850947599719;
         }
 
-        CVECTOR centre(m_pos.v[0], m_pos.v[2], m_pos.v[2]);
+        CVECTOR centre(m_pos.v[0], m_pos.v[1], m_pos.v[2]);
 
         m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }
@@ -153,6 +171,11 @@ long FLY::ProcessMessage(LPBYTE pData)
 
 long FLY::Execute(dword delta)
 {
+    if (!m_node || !m_particleService || !m_service)
+    {
+        return -1;
+    }
+
     CVECTOR nodePosition;
     memcpy(&nodePosition, &m_node->m_vecA, sizeof(nodePosition));
 
@@ -175,7 +198,7 @@ long FLY::Execute(dword delta)
     }
     else if (m_count < 0)
     {
-        CVECTOR centre(m_pos.v[0], m_pos.v[2], m_pos.v[2]);
+        CVECTOR centre(m_pos.v[0], m_pos.v[1], m_pos.v[2]);
 
         m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }

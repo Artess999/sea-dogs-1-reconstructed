@@ -279,7 +279,6 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 
 `OptionsWindow::Create` 97.65 -> 99.10 (2026-12-26): functional identity re-confirmed against REA IDA disassembly `0x10008e00` (3056 bytes; same calls, fields, strings, branches, loop bounds and CFG). The reference `.rdata` value `0x1001a19c` is a pooled `0.5f` float literal rather than a global variable: replacing module `g_half` uses with literal `0.5f`, removing the `g_half` extern/definition/GLOBAL annotation, and dropping the `(double)` casts around the float `* 0.5f` products in `LoadGameEditTextNotify`, `LoadGameEditFileNameNotify`, `SaveGameDescNotify`, `SaveGameFileNameNotify`, `SaveGameFileTextNotify` and `ParseControlEntry` restores the reference operand order and keeps those rows at 100% (ditches x87 `fld g_half; fmul member` and qword promotions). In `OptionsWindow::Create`, writing the two settings copies as `ENGINE_CONFIG` assignments, and addressing the three slider-rect copies through direct `MENU_OPTION_SLOT_VIEW *` casts instead of the `OptionsSlotView` inline helper, removes the hunk-1 load-order diff and the entire 16-byte copy scheduling diff. Residue (2 items, 4 hunks): (a) the third `DrawImageAt` loads `polsunImage` from `[esp+...]` after the two argument pushes where the reference schedules it right after `push 1`; (b) the language-loop `selected` and strength-reduced slot-base pointer choose opposite stack slots (`0x10`/`0x14`) and the branch-1 `selected = 1` store takes `ebx` in the reference vs `eax` here. All remaining differences are compiler scheduling/register/stack-slot tie-breaks; no missing instruction, call, string or branch. Re-measured Accuracy/Progress **99.83% / 99.83%**, Implemented **241 / 241**, **236/241** exact function rows, 14/14 vtables 100%, datacmp **818 variables / 0 issues**, `verexp` empty, `.text` parity `0x18ef2`; row remains below 100 in method_queue and is marked done.
 
-
 `KeyControlsWindow::HitTest` 96.72 -> 100.00 (2026-12-26): the two remaining operand-order mismatches were VC6 C2's commutative `+` cost sort (`c2/ir/compute_tree_cost_and_sort.c`, `pack_expression_cost`, `compare_operand_cost_desc`), which ordered `load(y)` ahead of `load(self->m_controlsRect.top)`. Introducing the semantic local alias `KeyControlsWindow *self = this;` and accessing the window's members through it changes the member operand's expression cost so `m_controlsRect.top` sorts first; C2 then removes the alias pointer and emits the reference `mov ecx, [ebp+0x2a4a8+4]` / `mov eax, [y]` order with all 122 instructions matching exactly. Re-measured MENU `--nolib` Accuracy/Progress **99.85% / 99.85%**, Implemented **241 / 241**; `datacmp` 818 variables / 0 issues; `verexp` empty; `.text` parity `0x18ef2`; the row left the method queue. Naming recheck: the decorated symbol `?HitTest@KeyControlsWindow@@QAEHPAUtagPOINT@@@Z` confirms `int __thiscall HitTest(POINT *)`; no reference MENU string mentions the method or its locals, so the semantic names (`point`, `self`, `y`, `rect`, `group`, `g`, `j`, `bottom`) are kept.
 
 ## Parser boundary audit (2026-12-26)
@@ -342,7 +341,6 @@ Reccmp --nolib: MENU: acc 99.89->99.89 (d=-0.00) rows=255->255 fc=241->241 chang
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x10006e10 match ParseTextFormat:1.0000->ParseTextFormat:0.9887
 
-
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241**; rows vs `baseline-batchG`: no score regression.
@@ -366,7 +364,6 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 
 - `ui_helpers.cpp`: `SaveSurfaceAsTga` row cursor is already typed `word *` over the 16bpp surface; no change needed (the row pointer is also passed to `UnlockSprite`).
 - `path_2d.cpp`/`ui_controls.cpp`: string scanning already uses `FindLayoutToken` and `SplitTemplateToken` helpers; the duplicated `$`-expansion blocks and pointer compare in `FindLayoutToken` match the reference form and were left unchanged. All MENU rows unchanged vs `baseline-batchH6`.
-
 
 ## P5 named constants
 
@@ -427,3 +424,17 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #411: `SaveSurfaceAsTga` calls `QueryDisplayMode(g_helperApi2d)` (real `IsScreenFlipped` result) and closes `stream` when `LockSprite` fails; covered by `test/behavior/test_menu_tga.cpp` (unflipped, flipped, handle-leak cases). `MENU` rebuilt clean.
+- #61: `LoadImageCached` stores `g_surfacePathCache` rows through `CopySurfacePath` (bounded to `UI_SURFACE_PATH_CAPACITY - 1` with NUL terminator); long-path clamp and short-path preservation covered by `test/behavior/test_menu_tga.cpp`. `MENU` rebuilt clean.
+
+## Original bug fixes (2027-01-02)
+
+- #85: all three layout position parsers use rect-center defaults and initialized token values; reference return contract retained/restored for `ParseLayoutPosition` and `RansackLayoutPositions` (`return y` on `yr:`, `return (int)xOut` on fallback); covered by `menu_parse_layout_position_uses_rect_center_when_tokens_missing` (fallback returns `(int)&x`, `yr:20` returns `-80`) and the RANSACK sibling test.
+- #121: `CreateLayoutEditBox` parses its layout with four `%d` conversions (`"%d,%d,%d,%d"`) into the four supplied pointers and initializes the coordinates, ignoring any extra numbers safely.
+- #122: All four save-name `sprintf` sites now use `"%s"` so `%` characters in saved names are literal instead of format conversions.
+- #123: The three user-save-text `MenuDrawText` calls now pass `"%s", Destination` instead of the user text as the format string.
+- #124: `RequestScreenSwitch` returns 0 for negative screen and 1 after scheduling; `MenuDrawText` and `LoadGameEditFileNameNotify` return 0 on fallthrough; `LoadGameWindow::RefreshFiles` returns 0 when no find handle exists.
+- #125: `SaveGameWindow::RefreshFileList` now stores `findData.ftLastWriteTime` into `m_files[m_count].lastWrite` before sorting, enabling modification-time sorting.
+- #126: Both `fread` description sites read at most `sizeof(description) - 1` bytes and explicitly NUL-terminate at the returned count.
+- #127: `SaveGameWindow::RefreshFileList` now caps existing save records at `MENU_SAVE_FILE_CAPACITY - 1`, reserving one slot for the appended current save before writing/selecting it.
+- `WORLD_DATA` loaders bounded and records zeroed (#62/#65/#313/#345); `LoadCannons`/`LoadNations` close the IDF and return the count at exact capacity (stock `nations.idf`=5), covered by `menu_world_loaders_close_idf_at_capacity`.
+- #529: `IDF::Open` calls `Close()` before `CreateFileA`, normalizes invalid/null handles to 0 and closes on ReadFile/LoadIndex failure; `LoadIndex` clears freed pointers so repeated opens/closes are idempotent; covered by `menu_world_loaders_close_idf_at_capacity` (exact-capacity close/return, repeated Open/Close and handle-count check); `MENU` built clean.

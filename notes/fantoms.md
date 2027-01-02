@@ -410,7 +410,6 @@ the deltas are VC6 inlining-budget decisions, scheduling/register
 allocation and branch-layout tie-breaks. No missing module body or
 statement is known.
 
-
 ## Shared 0xA60 PLAYER and GAME_DATE canonicalization (2026-12-28)
 
 `FantomShip` and `FANTOMS_SHIP_SOURCE` were replaced by the canonical
@@ -431,7 +430,6 @@ their module-local bodies and reference rows.
 
 - Changed source files: `FANTOMS.h`, `b_idf.cpp`, `d_data.cpp`, `e_data2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-
 
 ## P5 named constants
 
@@ -457,3 +455,16 @@ their module-local bodies and reference rows.
   - reccmp --nolib: 41/41 implemented, Accuracy/Progress 99.55% (CRT startup `0x10005422` is `LIBRARY` and excluded; pre-existing `FANTOMS::GetShipName` 89.66% and `FANTOMS::ProcessMessage` 91.85% residues/diffs unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing two residues unchanged; no open questions.
+
+## Original bug fixes (2027-01-02)
+
+- #34: Fixed tautological nation guard to reject nation < 0 and >= `FANTOMS_NATION_LIMIT`; added defined success return.
+- #367: `AddCargo` overload path now adds cargo back one unit at a time while capacity permits and stops at the first overweight unit, preserving maximum cargo that fits instead of dropping all cargo.
+- #368: `ProcessMessage` rejects event payload size different from `sizeof(m_event)` before `memcpy`, preventing overflow of `m_event`/adjacent fields.
+- #369: Bounded name copies in `GetShipName` and `ProcessMessage` to caller/name/model/ship-name capacities, preventing `m_shipName`/`m_model` and stack-buffer overflows.
+- #370: Officer loaders check the record/name before zeroing and bound loops to `WORLD_OFFICER_CAPACITY`, so the terminating lookup no longer zeroes an extra record or `m_officerCount`/following fields.
+- #371: Event processing checks nation range and ship record index against loaded ship table before accessing `m_names`/`m_ships`.
+- #372: `ProcessMessage` resets `m_shipIndex` to 0 at the start of each valid event and bounds/increments it against `FANTOMS_ACTIVE_SHIP_CAPACITY`, now `FANTOMS_EVENT_GROUP_COUNT * FANTOMS_EVENT_SHIP_SLOT_COUNT` = 48 (full 2x24 event); `FANTOMS.h` is module-private with no external size dependence; covered by `fantoms_process_message_checks_ship_and_nation_bounds` (reset/overflow) and `fantoms_process_message_accepts_full_event_ship_count` (48 ships).
+- #373: FANTOMS `IDF` closes/frees on `Open`/`LoadIndex` failures, avoids `CloseHandle(-1)`, bounds filename copy, rejects negative indices, updates `m_currentRecord` on cache hits, and frees partial allocations.
+- #374: `LoadShipNames` loops while count < `FANTOMS_NAME_ROWS`, checks `fgets`, skips empty lines, and removed the unconditional decrement/off-by-one cap.
+- `WORLD_DATA` loaders zero records, bound arrays, parse fractional `firerange` and full `map_cell`, clear nation filename; `LoadGoods` bounds records (#62/#65/#313/#345).

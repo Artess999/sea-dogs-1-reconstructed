@@ -20,6 +20,7 @@ enum
 class WS_LIST : public Entity
 {
 public:
+    WS_LIST();
     virtual ~WS_LIST()
     {
         if ((long)m_bg > 0)

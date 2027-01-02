@@ -16,7 +16,10 @@ BOOL WSPOPUP2::Init(void *api)
     if (!m_api2d)
         return 0;
 
-    InitResources();
+    if (!InitResources())
+    {
+        return 0;
+    }
 
     long existingId = (long)m_api->FindEntityByName("wspopup", "wspopup2");
     if (existingId != (long)m_id)

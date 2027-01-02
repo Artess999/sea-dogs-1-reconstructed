@@ -144,3 +144,7 @@ including counts. No dropped COMDAT is needed.
   - reccmp --nolib: 9/9 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
+
+## Original bug fixes (2027-01-02)
+
+- #388: Init checks null API/service and INVALID_TEXTURE result, returning 0 on failure.

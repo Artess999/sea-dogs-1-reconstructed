@@ -256,3 +256,14 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **39/39*
 ## Develop cleanup (2027-01-02)
 
 - Screen-size pair uses `WSPOPUP_SCREEN_SIZE_COMPONENT_COUNT`; `WSPOPUP` rebuilds clean.
+
+## Original bug fixes (2027-01-02)
+
+- #111: negative signed payload lengths are clamped to zero before all memcpy/strncpy paths; HMENU/VCHECK/VRADIO existing CopyMessageText/clamp paths verified with negative tests.
+- #262: WSPOPUP constructor initializes m_fontObj and other fields; destructor guards null m_api.
+- #263: the reference unconditionally overwrote `m_fontName` with "times new roman" after parsing; this fix deliberately preserves the parsed IDF font name (`logbook_italic` in `wspopup.idf`, field is not read for rendering), with bounded `%s` scan and NUL termination; covered by `group3_wspopup_font_field_is_preserved_from_idf`.
+- #264: WSPOPUP_FONT initializes all fields before API guard, checks m_api before GetService, and destructor guards m_api2d.
+- #483: Close/destructor ignore null/INVALID_HANDLE_VALUE, Open closes on ReadFile/LoadIndex failure and resets handle, LoadIndex clears dangling arrays on failure.
+- #484: LoadRecord rejects negative indices and updates m_currentRecord on cache hits.
+- #485: Draw returns early when GetCamera(0) returns null.
+- #486: WSPOPUP2::Init returns 0 when InitResources fails.

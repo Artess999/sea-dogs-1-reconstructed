@@ -11,7 +11,7 @@
 
 #define LAUNCHER_SCREEN_COUNT 2
 
-#define LAUNCHER_HANDLE_COUNT 6
+#define LAUNCHER_HANDLE_COUNT 7
 struct LAUNCHER_SCREEN
 {
     long index;

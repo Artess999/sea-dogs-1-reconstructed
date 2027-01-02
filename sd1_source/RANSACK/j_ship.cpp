@@ -126,7 +126,7 @@ void RansackShipExchange::Create()
     RansackParseFormatEx("ShipExchange", "s_ShipTypeName", m_backgroundSurface, &m_statTexts[14], 0, 0, 1, 0);
 
     m_shipCountPlus3 = g_worldData->m_shipCount + 3;
-    g_ransackPath->ReadKey("ShipExchange", "t_gold", m_goldText);
+    g_ransackPath->ReadKey("ShipExchange", "t_gold", m_goldText, sizeof(m_goldText));
 
     for (int ship = 0; ship < g_worldData->m_shipCount; ++ship)
     {
@@ -316,10 +316,10 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
             (int)(static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * 100.0f), source);
     m_editRigHP[side]->SetText(buffer);
 
-    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair0", m_hullRepair0Text);
-    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair1", m_hullRepair1Text);
-    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair0", m_rigRepair0Text);
-    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair1", m_rigRepair1Text);
+    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair0", m_hullRepair0Text, sizeof(m_hullRepair0Text));
+    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair1", m_hullRepair1Text, sizeof(m_hullRepair1Text));
+    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair0", m_rigRepair0Text, sizeof(m_rigRepair0Text));
+    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair1", m_rigRepair1Text, sizeof(m_rigRepair1Text));
 }
 
 int RansackShipExchange::Update()
