@@ -16,6 +16,7 @@ __inline void AdvanceDwordCursor(dword *&cursor, unsigned int byteCount)
 #define PLAYER_STATS_COUNT 9
 #define PLAYER_HULL_DAMAGE_COUNT 16
 #define PLAYER_RIG_DAMAGE_COUNT 16
+#define PLAYER_RIG_FLAG_DAMAGE_INITIALIZED 0x1
 
 #define PLAYER_GOODS_CAPACITY 128
 #define PLAYER_ITEM_CAPACITY 128
@@ -137,7 +138,7 @@ struct PLAYER_BORT
 
 struct PLAYER_RIG_DATA
 {
-    dword m_unk_7EC;
+    dword m_rigFlags;
     int m_maxRig;
     float m_curRig;
     float m_rigRatio;

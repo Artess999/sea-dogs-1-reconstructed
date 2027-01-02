@@ -2022,3 +2022,7 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (STATUS). `STATUS` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #7: `STATUS_PATH::GetPairScaled` scales the Y coordinate by `sy`; covered by `test/behavior/test_status_path.cpp`. `STATUS` rebuilt clean.

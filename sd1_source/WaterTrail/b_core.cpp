@@ -137,7 +137,19 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
         }
         else
         {
-            Spawn(128, mid.x, mid.z, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+            int index = 0;
+            while (m_points[index].active)
+            {
+                ++index;
+                if (index >= (int)(WATERTRAIL_POINT_COUNT))
+                {
+                    break;
+                }
+            }
+            if (index < (int)(WATERTRAIL_POINT_COUNT))
+            {
+                Spawn(index, mid.x, mid.z, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+            }
             lastX = mid.x;
             lastZ = mid.z;
             started = 1;

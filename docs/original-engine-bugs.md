@@ -82,18 +82,17 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 5. `RAIN::Init`: wrong null check and uninitialized drop template (`Rain`, `0x100011f0`)
 
-- Source: `sd1_source/Rain/b_rain.cpp:46-48,69-71`.
+- Source: `sd1_source/Rain/b_rain.cpp:36-38,58-61`.
 - After `m_sound = GetService(layer, 3)`, the reference checks
   `if (!m_service)` a second time instead of `if (!m_sound)`. A missing sound
   service therefore passes the check, and the subsequent
   `m_sound->PlaySoundByName("rain", ...)` dereferences null.
-- `RAIN_DROP originDrop;` is an uninitialized stack struct copied into all 100
+- `CVECTOR originDrop;` is an uninitialized stack vector copied into all 100
   initial drops (`m_drops[i] = originDrop;`), leaving the drop fields
   uninitialized (C4700; undefined values for the initial rain drops).
 - Evidence: `notes/rain.md` (both notes; the reference copies the three
   uninitialised stack dwords and repeats `m_service` check verbatim).
-- Reconstruction status: preserved verbatim (the C4700 warning is intentional
-  reference behaviour, not a dummy variable).
+- Reconstruction status: fixed in develop (2027-01-02): `RAIN::Init` checks `m_sound` after the context-3 lookup and initializes `originDrop` to `(0, 0, 0)` before copying it into all 100 initial drops; behavior covered by `test/behavior/test_rain_init.cpp`. `Rain` rebuilt clean.
 
 ### 6. Leftover `int3` debug trap in `BuildStrip` (`WaterTrail`, `0x10002130`)
 
@@ -121,8 +120,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   recheck: "preserves the reference behavior of scaling both axes by `sx`"),
   source comment in `u_path.cpp`, commit `2796104b` (`docs(STATUS): note
   reference sy bug in GetPairScaled`).
-- Reconstruction status: preserved verbatim (both axes scaled by `sx`) to match
-  `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `GetPairScaled` scales `out[0]` by `sx` and `out[1]` by `sy`; behavior covered by `test/behavior/test_status_path.cpp`. `STATUS` rebuilt clean.
 
 ### 8. Minor string typo (`DRUNKARD`)
 
@@ -135,18 +133,19 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 9. `ISLAND::LoadContext` operator-precedence flag test (`ISLAND`, `0x100024a1`)
 
-- Source: `sd1_source/ISLAND/c_island.cpp:260`,
-  `ISLAND::LoadContext`: `if (!fortContext->m_extraState.m_flags & 1)`.
-- Because `!` binds tighter than `&`, this evaluates `(!m_flags) & 1`, i.e.
-  it tests whether the whole `m_flags` dword is zero, not whether bit 0 is
-  clear. The reference confirms this with `cmp edx,edi; sete cl; test cl,1`
-  at `0x100024ad..0x100024b4` (with `edi == 0`), and skips the state-reset
-  block whenever any flag bit is set. The likely intent was
-  `!(m_flags & 1)`.
+- Source: `sd1_source/ISLAND/c_island.cpp` (`ISLAND::LoadContext`): the
+  reference expression `if (!fortContext->m_extraState.m_flags & 1)` reads the
+  rig flags word now named `PLAYER_RIG_DATA::m_rigFlags`, whose bit 0 is
+  `PLAYER_RIG_FLAG_DAMAGE_INITIALIZED` (`0x1`).
+- Because `!` binds tighter than `&`, the original evaluates
+  `(!m_rigFlags) & 1`, i.e. it tests whether the whole `m_rigFlags` dword is
+  zero, not whether bit 0 is clear. The reference confirms this with
+  `cmp edx,edi; sete cl; test cl,1` at `0x100024ad..0x100024b4` (with
+  `edi == 0`), and skips the state-reset block whenever any flag bit is set.
+  The likely intent was `!(m_rigFlags & PLAYER_RIG_FLAG_DAMAGE_INITIALIZED)`.
 - Evidence: `ref/rea/ghidra/ISLAND/asm/10002270.asm` lines 171-188;
-  `notes/ISLAND.md` (`LoadContext` closure).
-- Reconstruction status: preserved verbatim (`!m_flags & 1`) to match the
-  reference byte-for-byte.
+  `notes/island.md` (`LoadContext` closure).
+- Reconstruction status: fixed in develop (2027-01-02): `LoadContext` tests `!(m_rig.m_rigFlags & PLAYER_RIG_FLAG_DAMAGE_INITIALIZED)` so bit 0 alone controls the reset; flags 0/1/2 covered by `test/behavior/test_island_context.cpp`. `ISLAND` rebuilt clean.
 
 ### 10. `CORE_SCRIPT::LoadRecordAt` leaks the record-file handle when the index is not found (`CORE`, `0x1000ea80`)
 
@@ -995,7 +994,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: undefined reads of the four trailing action records when they are
   selected by the action ring (`MAN_ACTION_START_RUN`/`CIRCLE_RUN`/`END_RUN`/
   `OPEN_DOOR`), potentially garbage speed/end-frame values.
-- Reconstruction status: preserved verbatim (`0x578` clear) to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `MAN::LoadActions` and `ZOMBI::LoadActions` clear `sizeof(m_actions)` (all 39 records); covered by `test/behavior/test_man_actions.cpp` and `test/behavior/test_zombi_actions.cpp`. `MAN` and `zombi` rebuilt clean.
 
 ### 56. `WS_PROGRESS`/`WS_SLIDER` `ProcessMessage(SET_TEXT)` stack buffer overflow (`WS_PROGRESS` 0x100016A0, `WS_SLIDER` 0x100019C0)
 
@@ -1028,8 +1027,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: any `controls.ini` value longer than 255 characters overflows the
   stack `iniValue` buffer by up to 768 bytes (API writes up to `nSize - 1`
   characters plus terminator).
-- Reconstruction status: preserved verbatim (`0x400u` left unchanged) to match
-  `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `KEY_TABLE::Load` passes `sizeof(iniValue)` (256) to `GetPrivateProfileStringA`; long-value behavior covered by `test/behavior/test_core_key_table.cpp`. `CORE` rebuilt clean.
 
 ### 58. `WATER_TRAIL_CORE::Update` calls `Spawn(128, ...)` past `m_points[128]` (`WaterTrail`, 0x10001210)
 
@@ -1045,8 +1043,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: the first trail spawn writes a 64-byte `TRAIL_POINT` over the first
   two `TRAIL_CORE_VERTEX` slots (out-of-bounds object write); subsequent
   vertex rendering/controls may be corrupted.
-- Reconstruction status: preserved verbatim (`Spawn(128, ...)`) to match
-  `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): the first-spawn branch picks the first inactive `m_points` slot before calling `Spawn`; covered by `test/behavior/test_watertrail_core.cpp`. `WaterTrail` rebuilt clean.
 
 ### 59. `ALPHABLENDER_ITEM::Remove` reallocates three times the required record array (`AlphaBlender`, 0x10002020)
 
@@ -1061,8 +1058,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: every removal shrinks the allocation to three times the needed
   record-array size (wasted memory; no memory-safety consequence); likely an
   accidental extra multiplier carried by the original source.
-- Reconstruction status: preserved verbatim (`m_count * 3 * sizeof(...)`) to
-  match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `ALPHABLENDER_ITEM::Remove` reallocates `m_count * sizeof(ALPHABLENDER_RECORD)` (and frees to NULL at count 0); behavior covered by `test/behavior/test_alphablender_remove.cpp`. `AlphaBlender` rebuilt clean.
 
 ### 60. `LCORE::CheckQuests` copies file-supplied string lengths into a 256-byte stack buffer without bounds checks (`CORE`, `0x100092D0`)
 
@@ -1208,8 +1204,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (access violation). `TWN_FONTOMS` only opens the 6-column
   `CHARACTERS\\Chicken.idf` in stock code, so the same defect is latent
   there.
-- Reconstruction status: preserved verbatim (no NULL guard added) to match
-  `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `MAN`/`zombi`/`twn_fontoms` `LoadActions` check the `speed` field for NULL before `sscanf` and leave it at its cleared value when absent; 4-column records covered by `test/behavior/test_man_actions.cpp`, `test/behavior/test_zombi_actions.cpp` and `test/behavior/test_twn_actions.cpp`. `MAN`, `zombi` and `twn_fontoms` rebuilt clean.
 
 ### 65. `GAME_CANNON`/`GAME_GOODS` `params` are parsed with five `%d` conversions although IDF rows carry 1, 4 or 5 values (`MAP` 0x1000C330, `STATUS` 0x10008130, `TOWN` 0x1000B2E0, `RANSACK` 0x10008160, and copies)
 
@@ -1349,7 +1344,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: formatted trace/error text longer than 255 bytes (even 255 bytes plus `"\r"` and
   NUL) overwrites the stack frame; callers pass exception text/`g_traceBuffer` through this
   path (e.g. `SERVER::Execute` catch). An invalid `trace.log` handle is passed to file APIs.
-- Reconstruction status: preserved verbatim; the row matches 100.00%.
+- Reconstruction status: fixed in develop (2027-01-02): `WriteTraceLog` formats with bounded `_vsnprintf` (254 chars plus `\r` and NUL), and checks `CreateFileA` for `INVALID_HANDLE_VALUE` before `SetFilePointer`/`WriteFile`/`CloseHandle`; long-message and invalid-path behavior covered by `test/behavior/test_engine_trace_log.cpp`. `ENGINE` rebuilt clean.
 
 ### 72. `GEOMETRY::LoadFile` animation normalization uses the active LOD instead of the loop LOD (`ENGINE`, `0x40ECD0`)
 
@@ -3852,7 +3847,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/INTRODUCTION/f_path.cpp:189` (`LOCALIZED_PATH::ResolveAt`).
 - Reference: `ref/rea/ida/INTRODUCTION/asm/10005000.asm` `0x1000523b..0x10005262` computes the length of `Destination` and performs unconditional `mov edi,[esp+1014h+Source]; shr ecx,2; rep movsd; and ecx,3; rep movsb` with no `test`/`je` between `0x1000520f` and `0x1000523b`; `strcpy` into `Source` is unconditional.
 - Effect: when `source == 0` the original writes the resolved string to address 0 (`rep movsd`/`rep movsb` fault), crashing instead of silently skipping the copy.
-- Reconstruction status: preserved verbatim to match `ref/` (the reconstruction's extra `if (source)` guard was removed).
+- Reconstruction status: fixed in develop (2027-01-02): `ResolveAt` returns early when `source` is NULL; covered by `test/behavior/test_intro_path.cpp`. `INTRODUCTION` rebuilt clean.
 
 ### 390. `IDF` leaks handles/index and skips `m_currentRecord` update (`CORE`, `0x1000D8B0` / `0x1000D840` / `0x1000D9E0` / `0x1000DAB0`)
 

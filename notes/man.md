@@ -382,3 +382,7 @@ Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**;
   - reccmp --nolib: 32/32 implemented, Accuracy/Progress 99.00% (equal baseline; pre-existing `MAN::CheckCollision` 67.90% residue unchanged); canonical JSON matches baseline semantically.
   - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing CheckCollision 67.90% residue unchanged; no open questions.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #55/#64: `MAN::LoadActions` clears `sizeof(m_actions)` and checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_man_actions.cpp`. `MAN` rebuilt clean.

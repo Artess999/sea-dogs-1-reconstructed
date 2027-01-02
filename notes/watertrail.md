@@ -194,3 +194,4 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## Original bug fixes in touched functions (2027-01-02)
 
 - #6: `BuildStrip` debugger trap removed; the degenerate zero-length edge branch now takes its fallback path. `WaterTrail` rebuilt clean.
+- #58: `WATER_TRAIL_CORE::Update` first-spawn branch selects the first inactive `m_points` slot instead of indexing 128; covered by `test/behavior/test_watertrail_core.cpp`. `WaterTrail` rebuilt clean.

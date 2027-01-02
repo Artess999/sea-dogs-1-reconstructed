@@ -34,8 +34,10 @@ BOOL RAIN::Init(void *api)
         return 0;
 
     m_sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service)
+    if (!m_sound)
+    {
         return 0;
+    }
 
     m_view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!m_view)
@@ -56,7 +58,7 @@ BOOL RAIN::Init(void *api)
         return 0;
 
     m_dropCount = 100;
-    CVECTOR originDrop;
+    CVECTOR originDrop(0.0f, 0.0f, 0.0f);
     for (int dropIndex = 0; dropIndex < m_dropCount; ++dropIndex)
         m_drops[dropIndex] = originDrop;
 

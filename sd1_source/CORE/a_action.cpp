@@ -874,7 +874,7 @@ int KEY_TABLE::Load()
     {
         sprintf(key, "control%d", i);
         iniValue[0] = 0;
-        GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, iniValue, 0x400u, m_fileName);
+        GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, iniValue, sizeof(iniValue), m_fileName);
         if (strlen(iniValue))
             sscanf(iniValue, "%d,%d,%d,%d,%d", &m_entries[i].m_type, &m_entries[i].m_defaultKey,
                    &m_entries[i].m_defaultAltKey, &m_entries[i].m_primaryKey, &m_entries[i].m_secondaryKey);

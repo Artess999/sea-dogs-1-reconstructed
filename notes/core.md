@@ -1914,3 +1914,7 @@ empty, `vtable` 7/7 100%.
 ## R-016 develop cleanup (2027-01-02)
 
 - `CORE_ACTION::LoadAction` byte-rotation `__asm` loop replaced with `RotateRightByte` (`COMMON_H/byte_ops.h`); exhaustive rotate behavior covered by `test/unit/test_r016_helpers.cpp`. `CORE` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #57: `KEY_TABLE::Load` passes `sizeof(iniValue)` to `GetPrivateProfileStringA`; covered by `test/behavior/test_core_key_table.cpp`. `CORE` rebuilt clean.

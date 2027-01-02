@@ -126,6 +126,10 @@ void LOCALIZED_PATH::ResolveIni(char *source)
 
 void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 {
+    if (!source)
+    {
+        return;
+    }
     char ReturnedString[1024];
     char expandedText[1024];
     char Destination[1024];

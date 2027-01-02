@@ -100,6 +100,72 @@ $targets = @(
         Includes = '/I"sd1_source\CHARACTER_EDITOR"'
         Libs = ''
     }
+    @{
+        Name = 'intro_path'
+        Sources = 'test\behavior\test_intro_path.cpp test\unit\test_main.cpp sd1_source\INTRODUCTION\f_path.cpp'
+        Includes = '/I"sd1_source\INTRODUCTION"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'status_path'
+        Sources = 'test\behavior\test_status_path.cpp test\unit\test_main.cpp sd1_source\STATUS\u_path.cpp'
+        Includes = '/I"sd1_source\STATUS"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'alphablender_remove'
+        Sources = 'test\behavior\test_alphablender_remove.cpp test\unit\test_main.cpp sd1_source\AlphaBlender\c_item.cpp'
+        Includes = '/I"sd1_source\AlphaBlender"'
+        Libs = ''
+    }
+    @{
+        Name = 'engine_trace_log'
+        Sources = 'test\behavior\test_engine_trace_log.cpp test\behavior\engine_trace_log_stubs.cpp test\unit\test_main.cpp sd1_source\ENGINE\g03_util.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'core_key_table'
+        Sources = 'test\behavior\test_core_key_table.cpp test\behavior\core_key_table_stubs.cpp test\unit\test_main.cpp sd1_source\CORE\a_action.cpp'
+        Includes = '/I"sd1_source\CORE"'
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'man_actions'
+        Sources = 'test\behavior\test_man_actions.cpp test\unit\test_main.cpp sd1_source\MAN\a_base.cpp sd1_source\MAN\b_idf.cpp sd1_source\MAN\c_man.cpp sd1_source\MAN\d_logic.cpp sd1_source\MAN\e_data.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'zombi_actions'
+        Sources = 'test\behavior\test_zombi_actions.cpp test\unit\test_main.cpp sd1_source\zombi\a_base.cpp sd1_source\zombi\b_idf.cpp sd1_source\zombi\c_logic.cpp sd1_source\zombi\d_ai.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'twn_actions'
+        Sources = 'test\behavior\test_twn_actions.cpp test\unit\test_main.cpp sd1_source\twn_fontoms\a_base.cpp sd1_source\twn_fontoms\c_twn.cpp sd1_source\twn_fontoms\d_data.cpp'
+        Includes = ''
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'watertrail_core'
+        Sources = 'test\behavior\test_watertrail_core.cpp test\unit\test_main.cpp test\integration\fake_api_stubs.cpp sd1_source\WaterTrail\a_base.cpp sd1_source\WaterTrail\b_core.cpp sd1_source\WaterTrail\c_points.cpp sd1_source\WaterTrail\d_helpers.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib'
+    }
+    @{
+        Name = 'rain_init'
+        Sources = 'test\behavior\test_rain_init.cpp test\unit\test_main.cpp test\integration\fake_api_stubs.cpp sd1_source\Rain\a_base.cpp sd1_source\Rain\b_rain.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'island_context'
+        Sources = 'test\behavior\test_island_context.cpp test\unit\test_main.cpp test\integration\fake_api_stubs.cpp sd1_source\ISLAND\a_base.cpp sd1_source\ISLAND\b_path.cpp sd1_source\ISLAND\c_island.cpp sd1_source\ISLAND\d_idf.cpp sd1_source\ISLAND\e_fort.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib gdi32.lib winmm.lib'
+    }
 )
 
 foreach ($target in $targets) {

@@ -236,3 +236,7 @@ CRT library range).
   - reccmp --nolib: 36/36 implemented, Accuracy/Progress 100.00% (before/after equal); canonical JSON matches baseline semantically.
   - datacmp: 12 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (closed 100.00%).
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #64: `TWN_FONTOMS::LoadActions` checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_twn_actions.cpp`. `twn_fontoms` rebuilt clean.

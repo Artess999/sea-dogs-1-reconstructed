@@ -160,7 +160,11 @@ void ALPHABLENDER_ITEM::Remove(dword index)
     dword oldCount = m_count;
     memcpy(&m_records[index], &m_records[index + 1], sizeof(ALPHABLENDER_RECORD) * (oldCount - index - 1));
     m_count = oldCount - 1;
-    m_records = (ALPHABLENDER_RECORD *)realloc(m_records, m_count * 3 * sizeof(ALPHABLENDER_RECORD));
+    ALPHABLENDER_RECORD *records = (ALPHABLENDER_RECORD *)realloc(m_records, m_count * sizeof(ALPHABLENDER_RECORD));
+    if (records || m_count == 0)
+    {
+        m_records = records;
+    }
 }
 
 void ALPHABLENDER_ITEM::Clear()

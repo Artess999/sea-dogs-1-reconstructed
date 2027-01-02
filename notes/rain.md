@@ -235,3 +235,7 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
   - reccmp --nolib: 18/18 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #5: `RAIN::Init` checks `m_sound` after the context-3 lookup and initializes `originDrop` to zero before filling the initial drops; covered by `test/behavior/test_rain_init.cpp`. `Rain` rebuilt clean.

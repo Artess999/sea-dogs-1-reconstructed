@@ -551,5 +551,5 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
     }
     sscanf(localizedKey, g_pointFormat, out, out + 1);
     out[0] = (int)((double)out[0] * sx);
-    out[1] = (int)((double)out[1] * sx);
+    out[1] = (int)((double)out[1] * sy);
 }

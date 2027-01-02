@@ -226,7 +226,7 @@ void ISLAND::LoadContext(char *name)
         fortContext->m_ship.m_crewCur = fortContext->m_ship.m_crewMax;
         if (fortContext->m_ship.m_crewCur < 10)
             fortContext->m_ship.m_crewCur = 10;
-        fortContext->m_rig.m_unk_7EC &= ~1u;
+        fortContext->m_rig.m_rigFlags &= ~PLAYER_RIG_FLAG_DAMAGE_INITIALIZED;
     }
 
     if (fortContext->m_ship.m_crewCur < 5)
@@ -237,12 +237,12 @@ void ISLAND::LoadContext(char *name)
     else
     {
         m_fortIndex = fortContext->m_profile.m_nation;
-        if (!fortContext->m_rig.m_unk_7EC & 1)
+        if (!(fortContext->m_rig.m_rigFlags & PLAYER_RIG_FLAG_DAMAGE_INITIALIZED))
         {
             memset(fortContext->m_rig.m_rigDamage, 0, sizeof(fortContext->m_rig.m_rigDamage));
             memset(fortContext->m_ship.m_hullDamage, 0, sizeof(fortContext->m_ship.m_hullDamage));
             memset(fortContext->m_unk_14C, 0, sizeof(fortContext->m_unk_14C));
-            fortContext->m_rig.m_unk_7EC |= 1;
+            fortContext->m_rig.m_rigFlags |= PLAYER_RIG_FLAG_DAMAGE_INITIALIZED;
         }
     }
 }

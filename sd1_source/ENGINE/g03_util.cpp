@@ -72,16 +72,25 @@ void __cdecl WriteTraceLog(const char *format, ...)
         DeleteFileA("trace.log");
         g_traceLogFirstWrite = 0;
     }
+    char buffer[256];
+    int length = _vsnprintf(buffer, sizeof(buffer) - 2, format, args);
+    if (length < 0 || length > (int)sizeof(buffer) - 2)
+    {
+        length = (int)sizeof(buffer) - 2;
+    }
+    buffer[length] = 0;
+    lstrcatA(buffer, "\r");
+    va_end(args);
+    OutputDebugStringA(buffer);
     HANDLE hFile =
         CreateFileA("trace.log", GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    SetFilePointer(hFile, 0, NULL, FILE_END);
-    char buffer[256];
-    vsprintf(buffer, format, args);
-    lstrcatA(buffer, "\r");
-    OutputDebugStringA(buffer);
-    DWORD written;
-    WriteFile(hFile, buffer, lstrlenA(buffer), &written, NULL);
-    CloseHandle(hFile);
+    if (hFile != INVALID_HANDLE_VALUE)
+    {
+        SetFilePointer(hFile, 0, NULL, FILE_END);
+        DWORD written;
+        WriteFile(hFile, buffer, lstrlenA(buffer), &written, NULL);
+        CloseHandle(hFile);
+    }
     _flushall();
 }
 

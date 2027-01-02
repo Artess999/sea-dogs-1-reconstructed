@@ -465,7 +465,11 @@ void TWN_FONTOMS::LoadActions(const char *filename)
             sscanf(file->FindField(record, "name"), "%s", m_actions[row].name);
             sscanf(file->FindField(record, "start_action"), "%d", &m_actions[row].start_action);
             sscanf(file->FindField(record, "end_action"), "%d", &m_actions[row].end_action);
-            sscanf(file->FindField(record, "speed"), "%d", &m_actions[row].speed);
+            const char *speedField = file->FindField(record, "speed");
+            if (speedField)
+            {
+                sscanf(speedField, "%d", &m_actions[row].speed);
+            }
             ++record;
         }
         file->Close();

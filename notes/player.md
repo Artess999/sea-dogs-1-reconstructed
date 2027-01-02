@@ -214,6 +214,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   swaps the 0x28 bytes at +0x7C4; FORT_CANNON 0x10001A60 writes +0x7C4; TARGET reads +0x7C4.
   Fort sites use `m_borts[0].m_count`.
 - `PLAYER_RIG_DATA::m_rigDamage[16]` is the single +0x7FC array; fort target slots share it.
+- `PLAYER_RIG_DATA::m_rigFlags` (+0x7EC) is the rig state word; bit 0 is `PLAYER_RIG_FLAG_DAMAGE_INITIALIZED` (`0x1`) and records that `m_rigDamage`, `m_hullDamage` and `m_unk_14C` were cleared/initialized for the current fort context (cleared when the context date gap exceeds 0.3).
 - `PLAYER_POINTERS` is the single canonical pointer block: `m_flagship`, `m_pMarqueStates` (the nation-state
   pointer; team flags/fort types/abordage results were synonyms), `m_stateFlags`, `m_targetShip`, `m_pWorldTable`
   (fort script list was a synonym). `m_state` is canonical; byte tests use `(byte)m_state`; `m_flagship` sentinel

@@ -999,7 +999,7 @@ void ZOMBI::LoadActions(const char *filename)
         else if (m_idf.Open(animFilePath))
         {
             int recordIndex = 0;
-            memset(m_actions, 0, 0x578);
+            memset(m_actions, 0, sizeof(m_actions));
             while (1)
             {
                 if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
@@ -1025,7 +1025,11 @@ void ZOMBI::LoadActions(const char *filename)
                 sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
                 sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
                 sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
-                sscanf(m_idf.FindField(recordIndex, "speed"), "%d", &m_actions[actionIndex].speed);
+                const char *speedField = m_idf.FindField(recordIndex, "speed");
+                if (speedField)
+                {
+                    sscanf(speedField, "%d", &m_actions[actionIndex].speed);
+                }
                 ++recordIndex;
             }
             m_idf.Close();

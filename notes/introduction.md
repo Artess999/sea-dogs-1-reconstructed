@@ -510,3 +510,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (INTRODUCTION). `INTRODUCTION` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #389: `LOCALIZED_PATH::ResolveAt` returns early when `source` is NULL; covered by `test/behavior/test_intro_path.cpp`. `INTRODUCTION` rebuilt clean.

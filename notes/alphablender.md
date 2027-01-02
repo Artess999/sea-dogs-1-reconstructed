@@ -340,3 +340,7 @@ The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
   - reccmp --nolib: 37/37 implemented, Accuracy/Progress 99.43% (baseline `ProcessMessage` 97.77, `AddRecord` 85.98, `SortEntries` 95.28 residues unchanged).
   - datacmp: 1 variable, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #59: `ALPHABLENDER_ITEM::Remove` reallocates `m_count * sizeof(ALPHABLENDER_RECORD)` and clears the pointer when the count reaches zero; covered by `test/behavior/test_alphablender_remove.cpp`. `AlphaBlender` rebuilt clean.

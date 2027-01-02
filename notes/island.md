@@ -112,7 +112,7 @@ and **6 VTABLE** markers.
   region1 +0x178 (incl. name +0x198, index +0x1c8/+0x1cc, 18-dword block
   +0x468), state +0x4d4 (name +0x4f8, value +0x520, strength +0x524/+0x52c,
   zero arrays +0x780/+0x7fc), values +0x83c (9 dwords + base +0x860, 6
-  links +0xa40), flags +0x7ec, tail +0xa58/+0xa5c. `GetSkill` returns
+  links +0xa40), `m_rigFlags` at +0x7ec, tail +0xa58/+0xa5c. `GetSkill` returns
   signed `int` (`?GetSkill@PLAYER@@QAEHH@Z`); reference
   `FortAssault` converts its result with signed `fild dword`.
 - Engine API slots used: v06 `+0x18` (load texture), v31 `+0x7c` (game
@@ -272,3 +272,7 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40*
   - reccmp --nolib: 40/40 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 6/6 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #9: `ISLAND::LoadContext` tests `!(m_rig.m_rigFlags & PLAYER_RIG_FLAG_DAMAGE_INITIALIZED)` so bit 0 controls the reset; covered by `test/behavior/test_island_context.cpp`. `ISLAND` rebuilt clean.

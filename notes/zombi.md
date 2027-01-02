@@ -368,3 +368,7 @@ Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**;
   - reccmp --nolib: 42/42 implemented, Accuracy/Progress 99.06% (equal baseline; pre-existing Init/ProcessMessage/AvoidCollisions/Execute/LoadActions residues unchanged); canonical rows/names/matching/recomp/diffs match baseline (only pre-existing S-1 sea/WaterTrail baseline drift).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing five residues unchanged; no open questions.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #55/#64: `ZOMBI::LoadActions` clears `sizeof(m_actions)` and checks the `speed` field for NULL before `sscanf`; covered by `test/behavior/test_zombi_actions.cpp`. `zombi` rebuilt clean.

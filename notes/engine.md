@@ -4016,3 +4016,4 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - #68: `ENGINE_2D_API::SaveScreenTga` now delegates to `SaveScreenToTga` (`ENGINE/g06_tga_save.h`), calls `IsScreenFlipped()` and closes the file on `SpriteLock` failure; covered by `test/behavior/test_engine_tga.cpp`.
 - #72/#79: `GEOMETRY::LoadFile` validates header/subrecord counts and texture indices, closes its handle on failure, and uses `NormalizeGeometryRecordAnimationKeys` over every LOD's submeshes and keys; covered by `test/behavior/test_engine_geometry.cpp`.
 - #73: `ENGINE_LIGHT_ITEM::ApplySpecular` initializes `selection` via `GetAnimIndex`; covered by `test/behavior/test_engine_light.cpp`. `ENGINE` rebuilt clean.
+- #71: `WriteTraceLog` formats with bounded `_vsnprintf` and guards `CreateFileA` for `INVALID_HANDLE_VALUE` before file operations; covered by `test/behavior/test_engine_trace_log.cpp`. `ENGINE` rebuilt clean.
